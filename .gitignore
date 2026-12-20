@@ -1,0 +1,26 @@
+# Esteira
+.agent-runtime/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Java
+target/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+
+# Editores e sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.specs
