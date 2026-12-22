@@ -1,0 +1,21 @@
+<nav aria-label="Áreas">
+  @for (grupo of grupos; track $index) {
+    @if ($index === 1) {
+      <!-- A ação do botão é de outra história. -->
+      <button type="button" class="adicionar" aria-label="Adicionar" aria-disabled="true">
+        <app-icone nome="adicionar" />
+      </button>
+    }
+    @for (area of grupo; track area.caminho) {
+      <a
+        [routerLink]="'/' + area.caminho"
+        routerLinkActive="ativo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        <app-icone [nome]="area.icone" />
+        {{ area.titulo }}
+      </a>
+    }
+  }
+</nav>

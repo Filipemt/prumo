@@ -1,0 +1,15 @@
+@if (sessao.estado() === 'autenticada') {
+  <div class="halo" aria-hidden="true"></div>
+  <app-menu-lateral />
+  <app-menu-da-conta class="conta-no-topo" />
+  <main>
+    <router-outlet />
+  </main>
+  <app-barra-inferior />
+} @else if (sessao.estado() === 'erro') {
+  <main class="falha">
+    <app-aviso titulo="Não foi possível abrir o Prumo" texto="Verifique a conexão e tente de novo.">
+      <button type="button" class="botao-neutro" (click)="tentarDeNovo()">Tentar de novo</button>
+    </app-aviso>
+  </main>
+}

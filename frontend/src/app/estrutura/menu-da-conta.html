@@ -1,0 +1,24 @@
+<button
+  type="button"
+  class="gatilho"
+  [attr.aria-label]="'Conta de ' + usuario()?.nome"
+  [attr.aria-expanded]="aberto()"
+  (click)="alternar()"
+>
+  <app-icone nome="conta" />
+  <span class="nome">{{ usuario()?.nome }}</span>
+</button>
+@if (aberto()) {
+  <div class="painel">
+    <p class="identidade">
+      <strong>{{ usuario()?.nome }}</strong>
+      <span class="texto-apoio">{{ usuario()?.email }}</span>
+    </p>
+    @if (falhou()) {
+      <p class="falha" role="alert">Não foi possível sair. Tente de novo.</p>
+    }
+    <button type="button" class="botao-neutro sair" [disabled]="saindo()" (click)="sair()">
+      {{ saindo() ? 'Saindo…' : 'Sair' }}
+    </button>
+  </div>
+}

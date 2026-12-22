@@ -1,0 +1,70 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.gatilho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No celular, só o ícone, no topo da tela. */
+:host(.conta-no-topo) .gatilho {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+:host(.conta-no-topo) .nome {
+  display: none;
+}
+
+.painel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 16px;
+  width: 260px;
+  padding: 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  background: var(--cor-superficie);
+  box-shadow: 0 16px 48px rgb(0 0 0 / var(--opacidade-sombra));
+}
+
+:host(.conta-no-topo) .painel {
+  top: calc(100% + 8px);
+  right: 0;
+  bottom: auto;
+  left: auto;
+}
+
+.identidade {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.falha {
+  color: var(--cor-perigo);
+  font-size: 13px;
+}

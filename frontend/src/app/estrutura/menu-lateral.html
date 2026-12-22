@@ -1,0 +1,15 @@
+<app-marca />
+<nav aria-label="Áreas">
+  @for (area of areas; track area.caminho) {
+    <a
+      [routerLink]="'/' + area.caminho"
+      routerLinkActive="ativo"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+    >
+      <app-icone [nome]="area.icone" />
+      {{ area.titulo }}
+    </a>
+  }
+</nav>
+<app-menu-da-conta />
