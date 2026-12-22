@@ -7,3 +7,40 @@ spring:
     url: ${PRUMO_DB_URL:jdbc:postgresql://localhost:${PRUMO_DB_PORT:5432}/${PRUMO_DB_NAME:prumo}}
     username: ${PRUMO_DB_USER:prumo}
     password: ${PRUMO_DB_PASSWORD:prumo}
+  autoconfigure:
+    # Sem usuário em memória com senha gerada e escrita no log.
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  mvc:
+    problemdetails:
+      enabled: true
+  session:
+    # Sem uso por 30 dias, a sessão acaba.
+    timeout: 30d
+    jdbc:
+      # As tabelas são criadas pelo Flyway.
+      initialize-schema: never
+
+server:
+  # O IP do limite de login é o da conexão; cabeçalhos de proxy são forjáveis.
+  forward-headers-strategy: none
+  servlet:
+    session:
+      cookie:
+        name: PRUMO_SESSION
+        http-only: true
+        secure: true
+        same-site: lax
+        path: /
+        # Teto do navegador. Quem encerra a sessão por falta de uso é o servidor.
+        max-age: 400d
+
+prumo:
+  auth:
+    public-url: ${PRUMO_PUBLIC_URL:http://localhost:4200}
+    allowed-emails: ${PRUMO_ALLOWED_EMAILS:}
+    google:
+      client-id: ${PRUMO_GOOGLE_CLIENT_ID:}
+      client-secret: ${PRUMO_GOOGLE_CLIENT_SECRET:}
+    login-limit:
+      max: ${PRUMO_LOGIN_LIMIT_MAX:20}
+      window: ${PRUMO_LOGIN_LIMIT_WINDOW:5m}

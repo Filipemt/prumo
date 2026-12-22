@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
@@ -23,6 +24,8 @@ class PrumoApplicationTests {
   @Autowired private PostgreSQLContainer postgres;
 
   @Autowired private Flyway flyway;
+
+  @Autowired private JdbcClient jdbc;
 
   @Test
   @DisplayName("CA6: os testes usam o PostgreSQL do Testcontainers, e não H2 nem o banco local")
@@ -42,5 +45,11 @@ class PrumoApplicationTests {
       assertThat(connection.getMetaData().getURL()).isEqualTo(postgres.getJdbcUrl());
     }
     assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
+  }
+
+  @Test
+  @DisplayName("PRUMO-8 CA9: fora do perfil local, o banco recém-migrado não tem usuário")
+  void bancoNovoSemUsuarioForaDoPerfilLocal() {
+    assertThat(jdbc.sql("select count(*) from usuario").query(Long.class).single()).isZero();
   }
 }

@@ -2,7 +2,8 @@
 
 Versão inicial. Revisar depois do design e da primeira história.
 
-- Organizar por área do produto (`financas`, `treino`, `tarefas`, `agenda`), e não por tipo de classe. Uma área não acessa as tabelas da outra; usa o serviço dela.
+- Organizar por área do produto (`financas`, `treino`, `tarefas`, `agenda`, `conta`) e, dentro de cada área, por camada: `controller`, `dto`, `service`, `repository` e `model`; `security` e `config` só onde houver. Criar apenas as camadas que a área usa. Uma área não acessa as tabelas da outra; usa o serviço dela.
+- A dependência segue um sentido: controller → service → repository. O serviço não conhece HTTP, e o repositório devolve o `model`, nunca um DTO.
 - Controller recebe, valida e responde. Regra de negócio fica no serviço.
 - Entidade do banco não sai na API. Usar `record` para entrada e saída.
 - Validar entrada com Bean Validation, no limite da API.
