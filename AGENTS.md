@@ -2,8 +2,6 @@
 
 Aplicação pessoal que reúne finanças, treino, tarefas e agenda do dia. Funciona no celular e no computador, com leitura e inserção de dados. Detalhes em `docs/product.md`.
 
-**Fase atual: design.** Ainda não há código. Não crie `backend/` nem `frontend/` sem uma história que peça isso.
-
 ## Stack
 
 - Backend: Java 25 (LTS), Spring Boot 4.2, Maven, Flyway
