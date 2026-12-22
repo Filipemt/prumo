@@ -1,0 +1,88 @@
+import { expect, test } from '@playwright/test';
+import { simularSessao } from './sessao-simulada';
+
+const CELULAR = { width: 390, height: 844 };
+const COMPUTADOR = { width: 1360, height: 900 };
+
+for (const [tema, fundo] of [
+  ['light', 'rgb(244, 244, 242)'],
+  ['dark', 'rgb(0, 0, 0)'],
+] as const) {
+  for (const rota of ['/entrar', '/']) {
+    test(`CA7: ${rota} segue o tema ${tema} do aparelho`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: tema });
+      await simularSessao(page, rota === '/');
+
+      await page.goto(rota);
+
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('body')).toHaveCSS('background-color', fundo);
+    });
+  }
+}
+
+test('CA8: no celular aparece a barra inferior, sem o menu lateral', async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await simularSessao(page, true);
+
+  await page.goto('/');
+
+  await expect(page.locator('app-barra-inferior')).toBeVisible();
+  await expect(page.locator('app-menu-lateral')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Conta' })).toBeInViewport();
+});
+
+test('CA8: no computador aparece o menu lateral, sem a barra inferior', async ({ page }) => {
+  await page.setViewportSize(COMPUTADOR);
+  await simularSessao(page, true);
+
+  await page.goto('/');
+
+  await expect(page.locator('app-menu-lateral')).toBeVisible();
+  await expect(page.locator('app-barra-inferior')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Conta' })).toBeInViewport();
+});
+
+test('no celular, as áreas de toque têm ao menos 44 px', async ({ page }) => {
+  await page.setViewportSize(CELULAR);
+  await simularSessao(page, true);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Conta' }).click();
+
+  const alvos = page.locator('app-barra-inferior nav > *, .conta-no-topo button');
+  await expect(alvos).toHaveCount(7);
+  for (const alvo of await alvos.all()) {
+    const caixa = await alvo.boundingBox();
+    expect(caixa?.width).toBeGreaterThanOrEqual(44);
+    expect(caixa?.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+for (const tela of [CELULAR, COMPUTADOR]) {
+  test(`em ${tela.width} px nenhuma tela rola na horizontal`, async ({ page }) => {
+    await page.setViewportSize(tela);
+    await simularSessao(page, false);
+    await page.goto('/entrar?erro=nao_autorizado');
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(sobra).toBeLessThanOrEqual(0);
+  });
+}
+
+test('Entrar e o menu da conta funcionam pelo teclado', async ({ page }) => {
+  await page.setViewportSize(COMPUTADOR);
+  await simularSessao(page, true);
+  await page.goto('/');
+
+  const conta = page.getByRole('button', { name: 'Conta' });
+  await conta.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Sair' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Sair' })).toHaveCount(0);
+  await expect(conta).toBeFocused();
+});
