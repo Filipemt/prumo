@@ -51,6 +51,17 @@ describe('Navegação', () => {
       const atual = app.elemento('app-menu-lateral a[aria-current=page]');
       expect(atual?.textContent?.trim()).toBe(titulo);
     });
+
+    it(`CA8: em ${url} só a área atual fica destacada nas duas navegações`, async () => {
+      const app = await entrarEm(url);
+
+      const destacadas = (navegacao: string) =>
+        [...app.tela.querySelectorAll(`${navegacao} nav a.ativo`)].map((link) =>
+          link.textContent?.trim(),
+        );
+      expect(destacadas('app-menu-lateral')).toEqual([titulo]);
+      expect(destacadas('app-barra-inferior')).toEqual(titulo === 'Tarefas' ? [] : [titulo]);
+    });
   }
 
   it('o título do documento diz a área, e Entrar volta a ser só "Prumo"', async () => {
