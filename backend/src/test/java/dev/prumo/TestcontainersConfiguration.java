@@ -9,7 +9,7 @@ import org.testcontainers.utility.DockerImageName;
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
 
-  static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("postgres:18.6");
+  static final DockerImageName POSTGRES_IMAGE = DockerImageName.parse("postgres:18.7");
 
   @Bean
   @ServiceConnection
