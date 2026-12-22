@@ -1,0 +1,6 @@
+.carregando {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+}

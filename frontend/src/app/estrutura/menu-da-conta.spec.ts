@@ -1,0 +1,87 @@
+import { Aplicacao, USUARIO } from '../testes/montar';
+
+const RODAPE = 'app-menu-lateral app-menu-da-conta';
+
+async function abrirMenu(onde = RODAPE): Promise<Aplicacao> {
+  const app = new Aplicacao();
+  app.abrir('/financas');
+  await app.comSessao();
+  app.elemento<HTMLButtonElement>(`${onde} .gatilho`)?.click();
+  await app.assentar();
+  return app;
+}
+
+function botaoSair(app: Aplicacao): HTMLButtonElement | null {
+  return app.elemento<HTMLButtonElement>(`${RODAPE} .sair`);
+}
+
+describe('Menu da conta', () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
+  });
+
+  for (const onde of [RODAPE, '.conta-no-topo']) {
+    it(`CA6: o menu em "${onde}" mostra nome, e-mail e Sair`, async () => {
+      const app = await abrirMenu(onde);
+
+      const painel = app.elemento(`${onde} .painel`);
+      expect(painel?.textContent).toContain(USUARIO.nome);
+      expect(painel?.textContent).toContain(USUARIO.email);
+      expect(painel?.querySelector('.sair')?.textContent?.trim()).toBe('Sair');
+    });
+  }
+
+  it('CA6: Sair encerra a sessão com CSRF e volta para Entrar', async () => {
+    document.cookie = 'XSRF-TOKEN=token-de-teste; path=/';
+    const app = await abrirMenu();
+
+    botaoSair(app)?.click();
+    const pedido = await app.chamada('/api/auth/logout');
+    expect(pedido.request.method).toBe('POST');
+    expect(pedido.request.headers.get('X-XSRF-TOKEN')).toBe('token-de-teste');
+    pedido.flush(null, { status: 204, statusText: 'No Content' });
+    await app.assentar();
+
+    expect(app.router.url).toBe('/entrar');
+    expect(app.texto).not.toContain(USUARIO.email);
+    expect(sessionStorage.getItem('prumo.rota-pedida')).toBeNull();
+  });
+
+  it('enquanto sai, o botão fica desabilitado', async () => {
+    const app = await abrirMenu();
+
+    botaoSair(app)?.click();
+    await app.chamada('/api/auth/logout');
+    await new Promise((resolver) => setTimeout(resolver, 20));
+
+    expect(botaoSair(app)?.disabled).toBe(true);
+    expect(botaoSair(app)?.textContent).toContain('Saindo');
+  });
+
+  it('se Sair falha, avisa, mantém a sessão e deixa tentar de novo', async () => {
+    const app = await abrirMenu();
+
+    botaoSair(app)?.click();
+    (await app.chamada('/api/auth/logout')).flush(null, { status: 500, statusText: 'Erro' });
+    await app.assentar();
+
+    expect(app.router.url).toBe('/financas');
+    expect(app.elemento(`${RODAPE} [role=alert]`)?.textContent).toContain('Não foi possível sair');
+    expect(botaoSair(app)?.disabled).toBe(false);
+  });
+
+  it('fecha com Esc e com um clique fora', async () => {
+    const app = await abrirMenu();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await app.assentar();
+    expect(app.elemento(`${RODAPE} .painel`)).toBeNull();
+
+    app.elemento<HTMLButtonElement>(`${RODAPE} .gatilho`)?.click();
+    await app.assentar();
+    app.elemento('h1')?.click();
+    await app.assentar();
+    expect(app.elemento(`${RODAPE} .painel`)).toBeNull();
+  });
+});
