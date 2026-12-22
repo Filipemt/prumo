@@ -1,4 +1,4 @@
-import { Aplicacao } from '../testes/montar';
+import { Aplicacao, USUARIO } from '../testes/montar';
 
 async function entrarEm(url: string): Promise<Aplicacao> {
   const app = new Aplicacao();
@@ -52,6 +52,21 @@ describe('Navegação', () => {
       expect(atual?.textContent?.trim()).toBe(titulo);
     });
   }
+
+  it('o título do documento diz a área, e Entrar volta a ser só "Prumo"', async () => {
+    const app = await entrarEm('/financas');
+    expect(document.title).toBe('Finanças · Prumo');
+
+    app.abrir('/');
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
+    await app.assentar();
+    expect(document.title).toBe('Hoje · Prumo');
+
+    app.abrir('/agenda');
+    (await app.chamada('/api/auth/me')).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await app.assentar();
+    expect(document.title).toBe('Prumo');
+  });
 
   it('rota desconhecida leva a Hoje', async () => {
     const app = await entrarEm('/nao-existe');

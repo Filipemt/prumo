@@ -8,6 +8,7 @@ const paginaProvisoria = () =>
 export const routes: Routes = [
   {
     path: 'entrar',
+    title: 'Prumo',
     canActivate: [somenteSemSessao],
     loadComponent: () => import('./entrar/entrar').then((m) => m.Entrar),
   },
@@ -20,6 +21,7 @@ export const routes: Routes = [
     children: Object.values(AREAS).map(({ caminho, titulo }) => ({
       path: caminho,
       pathMatch: 'full',
+      title: `${titulo} · Prumo`,
       data: { titulo },
       loadComponent: paginaProvisoria,
     })),
