@@ -1,0 +1,54 @@
+package dev.prumo.conta;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import java.net.URI;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+/** Volta para Entrar com um código curto; o detalhe do erro não sai do backend. */
+class LoginFailureHandler implements AuthenticationFailureHandler {
+
+  private static final Logger LOG = LoggerFactory.getLogger(LoginFailureHandler.class);
+
+  private final URI publicUrl;
+
+  LoginFailureHandler(URI publicUrl) {
+    this.publicUrl = publicUrl;
+  }
+
+  @Override
+  public void onAuthenticationFailure(
+      HttpServletRequest request, HttpServletResponse response, AuthenticationException exception)
+      throws IOException {
+    String codigo =
+        exception instanceof OAuth2AuthenticationException oauth
+            ? oauth.getError().getErrorCode()
+            : "";
+    String erro =
+        switch (codigo) {
+          case "access_denied" -> "cancelado";
+          case ContaService.NAO_AUTORIZADA -> "nao_autorizado";
+          default -> "falha";
+        };
+    LOG.info("Login com Google recusado: {}", erro);
+    descartaSessaoDoLogin(request);
+    response.sendRedirect(publicUrl + "/entrar?erro=" + erro);
+  }
+
+  /** A sessão aberta só para guardar o pedido ao Google não sobrevive à recusa. */
+  private void descartaSessaoDoLogin(HttpServletRequest request) {
+    HttpSession session = request.getSession(false);
+    if (session != null
+        && session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY)
+            == null) {
+      session.invalidate();
+    }
+  }
+}
