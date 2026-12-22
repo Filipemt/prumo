@@ -13,6 +13,6 @@ describe('App', () => {
     await fixture.whenStable();
     const pagina = fixture.nativeElement as HTMLElement;
 
-    expect(pagina.querySelector('main h1')?.textContent?.trim()).toBe('Prumo');
+    expect(pagina.querySelector('main h1')?.textContent?.trim()).toBe('QA-errado');
   });
 });
