@@ -1,8 +1,6 @@
 package dev.prumo.conta.security;
 
-import dev.prumo.conta.model.Usuario;
 import dev.prumo.conta.service.ContaService;
-import java.util.Optional;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -18,21 +16,27 @@ public class GoogleLoginConverter {
 
   private final ContaService contas;
 
-  public GoogleLoginConverter(ContaService contas) {
+  GoogleLoginConverter(ContaService contas) {
     this.contas = contas;
   }
 
   public OAuth2AuthenticationToken converter(OAuth2LoginAuthenticationToken google) {
+    if (!(google.getPrincipal() instanceof OidcUser conta)) {
+      throw recusa();
+    }
     UsuarioAutenticado usuario =
-        (google.getPrincipal() instanceof OidcUser conta
-                ? contas.registrarAcesso(
-                    conta.getEmail(),
-                    Boolean.TRUE.equals(conta.getEmailVerified()),
-                    conta.getFullName())
-                : Optional.<Usuario>empty())
+        contas
+            .registrarAcesso(
+                conta.getEmail(),
+                Boolean.TRUE.equals(conta.getEmailVerified()),
+                conta.getFullName())
             .map(UsuarioAutenticado::de)
-            .orElseThrow(() -> new OAuth2AuthenticationException(new OAuth2Error(NAO_AUTORIZADA)));
+            .orElseThrow(GoogleLoginConverter::recusa);
     return new OAuth2AuthenticationToken(
         usuario, usuario.getAuthorities(), google.getClientRegistration().getRegistrationId());
+  }
+
+  private static OAuth2AuthenticationException recusa() {
+    return new OAuth2AuthenticationException(new OAuth2Error(NAO_AUTORIZADA));
   }
 }
