@@ -9,8 +9,6 @@
   position: absolute;
   top: -110px;
   right: -100px;
-  width: 360px;
-  height: 360px;
 }
 
 app-menu-lateral {
@@ -45,8 +43,6 @@ main {
   .halo {
     top: -220px;
     right: 0;
-    width: 520px;
-    height: 520px;
   }
 
   app-menu-lateral {
