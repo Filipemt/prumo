@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -94,5 +95,26 @@ class ProtecoesDeSessaoTests {
     assertThat(response.headers().firstValue("Content-Type"))
         .hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
     assertThat(log).doesNotContain("Exception", " ERROR ", " WARN ");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "server_error, server_error",
+    "texto-injetado-pela-url, desconhecida",
+    "server_error_texto-injetado, desconhecida"
+  })
+  @DisplayName("O log traz a causa só quando ela é conhecida, nunca o texto da URL")
+  void causaNoLog(String recebido, String registrado, CapturedOutput log) {
+    String state = FakeGoogle.INSTANCE.start(browser).get("state");
+
+    browser.get(
+        "/api/auth/callback/google?error="
+            + recebido
+            + "&error_description=descricao-da-url&state="
+            + state);
+
+    assertThat(log)
+        .contains("Login com Google recusado: falha (causa: " + registrado + ")")
+        .doesNotContain("texto-injetado", "descricao-da-url");
   }
 }

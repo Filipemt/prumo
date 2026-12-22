@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.net.URI;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.AuthenticationException;
@@ -16,6 +17,24 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 class LoginFailureHandler implements AuthenticationFailureHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(LoginFailureHandler.class);
+
+  /** Códigos que podem ir para o log. O de erro chega pela URL: fora da lista, não é escrito. */
+  private static final Set<String> CAUSAS_CONHECIDAS =
+      Set.of(
+          "access_denied",
+          "authorization_request_not_found",
+          ContaService.NAO_AUTORIZADA,
+          "invalid_client",
+          "invalid_grant",
+          "invalid_id_token",
+          "invalid_nonce",
+          "invalid_request",
+          "invalid_scope",
+          "invalid_token_response",
+          "redirect_uri_mismatch",
+          "server_error",
+          "temporarily_unavailable",
+          "unauthorized_client");
 
   private final URI publicUrl;
 
@@ -37,7 +56,8 @@ class LoginFailureHandler implements AuthenticationFailureHandler {
           case ContaService.NAO_AUTORIZADA -> "nao_autorizado";
           default -> "falha";
         };
-    LOG.info("Login com Google recusado: {}", erro);
+    String causa = CAUSAS_CONHECIDAS.contains(codigo) ? codigo : "desconhecida";
+    LOG.info("Login com Google recusado: {} (causa: {})", erro, causa);
     descartaSessaoDoLogin(request);
     response.sendRedirect(publicUrl + "/entrar?erro=" + erro);
   }
