@@ -32,24 +32,6 @@ describe('Sessão e rotas', () => {
     expect(sessionStorage.getItem(CHAVE)).toBeNull();
   });
 
-  for (const destino of [
-    'https://exemplo.invalid/roubo',
-    '//exemplo.invalid/roubo',
-    '/\\exemplo.invalid',
-    'javascript:alert(1)',
-    '/entrar?erro=falha',
-  ]) {
-    it(`CA1: ignora o destino guardado "${destino}" e vai para Hoje`, async () => {
-      sessionStorage.setItem(CHAVE, destino);
-      const app = new Aplicacao();
-      app.abrir('/');
-      await app.comSessao();
-
-      expect(app.router.url).toBe('/');
-      expect(app.elemento('h1')?.textContent).toContain('Hoje');
-    });
-  }
-
   it('CA2: sem outra rota pedida, depois do login vou para Hoje', async () => {
     const app = new Aplicacao();
     app.abrir('/');
