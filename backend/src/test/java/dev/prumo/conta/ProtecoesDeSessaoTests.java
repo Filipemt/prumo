@@ -9,8 +9,13 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,6 +30,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
       "prumo.auth.login-limit.max=1000"
     })
 @Import({TestcontainersConfiguration.class, FakeGoogleConfiguration.class})
+@ExtendWith(OutputCaptureExtension.class)
 class ProtecoesDeSessaoTests {
 
   @LocalServerPort private int port;
@@ -76,5 +82,17 @@ class ProtecoesDeSessaoTests {
 
     assertThat(response.statusCode()).isNotEqualTo(204);
     assertThat(browser.get("/api/auth/me").statusCode()).isEqualTo(200);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"/api/auth/login/outro", "/api/auth/login/GOOGLE"})
+  @DisplayName("Início de login de provedor desconhecido responde 401, sem erro no log")
+  void provedorDesconhecido(String path, CapturedOutput log) {
+    HttpResponse<String> response = browser.get(path);
+
+    assertThat(response.statusCode()).isEqualTo(401);
+    assertThat(response.headers().firstValue("Content-Type"))
+        .hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
+    assertThat(log).doesNotContain("Exception", " ERROR ", " WARN ");
   }
 }

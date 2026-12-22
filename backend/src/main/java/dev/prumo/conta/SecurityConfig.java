@@ -80,10 +80,13 @@ class SecurityConfig {
             new LoginRateLimitFilter(limiter, problems, auth.publicUrl()),
             OAuth2AuthorizationRequestRedirectFilter.class);
 
-    if (google.getIfAvailable() != null) {
+    ClientRegistrationRepository registrations = google.getIfAvailable();
+    if (registrations != null) {
       http.oauth2Login(login ->
           login
-              .authorizationEndpoint(endpoint -> endpoint.baseUri("/api/auth/login"))
+              .authorizationEndpoint(endpoint ->
+                  endpoint.authorizationRequestResolver(
+                      new GoogleAuthorizationRequestResolver(registrations)))
               .redirectionEndpoint(endpoint -> endpoint.baseUri("/api/auth/callback/*"))
               .tokenEndpoint(endpoint -> endpoint.accessTokenResponseClient(tokenClient))
               .authorizedClientRepository(new NoAuthorizedClientRepository())
