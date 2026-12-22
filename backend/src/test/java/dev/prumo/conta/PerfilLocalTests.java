@@ -19,6 +19,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -128,5 +129,11 @@ class PerfilLocalTests {
             .post("/api/auth/test-login", CredencialDeTeste.json(email, CredencialDeTeste.SENHA));
 
     assertThat(response.statusCode()).isEqualTo(204);
+  }
+
+  @Test
+  @DisplayName("O perfil local escuta só na própria máquina")
+  void soNaPropriaMaquina(@Autowired Environment environment) {
+    assertThat(environment.getProperty("server.address")).isEqualTo("127.0.0.1");
   }
 }

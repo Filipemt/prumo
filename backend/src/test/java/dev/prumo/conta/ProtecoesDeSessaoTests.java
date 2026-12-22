@@ -117,4 +117,23 @@ class ProtecoesDeSessaoTests {
         .contains("Login com Google recusado: falha (causa: " + registrado + ")")
         .doesNotContain("texto-injetado", "descricao-da-url");
   }
+
+  @Test
+  @DisplayName("O cookie do CSRF também é Secure e SameSite, e legível pelo frontend")
+  void cookieDoCsrf() {
+    assertThat(browser.get("/api/auth/me").headers().allValues("Set-Cookie"))
+        .filteredOn(cookie -> cookie.startsWith(TestBrowser.CSRF + "="))
+        .singleElement()
+        .asString()
+        .contains("Secure", "SameSite=Lax", "Path=/")
+        .doesNotContain("HttpOnly");
+  }
+
+  @Test
+  @DisplayName("Um nome maior que a coluna é cortado em 200 caracteres, sem impedir a entrada")
+  void nomeLongo() {
+    FakeGoogle.INSTANCE.login(browser, conta("dona@example.com", "n".repeat(250)));
+
+    assertThat(browser.get("/api/auth/me").body()).contains("\"" + "n".repeat(200) + "\"");
+  }
 }
