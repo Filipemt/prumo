@@ -1,9 +1,0 @@
-{
-  "builders": {
-    "conferir-node": {
-      "implementation": "./conferir-node.js",
-      "schema": "./conferir-node.schema.json",
-      "description": "Confere o Node fixado em .nvmrc e então executa o alvo de build indicado."
-    }
-  }
-}

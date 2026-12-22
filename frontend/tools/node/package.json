@@ -1,0 +1,7 @@
+{
+  "name": "prumo-conferir-node",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Para os comandos npx e npm run do frontend fora do Node fixado em .nvmrc.",
+  "main": "conferir-node.js"
+}
