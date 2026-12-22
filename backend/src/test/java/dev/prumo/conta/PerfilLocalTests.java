@@ -5,6 +5,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.prumo.TestcontainersConfiguration;
 import java.net.http.HttpResponse;
+import java.util.Locale;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -115,5 +116,17 @@ class PerfilLocalTests {
     assertThat(response.statusCode()).isEqualTo(302);
     assertThat(response.headers().firstValue("Location"))
         .contains("http://localhost:4200/entrar?erro=indisponivel");
+  }
+
+  @Test
+  @DisplayName("O e-mail do login de teste não diferencia maiúsculas nem espaços nas pontas")
+  void emailComOutraCaixa() {
+    String email = " " + CredencialDeTeste.EMAIL.toUpperCase(Locale.ROOT) + " ";
+
+    HttpResponse<String> response =
+        new TestBrowser(port)
+            .post("/api/auth/test-login", CredencialDeTeste.json(email, CredencialDeTeste.SENHA));
+
+    assertThat(response.statusCode()).isEqualTo(204);
   }
 }

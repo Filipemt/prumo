@@ -51,7 +51,7 @@ class LocalTestUser implements ApplicationRunner {
   boolean confere(String informado, String password) {
     // A senha é sempre comparada, para o tempo de resposta não revelar se o e-mail existe.
     boolean senhaCerta = encoder.matches(password, passwordHash);
-    return senhaCerta && email.equals(informado);
+    return senhaCerta && email.equals(AuthProperties.normalize(informado));
   }
 
   UsuarioAutenticado usuario() {
