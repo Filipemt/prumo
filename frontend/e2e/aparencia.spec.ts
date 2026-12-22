@@ -59,16 +59,16 @@ test('no celular, as áreas de toque têm ao menos 44 px', async ({ page }) => {
 });
 
 for (const tela of [CELULAR, COMPUTADOR]) {
-  test(`em ${tela.width} px nenhuma tela rola na horizontal`, async ({ page }) => {
+  test(`em ${tela.width} px a mensagem e o botão de Entrar cabem na largura`, async ({ page }) => {
     await page.setViewportSize(tela);
     await simularSessao(page, false);
-    await page.goto('/entrar?erro=nao_autorizado');
-    await expect(page.getByRole('alert')).toBeVisible();
 
-    const sobra = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(sobra).toBeLessThanOrEqual(0);
+    await page.goto('/entrar?erro=nao_autorizado');
+
+    // A tela corta o que sobra (o halo), então medir a rolagem não acharia o estouro.
+    for (const parte of [page.getByRole('alert'), page.getByRole('link')]) {
+      await expect(parte).toBeInViewport({ ratio: 1 });
+    }
   });
 }
 
