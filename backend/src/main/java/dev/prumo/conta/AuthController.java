@@ -1,5 +1,6 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.dto.UsuarioAtualResponse;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,11 +19,9 @@ class AuthController {
     this.auth = auth;
   }
 
-  record UsuarioAtual(String nome, String email) {}
-
   @GetMapping("/me")
-  UsuarioAtual me(@AuthenticationPrincipal UsuarioAutenticado usuario) {
-    return new UsuarioAtual(usuario.nome(), usuario.email());
+  UsuarioAtualResponse me(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+    return new UsuarioAtualResponse(usuario.nome(), usuario.email());
   }
 
   /** Só é alcançado sem credencial: com ela, o filtro do OAuth2 responde antes. */

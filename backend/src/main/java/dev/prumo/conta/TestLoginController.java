@@ -1,10 +1,9 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.dto.CredencialTesteRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -36,20 +35,18 @@ class TestLoginController {
     this.csrfTokens = csrfTokens;
   }
 
-  record Credencial(
-      @NotBlank @Size(max = 254) String email, @NotBlank @Size(max = 72) String senha) {}
-
   @PostMapping("/api/auth/test-login")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void entrar(
-      @Valid @RequestBody Credencial credencial,
+      @Valid @RequestBody CredencialTesteRequest credencial,
       HttpServletRequest request,
       HttpServletResponse response) {
     if (!testUser.confere(credencial.email(), credencial.senha())) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
     }
     var authentication =
-        UsernamePasswordAuthenticationToken.authenticated(testUser.usuario(), null, null);
+        UsernamePasswordAuthenticationToken.authenticated(
+            UsuarioAutenticado.de(testUser.usuario()), null, null);
     // Mesmas proteções do login real: novo identificador de sessão e novo token CSRF.
     if (request.getSession(false) != null) {
       request.changeSessionId();

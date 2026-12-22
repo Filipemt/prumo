@@ -1,9 +1,9 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.model.Usuario;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -36,14 +36,10 @@ record AuthProperties(
           "PRUMO_PUBLIC_URL deve ser só a origem, sem barra final, e usar https fora de localhost.");
     }
     allowedEmails =
-        allowedEmails.stream().map(AuthProperties::normalize).filter(e -> !e.isEmpty()).toList();
+        allowedEmails.stream().map(Usuario::normalizarEmail).filter(e -> !e.isEmpty()).toList();
     if (!allowedEmails.stream().allMatch(e -> EMAIL.matcher(e).matches() && e.length() <= 254)) {
       throw new IllegalArgumentException("PRUMO_ALLOWED_EMAILS tem um e-mail inválido.");
     }
-  }
-
-  static String normalize(String email) {
-    return email.strip().toLowerCase(Locale.ROOT);
   }
 
   Set<String> allowedEmailSet() {

@@ -1,5 +1,6 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.model.Usuario;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Collection;
@@ -15,6 +16,10 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 record UsuarioAutenticado(long id, String nome, String email) implements OAuth2User, Serializable {
 
   @Serial private static final long serialVersionUID = 1L;
+
+  static UsuarioAutenticado de(Usuario usuario) {
+    return new UsuarioAutenticado(usuario.id(), usuario.nome(), usuario.email());
+  }
 
   @Override
   public String getName() {

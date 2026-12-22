@@ -1,5 +1,7 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.model.Usuario;
+import dev.prumo.conta.repository.UsuarioRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,7 +33,7 @@ class LocalTestUser implements ApplicationRunner {
       @Value("${prumo.auth.test-user.email}") String email,
       @Value("${prumo.auth.test-user.password}") String password) {
     this.usuarios = usuarios;
-    this.email = AuthProperties.normalize(email);
+    this.email = Usuario.normalizarEmail(email);
     if (!EMAIL.matcher(this.email).matches()
         || this.email.length() > 254
         || password.isBlank()
@@ -51,10 +53,10 @@ class LocalTestUser implements ApplicationRunner {
   boolean confere(String informado, String password) {
     // A senha é sempre comparada, para o tempo de resposta não revelar se o e-mail existe.
     boolean senhaCerta = encoder.matches(password, passwordHash);
-    return senhaCerta && email.equals(AuthProperties.normalize(informado));
+    return senhaCerta && email.equals(Usuario.normalizarEmail(informado));
   }
 
-  UsuarioAutenticado usuario() {
+  Usuario usuario() {
     return usuarios.gravarSeNovo(email, NOME);
   }
 
