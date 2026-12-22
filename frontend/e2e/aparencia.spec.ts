@@ -80,6 +80,8 @@ test('Entrar e o menu da conta funcionam pelo teclado', async ({ page }) => {
   const conta = page.getByRole('button', { name: 'Conta' });
   await conta.focus();
   await page.keyboard.press('Enter');
+  // O painel é desenhado no quadro seguinte; sem esperar, o Tab sairia antes de ele existir.
+  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Sair' })).toBeFocused();
   await page.keyboard.press('Escape');
