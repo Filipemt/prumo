@@ -23,7 +23,7 @@ import { Icone } from './icone';
       max-width: 358px;
       padding: 32px 22px 28px;
       border: 1px solid var(--cor-borda);
-      border-radius: 16px;
+      border-radius: var(--raio-painel);
       background: var(--cor-superficie);
       text-align: center;
     }

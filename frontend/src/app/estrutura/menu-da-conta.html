@@ -19,8 +19,9 @@
       <p class="falha" role="alert">Não foi possível sair. Tente de novo.</p>
     }
     <button
+      appBotao
       type="button"
-      class="botao-neutro sair"
+      class="sair"
       [disabled]="saindo()"
       (click)="sair()"
       (keydown.tab)="fecharDepoisDoTab()"

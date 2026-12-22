@@ -4,6 +4,11 @@
   --fonte: 'Geist Variable', system-ui, sans-serif;
   --fonte-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
+  --alvo-toque: 44px;
+  --raio-item: 10px;
+  --raio-botao: 12px;
+  --raio-painel: 16px;
+
   --cor-fundo: #f4f4f2;
   --cor-superficie: #ffffff;
   --cor-borda: #e3e3e0;
@@ -113,16 +118,4 @@ button:disabled {
   color: var(--cor-apoio);
   font-size: 13px;
   line-height: 1.4;
-}
-
-.botao-neutro {
-  justify-self: stretch;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cor-botao-neutro);
-  color: var(--cor-sobre-botao-neutro);
-  font-size: 14px;
-  font-weight: 600;
 }
