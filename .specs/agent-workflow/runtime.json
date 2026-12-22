@@ -4,7 +4,7 @@
     "name": "Prumo",
     "slug": "prumo",
     "repoUrl": "https://github.com/Filipemt/prumo",
-    "baseBranch": "main",
+    "baseBranch": "develop",
     "branchPattern": "feature/<KEY>",
     "languages": "Java, TypeScript",
     "frameworks": "Spring Boot, Angular",
