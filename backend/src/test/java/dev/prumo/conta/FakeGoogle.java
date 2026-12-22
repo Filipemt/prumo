@@ -67,7 +67,8 @@ final class FakeGoogle {
         new AuthProperties(
             URI.create("http://localhost:4200"),
             List.of(),
-            new AuthProperties.Google("cliente-de-teste", "segredo-de-teste"));
+            new AuthProperties.Google("cliente-de-teste", "segredo-de-teste"),
+            null);
     ClientRegistration producao =
         new GoogleLoginConfig().googleRegistrations(auth).findByRegistrationId("google");
     return ClientRegistration.withClientRegistration(producao)

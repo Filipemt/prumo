@@ -31,7 +31,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
     properties = {
       "prumo.auth.google.client-id=cliente-de-teste",
       "prumo.auth.google.client-secret=segredo-de-teste",
-      "prumo.auth.allowed-emails=dona@example.com, Outra@Example.com"
+      "prumo.auth.allowed-emails=dona@example.com, Outra@Example.com",
+      "prumo.auth.login-limit.max=1000"
     })
 @Import({TestcontainersConfiguration.class, FakeGoogleConfiguration.class})
 class LoginComGoogleTests {

@@ -1,6 +1,7 @@
 package dev.prumo.conta;
 
 import jakarta.servlet.DispatcherType;
+import java.time.Clock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -11,6 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.oauth2.client.web.OAuth2LoginAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
@@ -21,6 +23,8 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AuthProperties.class)
 class SecurityConfig {
+
+  private static final int MAX_IPS = 10_000;
 
   /** Cookie XSRF-TOKEN e cabeçalho X-XSRF-TOKEN, os padrões do Angular. */
   @Bean
@@ -41,6 +45,9 @@ class SecurityConfig {
       ObjectProvider<ClientRegistrationRepository> google,
       OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenClient)
       throws Exception {
+    var limiter =
+        new LoginRateLimiter(
+            auth.loginLimit().max(), auth.loginLimit().window(), Clock.systemUTC(), MAX_IPS);
 
     http.authorizeHttpRequests(
             requests -> {
@@ -65,7 +72,10 @@ class SecurityConfig {
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) ->
                     response.setStatus(HttpStatus.NO_CONTENT.value())))
-        .addFilterAfter(new RevokedAccessFilter(contas), SecurityContextHolderFilter.class);
+        .addFilterAfter(new RevokedAccessFilter(contas), SecurityContextHolderFilter.class)
+        .addFilterBefore(
+            new LoginRateLimitFilter(limiter, problems, auth.publicUrl()),
+            OAuth2AuthorizationRequestRedirectFilter.class);
 
     if (google.getIfAvailable() != null) {
       http.oauth2Login(login ->

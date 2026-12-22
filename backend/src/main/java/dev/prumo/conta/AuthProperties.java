@@ -1,6 +1,7 @@
 package dev.prumo.conta;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -14,7 +15,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 record AuthProperties(
     @DefaultValue("http://localhost:4200") URI publicUrl,
     @DefaultValue List<String> allowedEmails,
-    @DefaultValue Google google) {
+    @DefaultValue Google google,
+    @DefaultValue LoginLimit loginLimit) {
 
   private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+");
   private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1");
@@ -60,6 +62,16 @@ record AuthProperties(
     @Override
     public String toString() {
       return "Google[credencial omitida]";
+    }
+  }
+
+  record LoginLimit(@DefaultValue("20") int max, @DefaultValue("5m") Duration window) {
+
+    LoginLimit {
+      if (max < 1 || window.compareTo(Duration.ofSeconds(1)) < 0) {
+        throw new IllegalArgumentException(
+            "PRUMO_LOGIN_LIMIT_MAX e PRUMO_LOGIN_LIMIT_WINDOW devem ser positivos.");
+      }
     }
   }
 }

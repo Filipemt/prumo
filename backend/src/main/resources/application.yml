@@ -41,3 +41,6 @@ prumo:
     google:
       client-id: ${PRUMO_GOOGLE_CLIENT_ID:}
       client-secret: ${PRUMO_GOOGLE_CLIENT_SECRET:}
+    login-limit:
+      max: ${PRUMO_LOGIN_LIMIT_MAX:20}
+      window: ${PRUMO_LOGIN_LIMIT_WINDOW:5m}

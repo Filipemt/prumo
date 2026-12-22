@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -63,7 +64,20 @@ class AuthPropertiesTest {
     assertThat(new AuthProperties.Google("id", "segredo").toString()).doesNotContain("segredo");
   }
 
+  @Test
+  @DisplayName("Limite de tentativas precisa ser positivo")
+  void limite() {
+    assertThatThrownBy(() -> new AuthProperties.LoginLimit(0, Duration.ofMinutes(1)))
+        .hasMessageContaining("PRUMO_LOGIN_LIMIT_MAX");
+    assertThatThrownBy(() -> new AuthProperties.LoginLimit(1, Duration.ZERO))
+        .hasMessageContaining("PRUMO_LOGIN_LIMIT_WINDOW");
+  }
+
   private static AuthProperties properties(String url, List<String> emails) {
-    return new AuthProperties(URI.create(url), emails, new AuthProperties.Google("", ""));
+    return new AuthProperties(
+        URI.create(url),
+        emails,
+        new AuthProperties.Google("", ""),
+        new AuthProperties.LoginLimit(1, Duration.ofSeconds(1)));
   }
 }
