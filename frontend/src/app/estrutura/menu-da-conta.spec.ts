@@ -1,3 +1,6 @@
+import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { Sessao } from '../sessao/sessao';
 import { Aplicacao, USUARIO } from '../testes/montar';
 
 const RODAPE = 'app-menu-lateral app-menu-da-conta';
@@ -45,6 +48,24 @@ describe('Menu da conta', () => {
 
     expect(app.router.url).toBe('/entrar');
     expect(app.texto).not.toContain(USUARIO.email);
+    expect(TestBed.inject(Sessao).usuario()).toBeNull();
+    expect(sessionStorage.getItem('prumo.rota-pedida')).toBeNull();
+  });
+
+  it('CA6: se a sessão expira enquanto saio, nenhuma rota fica guardada', async () => {
+    const app = await abrirMenu();
+
+    botaoSair(app)?.click();
+    const saida = await app.chamada('/api/auth/logout');
+    TestBed.inject(HttpClient)
+      .get('/api/qualquer')
+      .subscribe({ error: () => undefined });
+    (await app.chamada('/api/qualquer')).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await app.assentar();
+    saida.flush(null, { status: 204, statusText: 'No Content' });
+    await app.assentar();
+
+    expect(app.router.url).toBe('/entrar');
     expect(sessionStorage.getItem('prumo.rota-pedida')).toBeNull();
   });
 

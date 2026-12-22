@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { GuardsCheckEnd } from '@angular/router';
+import { filter, take } from 'rxjs';
 import { Aplicacao, USUARIO } from '../testes/montar';
 
 const CHAVE = 'prumo.rota-pedida';
@@ -157,6 +159,49 @@ describe('Sessão e rotas', () => {
 
     expect(app.router.url).toBe('/entrar');
     expect(sessionStorage.getItem(CHAVE)).toBe('/treino');
+  });
+
+  it('CA1: quem abre outra área direto fica nela, mesmo com rota guardada', async () => {
+    sessionStorage.setItem(CHAVE, '/agenda');
+    const app = new Aplicacao();
+    app.abrir('/financas');
+    await app.comSessao();
+
+    expect(app.router.url).toBe('/financas');
+    expect(sessionStorage.getItem(CHAVE)).toBeNull();
+  });
+
+  it('CA5: falha ao conferir a sessão na troca de área não derruba quem está dentro', async () => {
+    const app = new Aplicacao();
+    app.abrir('/');
+    await app.comSessao();
+
+    app.abrir('/agenda');
+    (await app.chamada('/api/auth/me')).flush(null, { status: 500, statusText: 'Erro' });
+    await app.assentar();
+
+    expect(app.router.url).toBe('/agenda');
+    expect(app.elemento('app-menu-lateral')).not.toBeNull();
+  });
+
+  it('CA5: 401 no meio de uma troca de área guarda a área de destino', async () => {
+    const app = new Aplicacao();
+    app.abrir('/');
+    await app.comSessao();
+    app.router.events
+      .pipe(
+        filter((evento) => evento instanceof GuardsCheckEnd),
+        take(1),
+      )
+      .subscribe(() =>
+        app.http.expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'Unauthorized' }),
+      );
+
+    app.abrir('/agenda');
+    await app.assentar();
+
+    expect(app.router.url).toBe('/entrar');
+    expect(sessionStorage.getItem(CHAVE)).toBe('/agenda');
   });
 
   it('se tentar de novo descobre que não há sessão, vai para Entrar', async () => {
