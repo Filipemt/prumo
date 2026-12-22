@@ -106,6 +106,7 @@ class LoginComGoogleTests {
         arguments("assinado por outra chave", FakeGoogle.ASSINATURA_FORJADA, true),
         arguments("de outro cliente", "aud", "outro-cliente"),
         arguments("de outro emissor", "iss", "https://emissor.evil.test"),
+        arguments("com emissor sem https://", "iss", "accounts.google.com"),
         arguments("vencido", "exp", Date.from(Instant.parse("2020-01-01T00:00:00Z"))),
         arguments("com nonce de outro pedido", "nonce", "outro-nonce"));
   }

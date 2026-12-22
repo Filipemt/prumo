@@ -26,8 +26,11 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
 import org.springframework.security.oauth2.core.converter.ClaimTypeConverter;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.client.RestClient;
@@ -97,9 +100,23 @@ class GoogleLoginConfig {
           JwtValidators.createDefaultWithValidators(new OidcIdTokenValidator(registration)));
       decoder.setClaimSetConverter(
           new ClaimTypeConverter(OidcIdTokenDecoderFactory.createDefaultClaimTypeConverters()));
-      return decoder;
+      return token -> decodificar(decoder, token);
     } catch (MalformedURLException e) {
       throw new IllegalStateException("Endereço das chaves do provedor inválido.", e);
+    }
+  }
+
+  /**
+   * Um ID token assinado mas com claim malformada (emissor sem https://, por exemplo) estoura fora
+   * do tratamento do decoder. Vira recusa de login, e não erro 500.
+   */
+  private static Jwt decodificar(JwtDecoder decoder, String token) {
+    try {
+      return decoder.decode(token);
+    } catch (JwtException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw new BadJwtException("ID token inválido.", e);
     }
   }
 }
