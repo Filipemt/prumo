@@ -3,6 +3,7 @@ package dev.prumo.conta;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.prumo.PrumoApplication;
+import java.net.http.HttpResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -37,6 +38,21 @@ class ReinicioTests {
     }
     try (ConfigurableApplicationContext app = sobe("dona@example.com")) {
       assertThat(comCookie(app, cookie).get("/api/auth/me").statusCode()).isEqualTo(401);
+    }
+  }
+
+  @Test
+  @DisplayName("Com a lista de e-mails vazia, ninguém entra pelo Google")
+  void listaVaziaNaoLiberaNinguem() {
+    try (ConfigurableApplicationContext app = sobe("")) {
+      TestBrowser browser = new TestBrowser(porta(app));
+
+      HttpResponse<String> response =
+          FakeGoogle.INSTANCE.login(browser, FakeGoogle.conta("dona@example.com", "Dona Teste"));
+
+      assertThat(response.headers().firstValue("Location"))
+          .contains("http://localhost:4200/entrar?erro=nao_autorizado");
+      assertThat(browser.get("/api/auth/me").statusCode()).isEqualTo(401);
     }
   }
 

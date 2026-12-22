@@ -60,6 +60,21 @@ class PerfilLocalTests {
     assertThat(jdbc.sql("select count(*) from usuario").query(Long.class).single()).isEqualTo(1);
   }
 
+  @Test
+  @DisplayName("O login de teste troca o identificador da sessão anterior, que deixa de valer")
+  void loginDeTesteTrocaIdDeSessao() {
+    TestBrowser browser = new TestBrowser(port);
+    browser.post("/api/auth/test-login", CredencialDeTeste.json());
+    String anterior = browser.cookies.get(TestBrowser.SESSAO);
+
+    browser.post("/api/auth/test-login", CredencialDeTeste.json());
+
+    assertThat(browser.cookies.get(TestBrowser.SESSAO)).isNotNull().isNotEqualTo(anterior);
+    TestBrowser comCookieAnterior = new TestBrowser(port);
+    comCookieAnterior.cookies.put(TestBrowser.SESSAO, anterior);
+    assertThat(comCookieAnterior.get("/api/auth/me").statusCode()).isEqualTo(401);
+  }
+
   static Stream<Arguments> credenciaisRecusadas() {
     String email = CredencialDeTeste.EMAIL;
     String senha = CredencialDeTeste.SENHA;
