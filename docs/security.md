@@ -36,6 +36,7 @@ Régua do reviewer e regras para quem implementa. Cada item deve ser verificáve
 - **Sessão**: cookie `HttpOnly`, `Secure` e `SameSite`, com proteção CSRF. Nenhum token fica em `localStorage`.
 - **Tokens do Google**: ficam só no backend, criptografados em repouso. O frontend nunca os recebe.
 - **Escopos do Google**: pedir o mínimo, e só quando a função for usada. Ler e criar eventos são permissões diferentes do login.
+- **Usuário de teste**: só o perfil `local` tem um login de teste, que substitui o Google, e um usuário fictício criado por seed. Fora desse perfil, nenhum dos dois existe. A senha desse usuário não é segredo e pode ficar no seed e nos testes.
 - **Dono do registro**: toda tabela com dados do usuário tem o dono, e toda consulta filtra por ele, mesmo com um único usuário hoje.
 - **PWA**: o service worker não guarda respostas da API com dados financeiros.
 - **Dados reais**: nunca usar a planilha ou a conta real do dono em testes.

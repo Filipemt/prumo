@@ -84,7 +84,6 @@ O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há
 | Decisão | Necessária antes de |
 |---|---|
 | Visual final (verde, azul claro, escuro ou outro) | fechar o design |
-| Como o QA entra no sistema sem usar a conta Google real (broker de login) | primeira história com tela autenticada |
 | Onde hospedar backend e banco | usar no celular fora de casa |
 
 ## 10. Referências
