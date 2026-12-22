@@ -4,6 +4,7 @@
   [attr.aria-label]="'Conta de ' + usuario()?.nome"
   [attr.aria-expanded]="aberto()"
   (click)="alternar()"
+  (keydown.shift.tab)="fecharDepoisDoTab()"
 >
   <app-icone nome="conta" />
   <span class="nome">{{ usuario()?.nome }}</span>
@@ -17,7 +18,13 @@
     @if (falhou()) {
       <p class="falha" role="alert">Não foi possível sair. Tente de novo.</p>
     }
-    <button type="button" class="botao-neutro sair" [disabled]="saindo()" (click)="sair()">
+    <button
+      type="button"
+      class="botao-neutro sair"
+      [disabled]="saindo()"
+      (click)="sair()"
+      (keydown.tab)="fecharDepoisDoTab()"
+    >
       {{ saindo() ? 'Saindo…' : 'Sair' }}
     </button>
   </div>

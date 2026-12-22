@@ -43,6 +43,11 @@ export class MenuDaConta {
     }
   }
 
+  /** Espera o foco andar antes de fechar, para o Tab não partir de um elemento removido. */
+  protected fecharDepoisDoTab(): void {
+    setTimeout(() => this.aberto.set(false));
+  }
+
   protected sair(): void {
     this.saindo.set(true);
     this.falhou.set(false);

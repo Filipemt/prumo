@@ -69,6 +69,38 @@ describe('Menu da conta', () => {
     expect(sessionStorage.getItem('prumo.rota-pedida')).toBeNull();
   });
 
+  for (const [de, tecla] of [
+    ['.sair', { key: 'Tab' }],
+    ['.gatilho', { key: 'Tab', shiftKey: true }],
+  ] as const) {
+    it(`fecha quando o Tab sai do menu a partir de "${de}"`, async () => {
+      const app = await abrirMenu();
+
+      app
+        .elemento(`${RODAPE} ${de}`)
+        ?.dispatchEvent(new KeyboardEvent('keydown', { ...tecla, bubbles: true }));
+      await app.assentar();
+
+      expect(app.elemento(`${RODAPE} .painel`)).toBeNull();
+    });
+  }
+
+  it('continua aberto quando o Tab anda dentro do menu', async () => {
+    const app = await abrirMenu();
+
+    for (const [de, shiftKey] of [
+      ['.gatilho', false],
+      ['.sair', true],
+    ] as const) {
+      app
+        .elemento(`${RODAPE} ${de}`)
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true }));
+    }
+    await app.assentar();
+
+    expect(app.elemento(`${RODAPE} .painel`)).not.toBeNull();
+  });
+
   it('enquanto sai, o botão fica desabilitado', async () => {
     const app = await abrirMenu();
 
