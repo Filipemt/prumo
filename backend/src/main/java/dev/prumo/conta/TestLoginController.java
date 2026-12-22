@@ -1,6 +1,7 @@
 package dev.prumo.conta;
 
 import dev.prumo.conta.dto.CredencialTesteRequest;
+import dev.prumo.conta.service.LoginTesteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -27,11 +28,11 @@ import org.springframework.web.server.ResponseStatusException;
 @Profile("local")
 class TestLoginController {
 
-  private final LocalTestUser testUser;
+  private final LoginTesteService login;
   private final CsrfTokenRepository csrfTokens;
 
-  TestLoginController(LocalTestUser testUser, CsrfTokenRepository csrfTokens) {
-    this.testUser = testUser;
+  TestLoginController(LoginTesteService login, CsrfTokenRepository csrfTokens) {
+    this.login = login;
     this.csrfTokens = csrfTokens;
   }
 
@@ -41,12 +42,13 @@ class TestLoginController {
       @Valid @RequestBody CredencialTesteRequest credencial,
       HttpServletRequest request,
       HttpServletResponse response) {
-    if (!testUser.confere(credencial.email(), credencial.senha())) {
-      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
-    }
-    var authentication =
-        UsernamePasswordAuthenticationToken.authenticated(
-            UsuarioAutenticado.de(testUser.usuario()), null, null);
+    UsuarioAutenticado usuario =
+        login
+            .autenticar(credencial.email(), credencial.senha())
+            .map(UsuarioAutenticado::de)
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos."));
+    var authentication = UsernamePasswordAuthenticationToken.authenticated(usuario, null, null);
     // Mesmas proteções do login real: novo identificador de sessão e novo token CSRF.
     if (request.getSession(false) != null) {
       request.changeSessionId();

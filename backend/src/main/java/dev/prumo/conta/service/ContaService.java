@@ -1,0 +1,48 @@
+package dev.prumo.conta.service;
+
+import dev.prumo.conta.AuthProperties;
+import dev.prumo.conta.CredencialTeste;
+import dev.prumo.conta.model.Usuario;
+import dev.prumo.conta.repository.UsuarioRepository;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.stereotype.Service;
+
+/** Quem pode entrar no Prumo. */
+@Service
+public class ContaService {
+
+  private static final int TAMANHO_DO_NOME = 200;
+
+  private final UsuarioRepository usuarios;
+  private final Set<String> autorizados;
+
+  ContaService(
+      UsuarioRepository usuarios, AuthProperties auth, ObjectProvider<CredencialTeste> teste) {
+    this.usuarios = usuarios;
+    Set<String> emails = new HashSet<>(auth.allowedEmailSet());
+    teste.ifAvailable(credencial -> emails.add(credencial.email()));
+    this.autorizados = Set.copyOf(emails);
+  }
+
+  public boolean autorizado(String email) {
+    return email != null && autorizados.contains(Usuario.normalizarEmail(email));
+  }
+
+  /**
+   * Grava a conta no primeiro acesso. Vazio quando ela não pode entrar: e-mail não verificado ou
+   * fora da lista.
+   */
+  public Optional<Usuario> registrarAcesso(String email, boolean emailVerificado, String nome) {
+    if (!emailVerificado || !autorizado(email)) {
+      return Optional.empty();
+    }
+    String endereco = Usuario.normalizarEmail(email);
+    String exibido = nome == null ? endereco : nome;
+    return Optional.of(
+        usuarios.gravarSeNovo(
+            endereco, exibido.substring(0, Math.min(exibido.length(), TAMANHO_DO_NOME))));
+  }
+}

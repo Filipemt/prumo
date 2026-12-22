@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /** Variáveis de ambiente do login, validadas na subida. As mensagens não repetem os valores. */
 @ConfigurationProperties("prumo.auth")
-record AuthProperties(
+public record AuthProperties(
     @DefaultValue("http://localhost:4200") URI publicUrl,
     @DefaultValue List<String> allowedEmails,
     @DefaultValue Google google,
@@ -21,7 +21,7 @@ record AuthProperties(
   private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s]+");
   private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1");
 
-  AuthProperties {
+  public AuthProperties {
     boolean origemPura =
         publicUrl.getHost() != null
             && publicUrl.getRawPath().isEmpty()
@@ -42,7 +42,7 @@ record AuthProperties(
     }
   }
 
-  Set<String> allowedEmailSet() {
+  public Set<String> allowedEmailSet() {
     return allowedEmails.stream().collect(Collectors.toUnmodifiableSet());
   }
 

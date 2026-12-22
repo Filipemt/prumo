@@ -23,7 +23,7 @@ class LoginFailureHandler implements AuthenticationFailureHandler {
       Set.of(
           "access_denied",
           "authorization_request_not_found",
-          ContaService.NAO_AUTORIZADA,
+          GoogleLoginConverter.NAO_AUTORIZADA,
           "invalid_client",
           "invalid_grant",
           "invalid_id_token",
@@ -53,7 +53,7 @@ class LoginFailureHandler implements AuthenticationFailureHandler {
     String erro =
         switch (codigo) {
           case "access_denied" -> "cancelado";
-          case ContaService.NAO_AUTORIZADA -> "nao_autorizado";
+          case GoogleLoginConverter.NAO_AUTORIZADA -> "nao_autorizado";
           default -> "falha";
         };
     String causa = CAUSAS_CONHECIDAS.contains(codigo) ? codigo : "desconhecida";

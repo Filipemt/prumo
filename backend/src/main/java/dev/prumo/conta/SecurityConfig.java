@@ -1,5 +1,7 @@
 package dev.prumo.conta;
 
+import dev.prumo.conta.service.ContaService;
+import dev.prumo.conta.service.LoginTesteService;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
 import org.springframework.beans.factory.ObjectProvider;
@@ -40,10 +42,11 @@ class SecurityConfig {
       HttpSecurity http,
       AuthProperties auth,
       ContaService contas,
+      GoogleLoginConverter googleLogin,
       ProblemWriter problems,
       CsrfTokenRepository csrfTokens,
       ObjectProvider<ClientRegistrationRepository> google,
-      ObjectProvider<LocalTestUser> testUser,
+      ObjectProvider<LoginTesteService> testUser,
       OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenClient)
       throws Exception {
     var limiter =
@@ -96,7 +99,7 @@ class SecurityConfig {
                   new ObjectPostProcessor<OAuth2LoginAuthenticationFilter>() {
                     @Override
                     public <F extends OAuth2LoginAuthenticationFilter> F postProcess(F filter) {
-                      filter.setAuthenticationResultConverter(contas::entrar);
+                      filter.setAuthenticationResultConverter(googleLogin::converter);
                       return filter;
                     }
                   }));
