@@ -19,14 +19,5 @@
   </div>
   <p class="ano">© 2026</p>
 </main>
-<aside class="previa" aria-label="Exemplo ilustrativo">
-  <ol class="indice">
-    @for (linha of indice; track linha.area; let numero = $index) {
-      <li>
-        <span class="rotulo">0{{ numero + 1 }} · {{ linha.area }}</span>
-        <span class="valor">{{ linha.valor }}</span>
-      </li>
-    }
-  </ol>
-</aside>
+<aside appPrevia aria-label="Exemplo ilustrativo"></aside>
 <app-halo class="luz" variante="entrar" />

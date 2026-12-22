@@ -1,5 +1,9 @@
+:host {
+  display: none;
+}
+
 @media (width >= 900px) {
-  .previa {
+  :host {
     display: flex;
     flex: 600 1 0;
     flex-direction: column;
