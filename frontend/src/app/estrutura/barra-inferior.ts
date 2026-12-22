@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AREAS, Area } from './areas';
-import { Icone } from '../componentes/icone';
+import { AbaDaBarra } from '../componentes/aba-da-barra';
+import { BotaoAdicionar } from '../componentes/botao-adicionar';
 
 /** Navegação do celular. Tarefas fica fora: é acessada por Hoje (decisão do dono). */
 @Component({
   selector: 'app-barra-inferior',
-  imports: [RouterLink, RouterLinkActive, Icone],
+  imports: [RouterLink, RouterLinkActive, AbaDaBarra, BotaoAdicionar],
   templateUrl: './barra-inferior.html',
   styleUrl: './barra-inferior.css',
 })

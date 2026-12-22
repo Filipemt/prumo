@@ -15,25 +15,6 @@ nav {
   gap: 4px;
 }
 
-a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
-  color: var(--cor-apoio);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-a.ativo {
-  background: var(--cor-destaque-suave);
-  color: var(--cor-destaque-texto);
-  font-weight: 600;
-}
-
 app-menu-da-conta {
   margin-top: auto;
 }
