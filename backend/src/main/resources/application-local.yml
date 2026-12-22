@@ -1,5 +1,5 @@
 server:
-  # O login de teste tem senha pública: o perfil local só atende a própria máquina.
+  # O login de teste dispensa o Google: o perfil local só atende a própria máquina.
   address: 127.0.0.1
 
 prumo:
