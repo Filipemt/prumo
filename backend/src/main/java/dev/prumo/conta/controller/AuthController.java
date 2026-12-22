@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.controller;
 
 import dev.prumo.conta.config.AuthProperties;
 import dev.prumo.conta.dto.UsuarioAtualResponse;
