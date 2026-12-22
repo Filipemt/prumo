@@ -1,5 +1,6 @@
 import { Botao } from '../componentes/botao';
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { BotaoIcone } from '../componentes/botao-icone';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { descartarRotaPedida } from '../sessao/rota-pedida';
 import { Sessao } from '../sessao/sessao';
@@ -8,7 +9,7 @@ import { Icone } from '../componentes/icone';
 /** Nome, e-mail e "Sair". Não foi desenhado: segue os componentes do design. */
 @Component({
   selector: 'app-menu-da-conta',
-  imports: [Botao, Icone],
+  imports: [Botao, BotaoIcone, Icone],
   templateUrl: './menu-da-conta.html',
   styleUrl: './menu-da-conta.css',
   host: {
@@ -20,6 +21,9 @@ export class MenuDaConta {
   private readonly sessao = inject(Sessao);
   private readonly router = inject(Router);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** No celular a conta é um ícone no topo; no computador, o nome no rodapé do menu. */
+  readonly noTopo = input(false);
 
   protected readonly usuario = this.sessao.usuario;
   protected readonly aberto = signal(false);

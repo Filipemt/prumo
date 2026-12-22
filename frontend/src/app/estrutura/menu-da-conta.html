@@ -1,14 +1,27 @@
-<button
-  type="button"
-  class="gatilho"
-  [attr.aria-label]="'Conta de ' + usuario()?.nome"
-  [attr.aria-expanded]="aberto()"
-  (click)="alternar()"
-  (keydown.shift.tab)="fecharDepoisDoTab()"
->
-  <app-icone nome="conta" />
-  <span class="nome">{{ usuario()?.nome }}</span>
-</button>
+@if (noTopo()) {
+  <button
+    appBotaoIcone
+    icone="conta"
+    type="button"
+    class="gatilho"
+    [attr.aria-label]="'Conta de ' + usuario()?.nome"
+    [attr.aria-expanded]="aberto()"
+    (click)="alternar()"
+    (keydown.shift.tab)="fecharDepoisDoTab()"
+  ></button>
+} @else {
+  <button
+    type="button"
+    class="gatilho com-nome"
+    [attr.aria-label]="'Conta de ' + usuario()?.nome"
+    [attr.aria-expanded]="aberto()"
+    (click)="alternar()"
+    (keydown.shift.tab)="fecharDepoisDoTab()"
+  >
+    <app-icone nome="conta" />
+    <span class="nome">{{ usuario()?.nome }}</span>
+  </button>
+}
 @if (aberto()) {
   <div class="painel">
     <p class="identidade">

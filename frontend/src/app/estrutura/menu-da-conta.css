@@ -3,15 +3,16 @@
   display: block;
 }
 
-.gatilho {
+/* No computador o gatilho mostra o nome; no celular é o Botão ícone. */
+.com-nome {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--alvo-toque);
   padding: 0 12px;
   border: 1px solid var(--cor-borda);
-  border-radius: 10px;
+  border-radius: var(--raio-item);
   background: var(--cor-superficie);
   color: var(--cor-texto);
   font-size: 14px;
@@ -24,17 +25,6 @@
   white-space: nowrap;
 }
 
-/* No celular, só o ícone, no topo da tela. */
-:host(.conta-no-topo) .gatilho {
-  justify-content: center;
-  width: 44px;
-  padding: 0;
-}
-
-:host(.conta-no-topo) .nome {
-  display: none;
-}
-
 .painel {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -45,7 +35,7 @@
   width: 260px;
   padding: 18px;
   border: 1px solid var(--cor-borda);
-  border-radius: 16px;
+  border-radius: var(--raio-painel);
   background: var(--cor-superficie);
   box-shadow: 0 16px 48px rgb(0 0 0 / var(--opacidade-sombra));
 }

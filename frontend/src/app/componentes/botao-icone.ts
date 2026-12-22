@@ -1,0 +1,29 @@
+import { Component, input } from '@angular/core';
+import { Icone, NomeDoIcone } from './icone';
+
+/**
+ * Componente "Botão ícone" do design. O desenho tem 36 px; aqui o botão tem 44 px, a área de
+ * toque mínima do projeto, como o dono aprovou na tela.
+ */
+@Component({
+  selector: 'button[appBotaoIcone]',
+  imports: [Icone],
+  template: '<app-icone [nome]="icone()" />',
+  styles: `
+    :host {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--alvo-toque);
+      min-height: var(--alvo-toque);
+      padding: 0;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-item);
+      background: var(--cor-superficie);
+      color: var(--cor-texto);
+    }
+  `,
+})
+export class BotaoIcone {
+  readonly icone = input.required<NomeDoIcone>();
+}
