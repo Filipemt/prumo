@@ -25,6 +25,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -43,6 +45,12 @@ class LoginComGoogleTests {
   @Autowired private JdbcClient jdbc;
 
   private TestBrowser browser;
+
+  // Com as variáveis definidas, a ausência do usuário fictício se deve só ao perfil.
+  @DynamicPropertySource
+  static void credencialDeTeste(DynamicPropertyRegistry registry) {
+    CredencialDeTeste.registrar(registry);
+  }
 
   @BeforeEach
   void limpaBanco() {
@@ -284,6 +292,17 @@ class LoginComGoogleTests {
         .update();
 
     assertThat(browser.get("/api/auth/me").statusCode()).isEqualTo(status);
+  }
+
+  @Test
+  @DisplayName("CA9: fora do perfil local não existe usuário fictício nem login de teste")
+  void semPerfilLocalNaoHaLoginDeTeste() {
+    String credencial = CredencialDeTeste.json();
+
+    assertThat(browser.post("/api/auth/test-login", credencial).statusCode()).isEqualTo(401);
+    assertThat(usuarios()).isEmpty();
+    FakeGoogle.INSTANCE.login(browser, conta("dona@example.com", "Dona Teste"));
+    assertThat(browser.post("/api/auth/test-login", credencial).statusCode()).isEqualTo(404);
   }
 
   private List<String> usuarios() {

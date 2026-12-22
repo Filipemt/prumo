@@ -1,0 +1,10 @@
+server:
+  # O login de teste tem senha pública: o perfil local só atende a própria máquina.
+  address: 127.0.0.1
+
+prumo:
+  auth:
+    test-user:
+      # Sem valor padrão: sem as duas variáveis, o perfil local não sobe.
+      email: ${PRUMO_TEST_USER_EMAIL:}
+      password: ${PRUMO_TEST_USER_PASSWORD:}

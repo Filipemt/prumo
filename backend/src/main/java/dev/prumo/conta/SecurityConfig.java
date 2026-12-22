@@ -43,6 +43,7 @@ class SecurityConfig {
       ProblemWriter problems,
       CsrfTokenRepository csrfTokens,
       ObjectProvider<ClientRegistrationRepository> google,
+      ObjectProvider<LocalTestUser> testUser,
       OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokenClient)
       throws Exception {
     var limiter =
@@ -53,6 +54,8 @@ class SecurityConfig {
             requests -> {
               requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
               requests.requestMatchers("/api/auth/login/google").permitAll();
+              testUser.ifAvailable(
+                  user -> requests.requestMatchers("/api/auth/test-login").permitAll());
               requests.requestMatchers("/api/**").authenticated();
               requests.anyRequest().denyAll();
             })

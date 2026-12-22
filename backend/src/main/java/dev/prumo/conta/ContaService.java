@@ -1,6 +1,8 @@
 package dev.prumo.conta;
 
+import java.util.HashSet;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.authentication.OAuth2LoginAuthenticationToken;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -18,9 +20,12 @@ class ContaService {
   private final UsuarioRepository usuarios;
   private final Set<String> autorizados;
 
-  ContaService(UsuarioRepository usuarios, AuthProperties auth) {
+  ContaService(
+      UsuarioRepository usuarios, AuthProperties auth, ObjectProvider<LocalTestUser> teste) {
     this.usuarios = usuarios;
-    this.autorizados = auth.allowedEmailSet();
+    Set<String> emails = new HashSet<>(auth.allowedEmailSet());
+    teste.ifAvailable(user -> emails.add(user.email()));
+    this.autorizados = Set.copyOf(emails);
   }
 
   boolean autorizado(String email) {
