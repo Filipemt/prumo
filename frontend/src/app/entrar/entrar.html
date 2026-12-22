@@ -1,0 +1,32 @@
+<main class="acesso">
+  <p class="marca">Prumo</p>
+  <div class="mensagem">
+    <h1>Seu dia,<br />no prumo.</h1>
+    <p class="resumo no-celular">Finanças, treino, tarefas e agenda.<br />Um índice só.</p>
+    <p class="resumo no-computador">
+      Finanças, treino, tarefas e agenda num índice só. No celular e no computador.
+    </p>
+  </div>
+  <div class="entrada">
+    @if (mensagem(); as aviso) {
+      <app-aviso [titulo]="aviso.titulo" [texto]="aviso.texto" />
+    }
+    <a class="google" [href]="urlDoLogin">
+      Continuar com Google
+      <app-icone nome="seta" />
+    </a>
+    <p class="nota">Acesso pessoal · nada aparece sem login</p>
+  </div>
+  <p class="ano">© 2026</p>
+</main>
+<aside class="previa" aria-label="Exemplo ilustrativo">
+  <ol class="indice">
+    @for (linha of indice; track linha.area; let numero = $index) {
+      <li>
+        <span class="rotulo">0{{ numero + 1 }} · {{ linha.area }}</span>
+        <span class="valor">{{ linha.valor }}</span>
+      </li>
+    }
+  </ol>
+</aside>
+<div class="luz" aria-hidden="true"></div>
