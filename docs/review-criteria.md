@@ -35,7 +35,7 @@ Aplicar `docs/security.md`. Achados de segurança críticos ou altos bloqueiam s
 - Regra de negócio fica no backend. O frontend formata e apresenta.
 - Mudança de banco só por migração Flyway nova; migração já aplicada não é editada.
 - Tela funciona em celular (390 px) e computador, e tem estados de carregando, erro e vazio.
-- Tela segue o design aprovado no Paper. Diferença precisa de justificativa no PR.
+- Tela segue o design aprovado no Penpot. Diferença precisa de justificativa no PR.
 
 ## Como reportar
 Cada achado: `arquivo:linha`, severidade, problema, impacto e sugestão objetiva.

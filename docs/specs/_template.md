@@ -32,7 +32,7 @@ Cada um deve ser verificável por um teste. Formato: Dado / Quando / Então.
 Segurança, desempenho, acessibilidade, compatibilidade (somente o que for relevante).
 
 ## Design
-Link do frame no Paper: ...
+Link do board no Penpot: ...
 
 ## Dados e interfaces
 Entidades, campos, contratos de API, telas. Seja específico.

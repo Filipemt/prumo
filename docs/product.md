@@ -88,5 +88,5 @@ O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há
 
 ## 10. Referências
 
-- Design no Paper: [Prumo Design](https://app.paper.design/file/01MAAG0XTJGFSEBW5MMQQSP2QY/Pa1)
+- Design no Penpot: [Prumo Design](https://design.penpot.app/#/workspace?team-id=e63fa8e9-7c86-81cf-8009-07ea7c6293db&file-id=f432ccc7-88a4-805f-8009-22d48aed0ade)
 - Telas e design: `docs/design/README.md`

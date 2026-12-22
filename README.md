@@ -7,7 +7,7 @@ O projeto está na fase de documentação e design. Ainda não há código.
 ## Etapas
 
 - [x] 1. Repositório, workflow e documentação
-- [ ] 2. Design das telas no Paper (`docs/design/README.md`)
+- [ ] 2. Design das telas no Penpot (`docs/design/README.md`)
 - [ ] 3. Revisar PRD e regras com o que o design mostrar
 - [ ] 4. Escrever as histórias no Jira
 - [ ] 5. Criar o esqueleto do código (primeira história)
@@ -24,14 +24,15 @@ O projeto está na fase de documentação e design. Ainda não há código.
    git push -u origin main
    ```
 
-2. Conectar o Jira e o Paper em cada ferramenta que for usar. O acesso fica na
+2. Conectar o Jira e o Penpot em cada ferramenta que for usar. O acesso fica na
    sua máquina, não no repositório. Para o Jira:
 
    - **Claude Code**: `claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp`
    - **Codex**: `codex mcp add atlassian --url https://mcp.atlassian.com/v1/mcp/authv2`
    - **Antigravity**: nas configurações de MCP, com o mesmo endereço do Codex
 
-   Para o Paper, use o painel MCP do Paper Desktop.
+   Para o Penpot: `claude mcp add --transport http penpot https://design.penpot.app/mcp/stream`,
+   depois `/mcp` → Authenticate. No arquivo aberto no Penpot, use **MCP → Connect**.
 
 Os campos do Jira em `.specs/agent-workflow/runtime.json` já estão preenchidos.
 Itens marcados com `PENDENTE` esperam uma decisão e podem ficar como estão.
@@ -61,7 +62,7 @@ A esteira termina em um PR pronto. Revisar e fazer o merge é sempre seu.
 | `docs/review-criteria.md` | o que reprova uma entrega |
 | `docs/definition-of-done.md` | quando está pronto |
 | `docs/glossary.md` | significado dos termos |
-| `docs/design/` | telas e link do Paper |
+| `docs/design/` | telas e link do Penpot |
 | `docs/specs/` | detalhe de histórias grandes |
 | `docs/rules/` | regras de código do backend e do frontend |
 | `.specs/agent-workflow/` | a esteira e os papéis dos agentes |

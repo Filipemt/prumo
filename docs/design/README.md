@@ -1,6 +1,6 @@
 # Design
 
-Arquivo no Paper: [Prumo Design](https://app.paper.design/file/01MAAG0XTJGFSEBW5MMQQSP2QY/Pa1)
+Arquivo no Penpot: [Prumo Design](https://design.penpot.app/#/workspace?team-id=e63fa8e9-7c86-81cf-8009-07ea7c6293db&file-id=f432ccc7-88a4-805f-8009-22d48aed0ade)
 
 ## Telas a desenhar
 
@@ -23,7 +23,7 @@ Para cada tela, desenhar também: vazio, carregando, erro e texto longo.
 
 - O dono percorreu o fluxo no celular e no computador.
 - Os itens **[decidir]** do PRD que a tela envolve foram respondidos.
-- O link do frame no Paper está na tabela acima.
+- O link do board no Penpot está na tabela acima.
 
 ## Depois da aprovação
 
