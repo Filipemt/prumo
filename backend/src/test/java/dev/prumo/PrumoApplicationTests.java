@@ -30,7 +30,7 @@ class PrumoApplicationTests {
     try (Connection connection = dataSource.getConnection()) {
       DatabaseMetaData metaData = connection.getMetaData();
 
-      assertThat(metaData.getDatabaseProductName()).isEqualTo("PostgreSQL");
+      assertThat(metaData.getDatabaseProductName()).isEqualTo("MySQL");
       assertThat(metaData.getURL()).isEqualTo(postgres.getJdbcUrl());
     }
   }
