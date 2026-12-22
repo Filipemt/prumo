@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -12,14 +12,14 @@ import java.util.Map;
  * Janela deslizante em memória, por chave. Tentativa recusada não conta, então o bloqueio termina
  * quando a mais antiga sai da janela.
  */
-class LoginRateLimiter {
+public class LoginRateLimiter {
 
   private final int max;
   private final Duration window;
   private final Clock clock;
   private final Map<String, Deque<Instant>> attempts;
 
-  LoginRateLimiter(int max, Duration window, Clock clock, int maxKeys) {
+  public LoginRateLimiter(int max, Duration window, Clock clock, int maxKeys) {
     this.max = max;
     this.window = window;
     this.clock = clock;

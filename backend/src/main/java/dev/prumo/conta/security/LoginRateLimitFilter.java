@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,7 +19,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Limita as tentativas de login por endereço da conexão. Cabeçalhos como X-Forwarded-For são
  * ignorados de propósito: qualquer cliente pode escrevê-los.
  */
-class LoginRateLimitFilter extends OncePerRequestFilter {
+public class LoginRateLimitFilter extends OncePerRequestFilter {
 
   private final List<RequestMatcher> tentativas =
       List.of(
@@ -31,7 +31,7 @@ class LoginRateLimitFilter extends OncePerRequestFilter {
   private final ProblemWriter problems;
   private final URI publicUrl;
 
-  LoginRateLimitFilter(LoginRateLimiter limiter, ProblemWriter problems, URI publicUrl) {
+  public LoginRateLimitFilter(LoginRateLimiter limiter, ProblemWriter problems, URI publicUrl) {
     this.limiter = limiter;
     this.problems = problems;
     this.publicUrl = publicUrl;

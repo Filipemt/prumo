@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import dev.prumo.conta.model.Usuario;
 import dev.prumo.conta.service.ContaService;
@@ -12,17 +12,17 @@ import org.springframework.stereotype.Component;
 
 /** Troca o principal do Google pelo do Prumo, antes de qualquer gravação em sessão. */
 @Component
-class GoogleLoginConverter {
+public class GoogleLoginConverter {
 
   static final String NAO_AUTORIZADA = "conta_nao_autorizada";
 
   private final ContaService contas;
 
-  GoogleLoginConverter(ContaService contas) {
+  public GoogleLoginConverter(ContaService contas) {
     this.contas = contas;
   }
 
-  OAuth2AuthenticationToken converter(OAuth2LoginAuthenticationToken google) {
+  public OAuth2AuthenticationToken converter(OAuth2LoginAuthenticationToken google) {
     UsuarioAutenticado usuario =
         (google.getPrincipal() instanceof OidcUser conta
                 ? contas.registrarAcesso(

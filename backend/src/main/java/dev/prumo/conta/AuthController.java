@@ -1,6 +1,7 @@
 package dev.prumo.conta;
 
 import dev.prumo.conta.dto.UsuarioAtualResponse;
+import dev.prumo.conta.security.UsuarioAutenticado;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

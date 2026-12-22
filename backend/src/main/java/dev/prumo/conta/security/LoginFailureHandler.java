@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,7 +14,7 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 /** Volta para Entrar com um código curto; o detalhe do erro não sai do backend. */
-class LoginFailureHandler implements AuthenticationFailureHandler {
+public class LoginFailureHandler implements AuthenticationFailureHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(LoginFailureHandler.class);
 
@@ -38,7 +38,7 @@ class LoginFailureHandler implements AuthenticationFailureHandler {
 
   private final URI publicUrl;
 
-  LoginFailureHandler(URI publicUrl) {
+  public LoginFailureHandler(URI publicUrl) {
     this.publicUrl = publicUrl;
   }
 

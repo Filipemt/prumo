@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -7,7 +7,7 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
 
 /** Os tokens do Google só servem ao login: são descartados, sem banco nem memória. */
-class NoAuthorizedClientRepository implements OAuth2AuthorizedClientRepository {
+public class NoAuthorizedClientRepository implements OAuth2AuthorizedClientRepository {
 
   @Override
   public <T extends OAuth2AuthorizedClient> T loadAuthorizedClient(

@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.security;
 
 import dev.prumo.conta.service.ContaService;
 import jakarta.servlet.FilterChain;
@@ -12,11 +12,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** A lista de e-mails vale em toda requisição: quem saiu dela perde a sessão que já tinha. */
-class RevokedAccessFilter extends OncePerRequestFilter {
+public class RevokedAccessFilter extends OncePerRequestFilter {
 
   private final ContaService contas;
 
-  RevokedAccessFilter(ContaService contas) {
+  public RevokedAccessFilter(ContaService contas) {
     this.contas = contas;
   }
 

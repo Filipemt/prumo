@@ -1,6 +1,7 @@
 package dev.prumo.conta;
 
 import dev.prumo.conta.dto.CredencialTesteRequest;
+import dev.prumo.conta.security.UsuarioAutenticado;
 import dev.prumo.conta.service.LoginTesteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
