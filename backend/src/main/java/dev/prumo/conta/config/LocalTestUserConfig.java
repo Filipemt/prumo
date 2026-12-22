@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.config;
 
 import dev.prumo.conta.service.LoginTesteService;
 import org.springframework.beans.factory.annotation.Value;

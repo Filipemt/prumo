@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.config;
 
 import dev.prumo.conta.model.Usuario;
 import java.net.URI;

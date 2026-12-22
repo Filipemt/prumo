@@ -11,9 +11,9 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import dev.prumo.conta.config.GoogleDeProducao;
 import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -63,14 +63,7 @@ final class FakeGoogle {
 
   /** O registro é o de produção; só mudam os endereços que o backend chama. */
   ClientRegistration registration() {
-    var auth =
-        new AuthProperties(
-            URI.create("http://localhost:4200"),
-            List.of(),
-            new AuthProperties.Google("cliente-de-teste", "segredo-de-teste"),
-            null);
-    ClientRegistration producao =
-        new GoogleLoginConfig().googleRegistrations(auth).findByRegistrationId("google");
+    ClientRegistration producao = GoogleDeProducao.registro();
     return ClientRegistration.withClientRegistration(producao)
         .tokenUri(base + "/token")
         .jwkSetUri(base + "/jwks")

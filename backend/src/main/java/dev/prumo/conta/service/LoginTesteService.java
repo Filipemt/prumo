@@ -1,6 +1,6 @@
 package dev.prumo.conta.service;
 
-import dev.prumo.conta.CredencialTeste;
+import dev.prumo.conta.config.CredencialTeste;
 import dev.prumo.conta.model.Usuario;
 import dev.prumo.conta.repository.UsuarioRepository;
 import java.util.Optional;

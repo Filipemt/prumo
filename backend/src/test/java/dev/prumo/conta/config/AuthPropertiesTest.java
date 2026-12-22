@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

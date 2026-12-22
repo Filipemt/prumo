@@ -1,4 +1,4 @@
-package dev.prumo.conta;
+package dev.prumo.conta.config;
 
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
