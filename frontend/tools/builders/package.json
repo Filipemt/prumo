@@ -1,0 +1,5 @@
+{
+  "name": "prumo-builders",
+  "private": true,
+  "builders": "builders.json"
+}

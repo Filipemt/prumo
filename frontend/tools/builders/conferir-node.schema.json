@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": "object",
+  "properties": {
+    "buildTarget": {
+      "type": "string",
+      "description": "Alvo executado depois da conferência, no formato projeto:alvo."
+    },
+    "watch": {
+      "type": "boolean",
+      "description": "Repassado ao alvo de build: recompila quando um arquivo muda."
+    }
+  },
+  "required": ["buildTarget"],
+  "additionalProperties": true
+}

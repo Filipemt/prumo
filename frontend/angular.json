@@ -15,6 +15,17 @@
       "prefix": "app",
       "architect": {
         "build": {
+          "builder": "./tools/builders:conferir-node",
+          "options": {
+            "buildTarget": "prumo:build-app"
+          },
+          "configurations": {
+            "production": {},
+            "development": {}
+          },
+          "defaultConfiguration": "production"
+        },
+        "build-app": {
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
@@ -55,16 +66,20 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "prumo:build:production"
+              "buildTarget": "prumo:build-app:production"
             },
             "development": {
-              "buildTarget": "prumo:build:development"
+              "buildTarget": "prumo:build-app:development"
             }
           },
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "prumo:build-app:development",
+            "include": ["**/*.spec.ts", "../tools/**/*.spec.ts"]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
@@ -73,6 +88,7 @@
               "src/**/*.ts",
               "src/**/*.html",
               "e2e/**/*.ts",
+              "tools/**/*.ts",
               "playwright.config.ts"
             ]
           }
