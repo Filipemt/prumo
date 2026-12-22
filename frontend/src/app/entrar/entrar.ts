@@ -1,13 +1,13 @@
 import { Halo } from '../componentes/halo';
 import { Component, computed, input } from '@angular/core';
-import { Aviso } from '../componentes/aviso';
+import { EstadoDeErro } from '../componentes/estado-de-erro';
 import { Icone } from '../componentes/icone';
 import { URL_DO_LOGIN } from '../sessao/auth-api';
 import { mensagemDeLogin } from './mensagens-de-login';
 
 @Component({
   selector: 'app-entrar',
-  imports: [Halo, Aviso, Icone],
+  imports: [Halo, EstadoDeErro, Icone],
   templateUrl: './entrar.html',
   styleUrls: ['./entrar.css', './entrar-indice.css'],
 })

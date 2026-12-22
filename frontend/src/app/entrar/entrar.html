@@ -9,7 +9,7 @@
   </div>
   <div class="entrada">
     @if (mensagem(); as aviso) {
-      <app-aviso [titulo]="aviso.titulo" [texto]="aviso.texto" />
+      <app-estado-de-erro [titulo]="aviso.titulo" [texto]="aviso.texto" />
     }
     <a class="google" [href]="urlDoLogin">
       Continuar com Google

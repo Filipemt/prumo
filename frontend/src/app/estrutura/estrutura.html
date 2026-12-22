@@ -8,8 +8,11 @@
   <app-barra-inferior />
 } @else if (sessao.estado() === 'erro') {
   <main class="falha">
-    <app-aviso titulo="Não foi possível abrir o Prumo" texto="Verifique a conexão e tente de novo.">
+    <app-estado-de-erro
+      titulo="Não foi possível abrir o Prumo"
+      texto="Verifique a conexão e tente de novo."
+    >
       <button appBotao type="button" (click)="tentarDeNovo()">Tentar de novo</button>
-    </app-aviso>
+    </app-estado-de-erro>
   </main>
 }

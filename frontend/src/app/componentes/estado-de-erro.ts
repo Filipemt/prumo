@@ -3,7 +3,7 @@ import { Icone } from './icone';
 
 /** Componente "Estado de erro" do design: ícone, título, texto e, se houver, uma ação. */
 @Component({
-  selector: 'app-aviso',
+  selector: 'app-estado-de-erro',
   imports: [Icone],
   host: { role: 'alert' },
   template: `
@@ -54,7 +54,7 @@ import { Icone } from './icone';
     }
   `,
 })
-export class Aviso {
+export class EstadoDeErro {
   readonly titulo = input.required<string>();
   readonly texto = input.required<string>();
 }
