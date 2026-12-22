@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { guardarRotaPedida, retirarRotaPedida } from './rota-pedida';
+import { guardarRotaPedida, retomarRotaPedida } from './rota-pedida';
 import { Sessao } from './sessao';
 
 export const exigeSessao: CanActivateFn = (_rota, { url }) => {
@@ -15,9 +15,8 @@ export const exigeSessao: CanActivateFn = (_rota, { url }) => {
           return router.parseUrl('/entrar');
         }
         if (estado === 'autenticada') {
-          // O backend sempre devolve o navegador para "/" depois do login.
-          const pedida = retirarRotaPedida();
-          return pedida && url === '/' ? router.parseUrl(pedida) : true;
+          const pedida = retomarRotaPedida(url);
+          return pedida ? router.parseUrl(pedida) : true;
         }
         return true;
       }),

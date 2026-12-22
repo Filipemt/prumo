@@ -131,6 +131,34 @@ describe('Sessão e rotas', () => {
     expect(app.elemento('h1')?.textContent).toContain('Finanças');
   });
 
+  it('CA1: tentar de novo na volta do login vai à rota pedida e a consome', async () => {
+    sessionStorage.setItem(CHAVE, '/treino');
+    const app = new Aplicacao();
+    app.abrir('/');
+    (await app.chamada('/api/auth/me')).flush(null, { status: 503, statusText: 'Indisponível' });
+    await app.assentar();
+
+    app.elemento<HTMLButtonElement>('[role=alert] button')?.click();
+    await app.comSessao();
+
+    expect(app.router.url).toBe('/treino');
+    expect(sessionStorage.getItem(CHAVE)).toBeNull();
+  });
+
+  it('CA1: tentar de novo sem sessão na raiz preserva a rota pedida', async () => {
+    sessionStorage.setItem(CHAVE, '/treino');
+    const app = new Aplicacao();
+    app.abrir('/');
+    (await app.chamada('/api/auth/me')).flush(null, { status: 503, statusText: 'Indisponível' });
+    await app.assentar();
+
+    app.elemento<HTMLButtonElement>('[role=alert] button')?.click();
+    await app.semSessao();
+
+    expect(app.router.url).toBe('/entrar');
+    expect(sessionStorage.getItem(CHAVE)).toBe('/treino');
+  });
+
   it('se tentar de novo descobre que não há sessão, vai para Entrar', async () => {
     const app = new Aplicacao();
     app.abrir('/treino');

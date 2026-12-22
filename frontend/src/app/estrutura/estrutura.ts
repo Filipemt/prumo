@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { Aviso } from '../aviso/aviso';
-import { guardarRotaPedida } from '../sessao/rota-pedida';
+import { guardarRotaPedida, retomarRotaPedida } from '../sessao/rota-pedida';
 import { Sessao } from '../sessao/sessao';
 import { BarraInferior } from './barra-inferior';
 import { MenuDaConta } from './menu-da-conta';
@@ -20,8 +20,18 @@ export class Estrutura {
 
   protected tentarDeNovo(): void {
     this.sessao.verificar().subscribe((estado) => {
-      if (estado === 'anonima') {
-        guardarRotaPedida(this.router.url);
+      // A guarda não roda de novo aqui, então a rota pedida é tratada neste ponto.
+      const url = this.router.url;
+      if (estado === 'autenticada') {
+        const pedida = retomarRotaPedida(url);
+        if (pedida) {
+          void this.router.navigateByUrl(pedida);
+        }
+      } else if (estado === 'anonima') {
+        // Na raiz pode ser a volta do login: o que estava guardado continua valendo.
+        if (url !== '/') {
+          guardarRotaPedida(url);
+        }
         void this.router.navigateByUrl('/entrar');
       }
     });

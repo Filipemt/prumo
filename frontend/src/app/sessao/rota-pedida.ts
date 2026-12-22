@@ -21,6 +21,15 @@ export function retirarRotaPedida(): string | null {
   return url !== null && ehRotaInterna(url) ? url : null;
 }
 
+/**
+ * Com a sessão confirmada, consome a rota guardada e a devolve só para quem está na raiz, que é
+ * onde o backend deixa o navegador depois do login.
+ */
+export function retomarRotaPedida(urlAtual: string): string | null {
+  const pedida = retirarRotaPedida();
+  return urlAtual === '/' ? pedida : null;
+}
+
 export function descartarRotaPedida(): void {
   sessionStorage.removeItem(CHAVE);
 }
