@@ -1,5 +1,5 @@
 @if (sessao.estado() === 'autenticada') {
-  <div class="halo" aria-hidden="true"></div>
+  <app-halo class="halo" />
   <app-menu-lateral />
   <app-menu-da-conta class="conta-no-topo" [noTopo]="true" />
   <main>

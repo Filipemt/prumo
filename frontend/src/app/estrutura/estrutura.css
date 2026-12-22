@@ -11,8 +11,6 @@
   right: -100px;
   width: 360px;
   height: 360px;
-  background: var(--halo-interno);
-  pointer-events: none;
 }
 
 app-menu-lateral {

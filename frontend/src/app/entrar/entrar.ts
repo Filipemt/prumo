@@ -1,3 +1,4 @@
+import { Halo } from '../componentes/halo';
 import { Component, computed, input } from '@angular/core';
 import { Aviso } from '../componentes/aviso';
 import { Icone } from '../componentes/icone';
@@ -6,7 +7,7 @@ import { mensagemDeLogin } from './mensagens-de-login';
 
 @Component({
   selector: 'app-entrar',
-  imports: [Aviso, Icone],
+  imports: [Halo, Aviso, Icone],
   templateUrl: './entrar.html',
   styleUrls: ['./entrar.css', './entrar-indice.css'],
 })

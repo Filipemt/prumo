@@ -1,3 +1,4 @@
+import { Halo } from '../componentes/halo';
 import { Botao } from '../componentes/botao';
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
@@ -11,7 +12,7 @@ import { MenuLateral } from './menu-lateral';
 /** Moldura das telas internas: navegação, conta e o estado da consulta da sessão. */
 @Component({
   selector: 'app-estrutura',
-  imports: [RouterOutlet, Aviso, Botao, BarraInferior, MenuDaConta, MenuLateral],
+  imports: [RouterOutlet, Halo, Aviso, Botao, BarraInferior, MenuDaConta, MenuLateral],
   templateUrl: './estrutura.html',
   styleUrl: './estrutura.css',
 })

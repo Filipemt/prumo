@@ -85,19 +85,6 @@ h1 {
   right: -120px;
   width: 360px;
   height: 360px;
-  background: var(--halo-entrar);
-  pointer-events: none;
-}
-
-.luz::after {
-  position: absolute;
-  inset: 0;
-  width: 8px;
-  height: 8px;
-  margin: auto;
-  border-radius: 50%;
-  background: var(--cor-destaque);
-  content: '';
 }
 
 @media (width >= 900px) {
@@ -158,10 +145,5 @@ h1 {
     right: 0;
     width: 520px;
     height: 520px;
-  }
-
-  .luz::after {
-    width: 10px;
-    height: 10px;
   }
 }
