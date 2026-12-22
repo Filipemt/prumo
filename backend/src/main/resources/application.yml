@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: prumo
+  datasource:
+    # Padrões de desenvolvimento local, iguais aos do docker-compose.yml. Fora da máquina local,
+    # defina as variáveis de ambiente listadas em .env.example.
+    url: ${PRUMO_DB_URL:jdbc:postgresql://localhost:${PRUMO_DB_PORT:5432}/${PRUMO_DB_NAME:prumo}}
+    username: ${PRUMO_DB_USER:prumo}
+    password: ${PRUMO_DB_PASSWORD:prumo}
