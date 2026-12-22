@@ -1,0 +1,66 @@
+:host {
+  position: relative;
+  display: block;
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.halo {
+  position: absolute;
+  top: -110px;
+  right: -100px;
+}
+
+app-menu-lateral {
+  display: none;
+}
+
+.conta-no-topo {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 15;
+}
+
+main {
+  position: relative;
+  padding: 28px 20px 120px;
+}
+
+.falha {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  padding: 20px;
+}
+
+@media (width >= 900px) {
+  :host {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .halo {
+    top: -220px;
+    right: 0;
+  }
+
+  app-menu-lateral {
+    display: flex;
+    z-index: 10;
+  }
+
+  .conta-no-topo,
+  app-barra-inferior {
+    display: none;
+  }
+
+  main {
+    flex: 1;
+    padding: 36px 40px;
+  }
+
+  .falha {
+    padding: 36px 40px;
+  }
+}

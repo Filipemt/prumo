@@ -1,1 +1,121 @@
-/* You can add global styles to this file, and also import other style files */
+/* Temas "Noturno · Claro" e "Noturno · Escuro" do Penpot. Só as cores mudam entre eles. */
+:root {
+  color-scheme: light dark;
+  --fonte: 'Geist Variable', system-ui, sans-serif;
+  --fonte-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --alvo-toque: 44px;
+  --raio-item: 10px;
+  --raio-botao: 12px;
+  --raio-painel: 16px;
+
+  --cor-fundo: #f4f4f2;
+  --cor-superficie: #ffffff;
+  --cor-borda: #e3e3e0;
+  --cor-fio: #e3e3e0;
+  --cor-texto: #0b0b0b;
+  --cor-apoio: #666666;
+  --cor-fraca: #a6a6a6;
+  --cor-destaque: #ffa930;
+  --cor-sobre-destaque: #000000;
+  --cor-destaque-texto: #8a4a00;
+  --cor-destaque-valor: #8a4a00;
+  --cor-destaque-suave: #fff0d9;
+  --cor-aba-ativa: #8a4a00;
+  --cor-perigo: #b3261e;
+  --cor-perigo-suave: #fce8e6;
+  --cor-botao-secundario: #0b0b0b;
+  --cor-sobre-botao-secundario: #ffffff;
+  --opacidade-sombra: 0.15;
+  --halo-interno: radial-gradient(
+    closest-side,
+    rgb(255 169 48 / 0.22),
+    rgb(255 169 48 / 0.05) 45%,
+    transparent
+  );
+  --halo-entrar: radial-gradient(
+    closest-side,
+    rgb(255 169 48 / 0.32),
+    rgb(255 169 48 / 0.08) 45%,
+    transparent
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #000000;
+    --cor-superficie: #111111;
+    --cor-borda: #242424;
+    --cor-fio: #262626;
+    --cor-texto: #f2f0eb;
+    --cor-apoio: #8e8e8e;
+    --cor-fraca: #5c5c5c;
+    --cor-destaque-texto: #ffc173;
+    --cor-destaque-valor: #ffa930;
+    --cor-destaque-suave: #2b2010;
+    --cor-aba-ativa: #ffa930;
+    --cor-perigo: #ff8a7a;
+    --cor-perigo-suave: #2a1512;
+    --cor-botao-secundario: #f2f0eb;
+    --cor-sobre-botao-secundario: #111111;
+    --opacidade-sombra: 0.5;
+    --halo-interno: radial-gradient(
+      closest-side,
+      rgb(255 169 48 / 0.28),
+      rgb(255 169 48 / 0.06) 45%,
+      transparent
+    );
+    --halo-entrar: var(--halo-interno);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  line-height: 1.2;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-destaque-texto);
+  outline-offset: 2px;
+}
+
+.rotulo {
+  color: var(--cor-apoio);
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.titulo-de-tela {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.texto-apoio {
+  color: var(--cor-apoio);
+  font-size: 13px;
+  line-height: 1.4;
+}

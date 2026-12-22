@@ -1,0 +1,69 @@
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { App } from '../app';
+import { appConfig } from '../app.config';
+import { Usuario } from '../sessao/usuario';
+
+export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
+
+/** A aplicação inteira, com as rotas reais; só o backend HTTP é simulado. */
+export class Aplicacao {
+  readonly http: HttpTestingController;
+  readonly router: Router;
+  private readonly fixture: ComponentFixture<App>;
+
+  constructor() {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    this.http = TestBed.inject(HttpTestingController);
+    this.router = TestBed.inject(Router);
+    this.fixture = TestBed.createComponent(App);
+    this.fixture.autoDetectChanges();
+  }
+
+  get tela(): HTMLElement {
+    return this.fixture.nativeElement as HTMLElement;
+  }
+
+  get texto(): string {
+    return (this.tela.textContent ?? '').replace(/\s+/g, ' ');
+  }
+
+  elemento<T extends HTMLElement = HTMLElement>(seletor: string): T | null {
+    return this.tela.querySelector<T>(seletor);
+  }
+
+  abrir(url: string): void {
+    void this.router.navigateByUrl(url);
+  }
+
+  /** Espera a chamada sair e a devolve, para o teste responder. */
+  async chamada(url: string) {
+    for (let tentativa = 0; tentativa < 100; tentativa++) {
+      const [pedido] = this.http.match(url);
+      if (pedido) {
+        return pedido;
+      }
+      await new Promise((resolver) => setTimeout(resolver, 5));
+    }
+    throw new Error(`Nenhuma chamada a ${url}`);
+  }
+
+  async comSessao(): Promise<void> {
+    (await this.chamada('/api/auth/me')).flush(USUARIO);
+    await this.assentar();
+  }
+
+  async semSessao(): Promise<void> {
+    (await this.chamada('/api/auth/me')).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await this.assentar();
+  }
+
+  async assentar(): Promise<void> {
+    await new Promise((resolver) => setTimeout(resolver, 20));
+    await this.fixture.whenStable();
+  }
+}
