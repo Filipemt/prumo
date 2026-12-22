@@ -72,19 +72,47 @@ for (const tela of [CELULAR, COMPUTADOR]) {
   });
 }
 
-test('Entrar e o menu da conta funcionam pelo teclado', async ({ page }) => {
+test('Entrar funciona pelo teclado', async ({ page }) => {
+  await simularSessao(page, false);
+  await page.route('**/api/auth/login/google', (rota) => rota.fulfill({ body: 'Google simulado' }));
+  await page.goto('/entrar');
+  const botao = page.getByRole('link', { name: 'Continuar com Google' });
+  await expect(botao).toBeVisible();
+
+  await page.keyboard.press('Tab');
+  await expect(botao).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/api\/auth\/login\/google$/);
+});
+
+test('o menu da conta funciona pelo teclado', async ({ page }) => {
   await page.setViewportSize(COMPUTADOR);
   await simularSessao(page, true);
   await page.goto('/');
-
   const conta = page.getByRole('button', { name: 'Conta' });
-  await conta.focus();
-  await page.keyboard.press('Enter');
+  const sair = page.getByRole('button', { name: 'Sair' });
   // O painel é desenhado no quadro seguinte; sem esperar, o Tab sairia antes de ele existir.
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+  const abrir = async () => {
+    await conta.focus();
+    await page.keyboard.press('Enter');
+    await expect(sair).toBeVisible();
+  };
+
+  await abrir();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeFocused();
+  await expect(sair).toBeFocused();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Sair' })).toHaveCount(0);
+  await expect(sair).toHaveCount(0);
   await expect(conta).toBeFocused();
+
+  await abrir();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(sair).toHaveCount(0);
+
+  await abrir();
+  await page.keyboard.press('Shift+Tab');
+  await expect(sair).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Agenda' })).toBeFocused();
 });
