@@ -2,7 +2,7 @@ import { Component, ElementRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { descartarRotaPedida } from '../sessao/rota-pedida';
 import { Sessao } from '../sessao/sessao';
-import { Icone } from './icone';
+import { Icone } from '../componentes/icone';
 
 /** Nome, e-mail e "Sair". Não foi desenhado: segue os componentes do design. */
 @Component({

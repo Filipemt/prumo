@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { Aviso } from '../aviso/aviso';
+import { Aviso } from '../componentes/aviso';
 import { guardarRotaPedida, retomarRotaPedida } from '../sessao/rota-pedida';
 import { Sessao } from '../sessao/sessao';
 import { BarraInferior } from './barra-inferior';

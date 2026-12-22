@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { Aviso } from '../aviso/aviso';
-import { Icone } from '../estrutura/icone';
+import { Aviso } from '../componentes/aviso';
+import { Icone } from '../componentes/icone';
 import { URL_DO_LOGIN } from '../sessao/auth-api';
 import { mensagemDeLogin } from './mensagens-de-login';
 

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AREAS, Area } from './areas';
-import { Icone } from './icone';
+import { Icone } from '../componentes/icone';
 
 /** Navegação do celular. Tarefas fica fora: é acessada por Hoje (decisão do dono). */
 @Component({

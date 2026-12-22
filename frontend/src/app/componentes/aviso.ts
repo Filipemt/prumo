@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Icone } from '../estrutura/icone';
+import { Icone } from './icone';
 
 /** Componente "Estado de erro" do design: ícone, título, texto e, se houver, uma ação. */
 @Component({
