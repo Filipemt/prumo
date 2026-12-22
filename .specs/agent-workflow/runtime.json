@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Prumo",
+    "slug": "prumo",
+    "repoUrl": "https://github.com/Filipemt/prumo",
+    "baseBranch": "main",
+    "branchPattern": "feature/<KEY>",
+    "languages": "Java, TypeScript",
+    "frameworks": "Spring Boot, Angular",
+    "packageManager": "Maven (backend), npm (frontend)",
+    "commands": {
+      "install": "(cd backend && ./mvnw -B dependency:go-offline) && (cd frontend && npm ci)",
+      "build": "(cd backend && ./mvnw -B package -DskipTests) && (cd frontend && npx ng build)",
+      "test": "(cd backend && ./mvnw -B verify) && (cd frontend && npx ng test --watch=false)",
+      "testSingle": "backend: ./mvnw -B test -Dtest=<Classe> | frontend: npx ng test --watch=false --include=<arquivo>",
+      "lint": "(cd backend && ./mvnw -B spotless:check) && (cd frontend && npx ng lint)",
+      "typecheck": "(cd backend && ./mvnw -B test-compile) && (cd frontend && npx ng build --configuration development)",
+      "e2e": "(cd frontend && npx playwright test)",
+      "runLocal": "docker compose up -d; backend: ./mvnw spring-boot:run; frontend: npm start",
+      "deploy": "n/a"
+    },
+    "ticketTool": {
+      "name": "jira",
+      "guide": "guides/jira.md",
+      "workspace": "contatomotadev.atlassian.net",
+      "project": "PRUMO",
+      "keyPattern": "PRUMO-<n>"
+    },
+    "specTool": {
+      "name": "docs/specs"
+    },
+    "codeHost": {
+      "name": "GitHub",
+      "cli": "gh"
+    },
+    "qaProductGuides": "n/a"
+  },
+  "capacity": {
+    "maxAgentsIncludingCoordinator": 4,
+    "developerWip": 1,
+    "qaWip": 1,
+    "reviewerWip": 1
+  },
+  "qaRuntime": {
+    "uiAutomationTool": "Playwright",
+    "uiAutomationVersion": "definida em frontend/package-lock.json",
+    "target": "chromium"
+  },
+  "mcp": {
+    "requiredRemoteServers": [
+      {
+        "name": "atlassian",
+        "displayName": "jira",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      }
+    ]
+  }
+}
