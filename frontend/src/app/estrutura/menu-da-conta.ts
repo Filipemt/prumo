@@ -5,12 +5,11 @@ import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { descartarRotaPedida } from '../sessao/rota-pedida';
 import { Sessao } from '../sessao/sessao';
-import { Icone } from '../componentes/icone';
 
 /** Nome, e-mail e "Sair". Não foi desenhado: segue os componentes do design. */
 @Component({
   selector: 'app-menu-da-conta',
-  imports: [Botao, BotaoIcone, Icone, Painel],
+  imports: [Botao, BotaoIcone, Painel],
   templateUrl: './menu-da-conta.html',
   styleUrl: './menu-da-conta.css',
   host: {

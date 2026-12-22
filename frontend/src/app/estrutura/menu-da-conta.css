@@ -3,18 +3,12 @@
   display: block;
 }
 
-/* No computador o gatilho mostra o nome; no celular é o Botão ícone. */
+/* No computador o Botão ícone ganha o nome e ocupa o rodapé do menu. */
 .com-nome {
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
   gap: 12px;
   width: 100%;
-  min-height: var(--alvo-toque);
   padding: 0 12px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-item);
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
   font-size: 14px;
   font-weight: 500;
 }

@@ -8,7 +8,7 @@ import { Icone, NomeDoIcone } from './icone';
 @Component({
   selector: 'button[appBotaoIcone]',
   imports: [Icone],
-  template: '<app-icone [nome]="icone()" />',
+  template: '<app-icone [nome]="icone()" /><ng-content />',
   styles: `
     :host {
       display: flex;
