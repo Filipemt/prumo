@@ -30,13 +30,7 @@
   bottom: calc(100% + 8px);
   left: 0;
   z-index: 20;
-  display: grid;
-  gap: 16px;
   width: 260px;
-  padding: 18px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-painel);
-  background: var(--cor-superficie);
   box-shadow: 0 16px 48px rgb(0 0 0 / var(--opacidade-sombra));
 }
 
