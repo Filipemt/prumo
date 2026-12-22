@@ -24,8 +24,8 @@
   --cor-aba-ativa: #8a4a00;
   --cor-perigo: #b3261e;
   --cor-perigo-suave: #fce8e6;
-  --cor-botao-neutro: #0b0b0b;
-  --cor-sobre-botao-neutro: #ffffff;
+  --cor-botao-secundario: #0b0b0b;
+  --cor-sobre-botao-secundario: #ffffff;
   --opacidade-sombra: 0.15;
   --halo-interno: radial-gradient(
     closest-side,
@@ -56,8 +56,8 @@
     --cor-aba-ativa: #ffa930;
     --cor-perigo: #ff8a7a;
     --cor-perigo-suave: #2a1512;
-    --cor-botao-neutro: #f2f0eb;
-    --cor-sobre-botao-neutro: #111111;
+    --cor-botao-secundario: #f2f0eb;
+    --cor-sobre-botao-secundario: #111111;
     --opacidade-sombra: 0.5;
     --halo-interno: radial-gradient(
       closest-side,

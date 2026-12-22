@@ -1,9 +1,9 @@
 import { Component, input } from '@angular/core';
 
-/** Componente "Botão" do design. Só a variante neutra é usada até aqui. */
+/** Componente "Botão" do design. Variante é o "Tipo"; só o Secundário é usado. */
 @Component({
   selector: 'button[appBotao]',
-  host: { '[class.botao-neutro]': "variante() === 'neutro'" },
+  host: { '[class.secundario]': "variante() === 'secundario'" },
   template: '<ng-content />',
   styles: `
     :host {
@@ -16,12 +16,12 @@ import { Component, input } from '@angular/core';
       font-weight: 600;
     }
 
-    :host(.botao-neutro) {
-      background: var(--cor-botao-neutro);
-      color: var(--cor-sobre-botao-neutro);
+    :host(.secundario) {
+      background: var(--cor-botao-secundario);
+      color: var(--cor-sobre-botao-secundario);
     }
   `,
 })
 export class Botao {
-  readonly variante = input<'neutro'>('neutro');
+  readonly variante = input<'secundario'>('secundario');
 }
