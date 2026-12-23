@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { RESUMO, URL_DO_RESUMO } from '../src/app/testes/resumo';
 import { Usuario } from '../src/app/sessao/usuario';
 
 export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
@@ -8,4 +9,6 @@ export async function simularSessao(page: Page, autenticada: boolean): Promise<v
   await page.route('**/api/auth/me', (rota) =>
     autenticada ? rota.fulfill({ json: USUARIO }) : rota.fulfill({ status: 401 }),
   );
+  // Hoje consulta o resumo; um teste que precise de outra resposta registra a própria rota depois.
+  await page.route(`**${URL_DO_RESUMO}`, (rota) => rota.fulfill({ json: RESUMO }));
 }
