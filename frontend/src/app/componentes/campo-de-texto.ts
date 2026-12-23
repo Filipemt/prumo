@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Campo } from './campo';
+import { MolduraDoCampo } from './moldura-do-campo';
 
 /**
  * Componente "Campo de texto" do design. Com `multilinha`, a caixa cresce para o texto inteiro
@@ -7,6 +8,7 @@ import { Campo } from './campo';
  */
 @Component({
   selector: 'app-campo-de-texto',
+  imports: [MolduraDoCampo],
   templateUrl: './campo-de-texto.html',
   styleUrl: './campo.css',
   styles: `

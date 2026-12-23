@@ -1,29 +1,7 @@
-/* Moldura comum dos campos: "Rótulo", "Caixa" e, se houver, o erro. */
+/* O controle dentro da "Caixa"; a moldura está em `moldura-do-campo`. */
 :host {
-  display: grid;
-  gap: 6px;
+  display: block;
   min-width: 0;
-}
-
-.caixa {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-height: var(--alvo-toque);
-  padding: 0 12px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-item);
-  background: var(--cor-fundo);
-}
-
-.caixa:focus-within {
-  outline: 1.5px solid var(--cor-destaque);
-  outline-offset: -1px;
-  border-color: var(--cor-destaque);
-}
-
-.caixa.invalida {
-  border-color: var(--cor-perigo);
 }
 
 input,
@@ -46,9 +24,4 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: 0;
-}
-
-.erro {
-  color: var(--cor-perigo);
-  font-size: 12px;
 }

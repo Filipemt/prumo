@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Campo } from './campo';
+import { MolduraDoCampo } from './moldura-do-campo';
 
 /**
  * Componente "Campo numérico" do design. O valor é o texto digitado, no formato brasileiro; quem
@@ -7,9 +8,9 @@ import { Campo } from './campo';
  */
 @Component({
   selector: 'app-campo-numerico',
+  imports: [MolduraDoCampo],
   template: `
-    <label class="rotulo" [for]="id">{{ rotulo() }}</label>
-    <div class="caixa" [class.invalida]="erro()">
+    <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
       <span class="unidade" aria-hidden="true">{{ unidade() }}</span>
       <input
         #controle
@@ -23,10 +24,7 @@ import { Campo } from './campo';
         [attr.data-foco-inicial]="focoInicial() || null"
         (input)="digitar($event)"
       />
-    </div>
-    @if (erro()) {
-      <p class="erro" [id]="idDoErro()">{{ erro() }}</p>
-    }
+    </app-moldura-do-campo>
   `,
   styleUrl: './campo.css',
   styles: `

@@ -1,5 +1,4 @@
-<label class="rotulo" [for]="id">{{ rotulo() }}</label>
-<div class="caixa" [class.invalida]="erro()">
+<app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
   @if (multilinha()) {
     <div class="cresce" [attr.data-valor]="valor()">
       <textarea
@@ -29,7 +28,4 @@
       (input)="digitar($event)"
     />
   }
-</div>
-@if (erro()) {
-  <p class="erro" [id]="idDoErro()">{{ erro() }}</p>
-}
+</app-moldura-do-campo>

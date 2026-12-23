@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Campo } from './campo';
+import { MolduraDoCampo } from './moldura-do-campo';
 
 export interface Opcao {
   valor: string;
@@ -9,9 +10,9 @@ export interface Opcao {
 /** Componente "Campo de seleção" do design, sobre o `select` nativo. */
 @Component({
   selector: 'app-campo-de-selecao',
+  imports: [MolduraDoCampo],
   template: `
-    <label class="rotulo" [for]="id">{{ rotulo() }}</label>
-    <div class="caixa" [class.invalida]="erro()">
+    <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
       <select
         [id]="id"
         [name]="nome()"
@@ -29,10 +30,7 @@ export interface Opcao {
           </option>
         }
       </select>
-    </div>
-    @if (erro()) {
-      <p class="erro" [id]="idDoErro()">{{ erro() }}</p>
-    }
+    </app-moldura-do-campo>
   `,
   styleUrl: './campo.css',
   styles: `
