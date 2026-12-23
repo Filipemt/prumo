@@ -40,10 +40,16 @@ for (const tela of [CELULAR, { width: 900, height: 900 }, COMPUTADOR]) {
 
     const estouros = await painel(page).evaluate((secao) => {
       const limite = secao.getBoundingClientRect();
-      return [...secao.querySelectorAll('p, p span, strong, li span, a')].filter((no) => {
-        const caixa = no.getBoundingClientRect();
-        return caixa.width > 0 && (caixa.left < limite.left || caixa.right > limite.right);
-      }).length;
+      return [...secao.querySelectorAll('p:not(.so-leitor), p span, strong, li span, a')].filter(
+        (no) => {
+          const caixa = no.getBoundingClientRect();
+          // O texto também pode vazar de uma caixa que, ela mesma, cabe no painel.
+          const vaza = no.clientWidth > 0 && no.scrollWidth > no.clientWidth + 1;
+          return (
+            caixa.width > 0 && (vaza || caixa.left < limite.left || caixa.right > limite.right)
+          );
+        },
+      ).length;
     });
 
     expect(estouros).toBe(0);
