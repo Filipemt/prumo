@@ -147,6 +147,15 @@ describe('Finanças: o resumo do mês', () => {
     });
   }
 
+  it('o gasto não tem etiqueta', async () => {
+    const { responder, tela } = await abrirFinancas();
+
+    await responder({ ...RESUMO, ultimosLancamentos: [gasto(1, 20, 'Feira')] });
+
+    expect(tela().querySelectorAll('li[appLinhaDeLancamento]')).toHaveLength(1);
+    expect(tela().querySelector('li[appLinhaDeLancamento] app-etiqueta')).toBeNull();
+  });
+
   for (const [item, linha] of [
     [gasto(1, 9, '', 'Restaurante'), 'Restaurante 20 dez − 9,00'],
     [lancamento(1, 'RECEITA', 9, 9), 'Receita Receita 15 dez + 9,00'],
