@@ -1,6 +1,6 @@
 package dev.prumo.conta.controller;
 
-import dev.prumo.conta.config.AuthProperties;
+import dev.prumo.conta.config.properties.AuthProperties;
 import dev.prumo.conta.dto.UsuarioAtualResponse;
 import dev.prumo.conta.security.UsuarioAutenticado;
 import java.net.URI;

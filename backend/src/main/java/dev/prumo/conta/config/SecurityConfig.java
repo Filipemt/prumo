@@ -1,5 +1,6 @@
 package dev.prumo.conta.config;
 
+import dev.prumo.conta.config.properties.AuthProperties;
 import dev.prumo.conta.security.GoogleAuthorizationRequestResolver;
 import dev.prumo.conta.security.GoogleLoginConverter;
 import dev.prumo.conta.security.LoginFailureHandler;

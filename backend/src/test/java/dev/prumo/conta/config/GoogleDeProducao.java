@@ -1,5 +1,6 @@
 package dev.prumo.conta.config;
 
+import dev.prumo.conta.config.properties.AuthProperties;
 import java.net.URI;
 import java.util.List;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;

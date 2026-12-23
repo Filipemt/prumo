@@ -1,7 +1,7 @@
 package dev.prumo.conta.service;
 
-import dev.prumo.conta.config.AuthProperties;
-import dev.prumo.conta.config.CredencialTeste;
+import dev.prumo.conta.config.properties.AuthProperties;
+import dev.prumo.conta.config.properties.CredencialTeste;
 import dev.prumo.conta.model.Usuario;
 import dev.prumo.conta.repository.UsuarioRepository;
 import java.util.HashSet;

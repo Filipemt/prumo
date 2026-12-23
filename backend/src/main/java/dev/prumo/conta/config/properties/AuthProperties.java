@@ -1,4 +1,4 @@
-package dev.prumo.conta.config;
+package dev.prumo.conta.config.properties;
 
 import dev.prumo.conta.model.Usuario;
 import java.net.URI;
@@ -46,9 +46,9 @@ public record AuthProperties(
     return allowedEmails.stream().collect(Collectors.toUnmodifiableSet());
   }
 
-  record Google(@DefaultValue("") String clientId, @DefaultValue("") String clientSecret) {
+  public record Google(@DefaultValue("") String clientId, @DefaultValue("") String clientSecret) {
 
-    Google {
+    public Google {
       if (clientId.isBlank() != clientSecret.isBlank()) {
         throw new IllegalArgumentException(
             "Defina PRUMO_GOOGLE_CLIENT_ID e PRUMO_GOOGLE_CLIENT_SECRET juntos, ou nenhum.");
@@ -61,9 +61,9 @@ public record AuthProperties(
     }
   }
 
-  record LoginLimit(@DefaultValue("20") int max, @DefaultValue("5m") Duration window) {
+  public record LoginLimit(@DefaultValue("20") int max, @DefaultValue("5m") Duration window) {
 
-    LoginLimit {
+    public LoginLimit {
       if (max < 1 || window.compareTo(Duration.ofSeconds(1)) < 0) {
         throw new IllegalArgumentException(
             "PRUMO_LOGIN_LIMIT_MAX e PRUMO_LOGIN_LIMIT_WINDOW devem ser positivos.");
