@@ -77,6 +77,7 @@ class SaldoInvestidoPorDataTests extends TesteDeFinancas {
 
   private void assertRecusado(HttpResponse<String> resposta, String dia) {
     assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(409);
+    assertThat(json(resposta).get("instance").asString()).startsWith(LANCAMENTOS);
     assertThat(json(resposta).get("detail").asString())
         .isEqualTo(
             "O saldo investido ficaria negativo em "

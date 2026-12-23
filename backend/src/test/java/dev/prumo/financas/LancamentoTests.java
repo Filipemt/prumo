@@ -198,6 +198,7 @@ class LancamentoTests extends TesteDeFinancas {
       HttpResponse<String> resposta, String campo, String mensagem, long gravadosAntes) {
     assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(400);
     assertThat(resposta.headers().firstValue("Content-Type")).hasValue("application/problem+json");
+    assertThat(json(resposta).get("instance").asString()).isEqualTo(LANCAMENTOS);
     assertThat(json(resposta).get("erros").get(campo).asString()).isEqualTo(mensagem);
     assertThat(gravados()).isEqualTo(gravadosAntes);
   }

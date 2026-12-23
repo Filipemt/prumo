@@ -97,6 +97,7 @@ class EdicaoEDonoTests extends TesteDeFinancas {
   private static void assertIguais(HttpResponse<String> alheio, HttpResponse<String> inexistente) {
     assertThat(alheio.statusCode()).isEqualTo(404);
     assertThat(inexistente.statusCode()).isEqualTo(404);
+    assertThat(json(alheio).get("instance").asString()).startsWith(LANCAMENTOS + "/");
     assertThat(semInstancia(alheio)).isEqualTo(semInstancia(inexistente));
     assertThat(json(alheio).get("detail").asString()).isEqualTo("Lançamento não encontrado.");
   }

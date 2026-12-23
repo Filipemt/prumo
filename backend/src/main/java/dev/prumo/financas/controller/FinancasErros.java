@@ -3,6 +3,8 @@ package dev.prumo.financas.controller;
 import dev.prumo.financas.service.CamposInvalidosException;
 import dev.prumo.financas.service.LancamentoNaoEncontradoException;
 import dev.prumo.financas.service.SaldoInvestidoNegativoException;
+import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,7 +31,7 @@ class FinancasErros {
   private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
   @ExceptionHandler
-  ProblemDetail camposDoPedido(MethodArgumentNotValidException e) {
+  ProblemDetail camposDoPedido(MethodArgumentNotValidException e, HttpServletRequest request) {
     Map<String, String> erros = new LinkedHashMap<>();
     e.getBindingResult()
         .getFieldErrors()
@@ -37,48 +39,54 @@ class FinancasErros {
             erros.putIfAbsent(
                 erro.getField(),
                 erro.isBindingFailure() ? VALOR_INVALIDO : erro.getDefaultMessage()));
-    return campos(erros);
+    return campos(erros, request);
   }
 
   @ExceptionHandler
-  ProblemDetail corpoIlegivel(HttpMessageNotReadableException e) {
+  ProblemDetail corpoIlegivel(HttpMessageNotReadableException e, HttpServletRequest request) {
     if (e.getCause() instanceof MismatchedInputException campo
         && !campo.getPath().isEmpty()
         && campo.getPath().getFirst().getPropertyName() != null) {
-      return campos(Map.of(campo.getPath().getFirst().getPropertyName(), VALOR_INVALIDO));
+      return campos(Map.of(campo.getPath().getFirst().getPropertyName(), VALOR_INVALIDO), request);
     }
-    return ProblemDetail.forStatusAndDetail(
-        HttpStatus.BAD_REQUEST, "Corpo da requisição inválido.");
+    return problema(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido.", request);
   }
 
   @ExceptionHandler
-  ProblemDetail parametroDaRota(MethodArgumentTypeMismatchException e) {
-    return campos(Map.of(e.getName(), VALOR_INVALIDO));
+  ProblemDetail parametroDaRota(MethodArgumentTypeMismatchException e, HttpServletRequest request) {
+    return campos(Map.of(e.getName(), VALOR_INVALIDO), request);
   }
 
   @ExceptionHandler
-  ProblemDetail regraDeCampo(CamposInvalidosException e) {
-    return campos(e.erros());
+  ProblemDetail regraDeCampo(CamposInvalidosException e, HttpServletRequest request) {
+    return campos(e.erros(), request);
   }
 
   @ExceptionHandler
-  ProblemDetail naoEncontrado(LancamentoNaoEncontradoException e) {
-    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Lançamento não encontrado.");
+  ProblemDetail naoEncontrado(LancamentoNaoEncontradoException e, HttpServletRequest request) {
+    return problema(HttpStatus.NOT_FOUND, "Lançamento não encontrado.", request);
   }
 
   @ExceptionHandler
-  ProblemDetail saldoInvestido(SaldoInvestidoNegativoException e) {
-    return ProblemDetail.forStatusAndDetail(
+  ProblemDetail saldoInvestido(SaldoInvestidoNegativoException e, HttpServletRequest request) {
+    return problema(
         HttpStatus.CONFLICT,
         "O saldo investido ficaria negativo em "
             + DIA.format(e.dia())
-            + ": até esse dia, os resgates passariam dos investimentos.");
+            + ": até esse dia, os resgates passariam dos investimentos.",
+        request);
   }
 
-  private static ProblemDetail campos(Map<String, String> erros) {
-    ProblemDetail problema =
-        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Confira os campos.");
+  private static ProblemDetail campos(Map<String, String> erros, HttpServletRequest request) {
+    ProblemDetail problema = problema(HttpStatus.BAD_REQUEST, "Confira os campos.", request);
     problema.setProperty("erros", erros);
+    return problema;
+  }
+
+  private static ProblemDetail problema(
+      HttpStatus status, String detalhe, HttpServletRequest request) {
+    ProblemDetail problema = ProblemDetail.forStatusAndDetail(status, detalhe);
+    problema.setInstance(URI.create(request.getRequestURI()));
     return problema;
   }
 }
