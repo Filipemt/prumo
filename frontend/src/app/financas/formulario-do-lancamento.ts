@@ -1,0 +1,213 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { Observable } from 'rxjs';
+import { Alerta } from '../componentes/alerta';
+import { Botao } from '../componentes/botao';
+import { CampoDeSelecao } from '../componentes/campo-de-selecao';
+import { CampoDeTexto } from '../componentes/campo-de-texto';
+import { CampoNumerico } from '../componentes/campo-numerico';
+import { FolhaInferior } from '../componentes/folha-inferior';
+import { Link } from '../componentes/link';
+import { diaEMes, hojeEmSaoPaulo } from '../formato/datas';
+import { emReais } from '../formato/dinheiro';
+import { RELOGIO } from '../formato/relogio';
+import { falhaDeGravacao } from './falha-de-gravacao';
+import { LancamentosApi } from './lancamentos-api';
+import { CAMPOS, ErrosDoRascunho, Rascunho, TIPOS, conferir, rascunhoDe } from './rascunho';
+import { Categoria, Lancamento } from './resumo';
+
+/**
+ * Lançar, editar e excluir, numa folha inferior. Quem o usa o cria para abrir e o remove quando
+ * ele avisa `fechado`; depois de gravar, `LancamentosApi.versao` diz para buscar os valores.
+ */
+@Component({
+  selector: 'app-formulario-do-lancamento',
+  imports: [Alerta, Botao, CampoDeSelecao, CampoDeTexto, CampoNumerico, FolhaInferior, Link],
+  templateUrl: './formulario-do-lancamento.html',
+  styleUrl: './formulario-do-lancamento.css',
+})
+export class FormularioDoLancamento implements OnInit {
+  /** `null` para lançar um novo. */
+  readonly lancamento = input.required<Lancamento | null>();
+  readonly fechado = output();
+
+  private readonly api = inject(LancamentosApi);
+  private readonly relogio = inject(RELOGIO);
+  private readonly injetor = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  private aberto = true;
+
+  protected readonly tipos = TIPOS;
+  protected readonly hoje = hojeEmSaoPaulo(this.relogio());
+  protected readonly rascunho = signal<Rascunho>(rascunhoDe(null, this.hoje));
+  protected readonly erros = signal<ErrosDoRascunho>({});
+  protected readonly aviso = signal('');
+  protected readonly sumiu = signal(false);
+  protected readonly enviando = signal(false);
+  protected readonly confirmando = signal(false);
+
+  private readonly categorias = signal<Categoria[] | null>(null);
+  protected readonly semCategorias = signal(false);
+  /** Até a lista chegar, o gasto em edição já mostra a própria categoria. */
+  protected readonly opcoes = computed(() => {
+    const propria = this.lancamento()?.categoria;
+    const categorias = this.categorias() ?? (propria ? [propria] : []);
+    return categorias.map(({ id, nome }) => ({ valor: String(id), rotulo: nome }));
+  });
+
+  protected readonly titulo = computed(() => {
+    if (this.confirmando()) {
+      return 'Excluir lançamento?';
+    }
+    return this.lancamento() ? 'Editar lançamento' : 'Novo lançamento';
+  });
+  /** O que será excluído, como está gravado. */
+  protected readonly texto = computed(() => {
+    const gravado = this.lancamento();
+    if (!this.confirmando() || !gravado) {
+      return '';
+    }
+    const nome =
+      gravado.descricao ||
+      gravado.categoria?.nome ||
+      TIPOS.find(({ valor }) => valor === gravado.tipo)?.rotulo;
+    return `${nome} · ${emReais(gravado.valor)} · ${diaEMes(gravado.data)}. Não dá para desfazer.`;
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => (this.aberto = false));
+  }
+
+  ngOnInit(): void {
+    this.rascunho.set(rascunhoDe(this.lancamento(), this.hoje));
+    this.carregarCategorias();
+  }
+
+  protected carregarCategorias(): void {
+    this.semCategorias.set(false);
+    this.api.categorias().subscribe({
+      next: (categorias) => this.categorias.set(categorias),
+      error: () => this.semCategorias.set(true),
+    });
+  }
+
+  protected mudar(campo: keyof Rascunho, valor: string): void {
+    this.rascunho.update((rascunho) => ({ ...rascunho, [campo]: valor }));
+    this.erros.update((erros) => ({ ...erros, [campo]: undefined }));
+  }
+
+  protected salvar(evento: Event): void {
+    evento.preventDefault();
+    if (this.enviando() || this.sumiu()) {
+      return;
+    }
+    const conferido = conferir(this.rascunho(), hojeEmSaoPaulo(this.relogio()));
+    this.aviso.set('');
+    if ('erros' in conferido) {
+      this.apontar(conferido.erros);
+      return;
+    }
+    const gravado = this.lancamento();
+    this.enviar(
+      gravado ? this.api.editar(gravado.id, conferido.pedido) : this.api.criar(conferido.pedido),
+      'Não foi possível salvar. Verifique a conexão e tente de novo.',
+    );
+  }
+
+  protected pedirExclusao(): void {
+    this.aviso.set('');
+    this.confirmando.set(true);
+    this.focar('.voltar');
+  }
+
+  protected voltar(): void {
+    this.aviso.set('');
+    this.confirmando.set(false);
+    this.focar('.excluir');
+  }
+
+  protected excluir(): void {
+    const gravado = this.lancamento();
+    if (this.enviando() || !gravado) {
+      return;
+    }
+    this.aviso.set('');
+    this.enviar(
+      this.api.excluir(gravado.id),
+      'Não foi possível excluir. Verifique a conexão e tente de novo.',
+    );
+  }
+
+  /** Esc: na confirmação, volta ao formulário; nele, fecha. */
+  protected sair(): void {
+    if (this.confirmando() && !this.sumiu()) {
+      this.voltar();
+    } else {
+      this.fechado.emit();
+    }
+  }
+
+  private enviar(escrita: Observable<unknown>, generica: string): void {
+    // Os campos ficam parados durante o envio; o foco sai deles antes, para não se perder.
+    this.elemento.nativeElement.querySelector<HTMLElement>('.principal')?.focus();
+    this.enviando.set(true);
+    // Sem cancelar ao fechar: o pedido pode já ter sido gravado.
+    escrita.subscribe({
+      next: () => {
+        if (this.aberto) {
+          this.fechado.emit();
+        }
+      },
+      error: (erro: HttpErrorResponse) => this.falhar(erro, generica),
+    });
+  }
+
+  private falhar(erro: HttpErrorResponse, generica: string): void {
+    // O 401 leva a Entrar (interceptor), que desfaz a tela inteira.
+    if (erro.status === 401) {
+      return;
+    }
+    if (!this.aberto) {
+      this.api.avisarFalha(
+        'Não foi possível concluir o último envio. Confira a lista antes de lançar de novo.',
+      );
+      return;
+    }
+    const falha = falhaDeGravacao(erro, generica);
+    this.enviando.set(false);
+    this.sumiu.set(falha.sumiu);
+    this.aviso.set(falha.aviso);
+    if (Object.keys(falha.erros).length > 0) {
+      this.confirmando.set(false);
+      this.apontar(falha.erros);
+    } else if (falha.sumiu) {
+      this.focar('.fechar');
+    }
+  }
+
+  private apontar(erros: ErrosDoRascunho): void {
+    this.erros.set(erros);
+    const primeiro = CAMPOS.find((campo) => erros[campo]);
+    this.focar(`[name="${primeiro}"]`);
+  }
+
+  /** Depois de desenhar, porque o alvo pode ainda não existir ou estar parado. */
+  private focar(seletor: string): void {
+    afterNextRender(
+      () => this.elemento.nativeElement.querySelector<HTMLElement>(seletor)?.focus(),
+      { injector: this.injetor },
+    );
+  }
+}

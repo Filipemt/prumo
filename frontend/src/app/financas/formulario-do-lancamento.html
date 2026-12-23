@@ -1,0 +1,108 @@
+<app-folha-inferior [titulo]="titulo()" [texto]="texto()" (fechar)="sair()">
+  @if (aviso()) {
+    <app-alerta>{{ aviso() }}</app-alerta>
+  }
+  @if (sumiu()) {
+    <div class="acoes">
+      <button appBotao type="button" class="fechar" (click)="fechado.emit()">Fechar</button>
+    </div>
+  } @else if (confirmando()) {
+    <div class="acoes">
+      <button appBotao type="button" class="voltar" (click)="voltar()">Voltar</button>
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        class="principal"
+        [attr.aria-disabled]="enviando() || null"
+        (click)="excluir()"
+      >
+        {{ enviando() ? 'Excluindo…' : 'Excluir' }}
+      </button>
+    </div>
+  } @else {
+    <form novalidate (submit)="salvar($event)">
+      <fieldset [disabled]="enviando()">
+        <app-campo-de-selecao
+          rotulo="Tipo"
+          nome="tipo"
+          [opcoes]="tipos"
+          [valor]="rascunho().tipo"
+          [erro]="erros().tipo"
+          [focoInicial]="!!lancamento()"
+          (valorChange)="mudar('tipo', $event)"
+        />
+        <app-campo-numerico
+          rotulo="Valor"
+          nome="valor"
+          unidade="R$"
+          [valor]="rascunho().valor"
+          [erro]="erros().valor"
+          [focoInicial]="!lancamento()"
+          (valorChange)="mudar('valor', $event)"
+        />
+        @if (rascunho().tipo === 'GASTO') {
+          <app-campo-de-selecao
+            rotulo="Categoria"
+            nome="categoriaId"
+            semEscolha="Escolha"
+            [opcoes]="opcoes()"
+            [valor]="rascunho().categoriaId"
+            [erro]="erros().categoriaId"
+            (valorChange)="mudar('categoriaId', $event)"
+          />
+          @if (semCategorias()) {
+            <app-alerta>
+              Não foi possível carregar as categorias.
+              <button appLink icone="nenhum" type="button" (click)="carregarCategorias()">
+                Tentar de novo
+              </button>
+            </app-alerta>
+          }
+        }
+        <app-campo-de-texto
+          rotulo="Descrição (opcional)"
+          nome="descricao"
+          [multilinha]="true"
+          [maximoDeCaracteres]="200"
+          [valor]="rascunho().descricao"
+          [erro]="erros().descricao"
+          (valorChange)="mudar('descricao', $event)"
+        />
+        <app-campo-de-texto
+          rotulo="Data"
+          nome="data"
+          tipo="date"
+          [ultimaData]="hoje"
+          [valor]="rascunho().data"
+          [erro]="erros().data"
+          (valorChange)="mudar('data', $event)"
+        />
+      </fieldset>
+      <div class="acoes">
+        <button appBotao type="button" (click)="fechado.emit()">Cancelar</button>
+        <button
+          appBotao
+          type="submit"
+          variante="primario"
+          class="principal"
+          [attr.aria-disabled]="enviando() || null"
+        >
+          {{ enviando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+      @if (lancamento()) {
+        <button
+          appLink
+          icone="nenhum"
+          type="button"
+          class="excluir"
+          [disabled]="enviando()"
+          (click)="pedirExclusao()"
+        >
+          Excluir lançamento
+        </button>
+      }
+    </form>
+  }
+</app-folha-inferior>
