@@ -121,4 +121,21 @@ describe('Finanças: datas, envio e leitor de tela', () => {
       expect(alvo.getAttribute('aria-describedby')).toBe('folha-texto');
     }
   });
+
+  for (const [tamanho, erro] of [
+    [201, 'Use até 200 caracteres.'],
+    [200, ''],
+  ] as const) {
+    it(`CA4: descrição com ${tamanho} caracteres ${erro ? 'é recusada' : 'é enviada'}`, async () => {
+      const f = await abrirComLancamentos();
+      await f.lancar();
+      await f.preencher({ valor: '10', categoriaId: '1', descricao: 'x'.repeat(tamanho) });
+
+      await f.salvar();
+
+      expect(f.erroDe('descricao')).toBe(erro);
+      expect(f.campo('descricao').value).toHaveLength(tamanho);
+      expect(f.escritas()).toHaveLength(erro ? 0 : 1);
+    });
+  }
 });

@@ -64,10 +64,14 @@ export function conferir(
   } else if (data < '1900-01-01') {
     erros.data = 'Informe uma data a partir de 1900-01-01.';
   }
+  // Sem `maxlength` no campo, que cortaria o texto colado sem avisar.
+  const descricao = rascunho.descricao.trim();
+  if (descricao.length > 200) {
+    erros.descricao = 'Use até 200 caracteres.';
+  }
   if (Object.keys(erros).length > 0 || 'erro' in lido) {
     return { erros };
   }
-  const descricao = rascunho.descricao.trim();
   const categoria = tipo === 'GASTO' ? { categoriaId: Number(categoriaId) } : {};
   return { pedido: { tipo, valor: lido.valor, ...categoria, descricao, data } };
 }

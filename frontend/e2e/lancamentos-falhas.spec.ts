@@ -109,6 +109,19 @@ test('CA6: duas falhas ficam no mesmo aviso até "Dispensar"', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
+test('CA6: com a página rolada até o fim, o aviso do envio fechado fica à vista', async ({
+  page,
+}) => {
+  const { envios, enviarEFechar } = await abrirSegurandoEnvios(page);
+  await enviarEFechar('10');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+
+  await envios[0].abort();
+
+  await esperarAVista(aviso(page));
+});
+
 test('CA10: durante o envio de uma edição, o Tab não sai da folha', async ({ page }) => {
   await abrirFinancas(page, { escrita: () => undefined });
   await page.getByRole('button', { name: /Padaria/ }).click();
@@ -121,4 +134,23 @@ test('CA10: durante o envio de uma edição, o Tab não sai da folha', async ({ 
       expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
     }
   }
+});
+
+test('CA4: descrição colada com mais de 200 caracteres não é cortada nem enviada', async ({
+  page,
+}) => {
+  let enviados = 0;
+  await abrirFinancas(page, { escrita: () => void enviados++ });
+  await gatilho(page).click();
+  await preencherGasto(page);
+  const descricao = dialogo(page).getByLabel('Descrição');
+  await descricao.focus();
+
+  // Como uma colagem: passa pelo mesmo limite que o navegador aplica ao teclado.
+  await page.keyboard.insertText('x'.repeat(201));
+  await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+
+  await expect(descricao).toHaveValue('x'.repeat(201));
+  await expect(descricao).toHaveAccessibleDescription('Use até 200 caracteres.');
+  expect(enviados).toBe(0);
 });
