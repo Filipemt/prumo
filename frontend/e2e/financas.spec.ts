@@ -188,6 +188,48 @@ for (const tamanho of [{ width: 320, height: 700 }, CELULAR]) {
   });
 }
 
+/** O primeiro mês responde; os seguintes ficam pendentes, para agir antes da resposta. */
+async function abrirSemResponderOutrosMeses(page: Page) {
+  await page.setViewportSize(CELULAR);
+  await simularSessao(page, true);
+  await page.route(`**${URL_DO_RESUMO}*`, (rota) =>
+    new URL(rota.request().url()).searchParams.has('mes')
+      ? undefined
+      : rota.fulfill({ json: RESUMO }),
+  );
+  await page.goto('/financas');
+}
+
+test('CA2: dois cliques seguidos não passam do primeiro mês nem do atual', async ({ page }) => {
+  await abrirSemResponderOutrosMeses(page);
+  const titulo = page.getByRole('heading', { level: 1 });
+  await expect(titulo).toHaveText('Dezembro 2026');
+
+  await botao(page, 'Mês anterior').click();
+  await expect(titulo).toHaveText('Novembro 2026');
+  await botao(page, 'Mês anterior').dblclick();
+
+  await expect(titulo).toHaveText('Outubro 2026');
+  await expect(page).toHaveURL(/mes=2026-10$/);
+
+  await botao(page, 'Próximo mês').click();
+  await expect(titulo).toHaveText('Novembro 2026');
+  await botao(page, 'Próximo mês').dblclick();
+
+  await expect(titulo).toHaveText('Dezembro 2026');
+  await expect(page).toHaveURL(/\/financas$/);
+});
+
+test('CA2: dois cliques seguidos entre meses válidos andam dois meses', async ({ page }) => {
+  await abrirSemResponderOutrosMeses(page);
+  const titulo = page.getByRole('heading', { level: 1 });
+  await expect(titulo).toHaveText('Dezembro 2026');
+
+  await botao(page, 'Mês anterior').dblclick();
+
+  await expect(titulo).toHaveText('Outubro 2026');
+});
+
 test('CA2: pelo teclado, o foco fica no botão até o limite; voltar e recarregar valem', async ({
   page,
 }) => {

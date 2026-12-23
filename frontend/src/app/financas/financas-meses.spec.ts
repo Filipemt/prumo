@@ -1,3 +1,4 @@
+import { TrocaDeMes } from '../componentes/troca-de-mes';
 import { abrirFinancas } from '../testes/financas';
 import { MES_PASSADO, RESUMO } from '../testes/resumo';
 
@@ -53,6 +54,31 @@ describe('Finanças: troca de mês', () => {
 
     expect(app.router.url).toBe('/financas');
     expect(indisponivel('Próximo mês')).toBe(true);
+    app.http.verify();
+  });
+
+  // A "Troca de mês" só é redesenhada depois: até lá, o botão no limite ainda emite.
+  it('CA2: antes da resposta, o botão ainda não redesenhado não passa do primeiro mês', async () => {
+    const { app, responder, mudarDeMes } = await abrirFinancas('/financas?mes=2026-11');
+    await responder(MES_PASSADO);
+    await mudarDeMes('Mês anterior', '2026-10');
+
+    app.componente(TrocaDeMes).anterior.emit();
+    await app.assentar();
+
+    expect(app.router.url).toBe('/financas?mes=2026-10');
+    app.http.verify();
+  });
+
+  it('CA2: antes da resposta, o botão ainda não redesenhado não passa do mês atual', async () => {
+    const { app, responder, mudarDeMes } = await abrirFinancas('/financas?mes=2026-11');
+    await responder(MES_PASSADO);
+    await mudarDeMes('Próximo mês');
+
+    app.componente(TrocaDeMes).proximo.emit();
+    await app.assentar();
+
+    expect(app.router.url).toBe('/financas');
     app.http.verify();
   });
 

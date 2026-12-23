@@ -136,7 +136,11 @@ export class Financas {
     return !!mes && !!limite && mes < limite;
   });
 
-  protected mudar(passos: number): void {
+  protected mudar(passos: -1 | 1): void {
+    // O botão só é redesenhado depois; uma segunda ativação seguida chegaria aqui no limite.
+    if (!(passos < 0 ? this.podeVoltar() : this.podeAvancar())) {
+      return;
+    }
     const novo = mesVizinho(this.mesExibido()!, passos);
     // O mês atual fica fora do endereço: quem diz qual é ele é o backend.
     this.irPara(novo === this.limites()?.mesAtual ? undefined : novo);
