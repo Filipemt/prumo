@@ -7,10 +7,9 @@ import { dataPorExtenso, saudacao } from './data-e-saudacao';
 import { PAINEIS, PainelDeHoje } from './paineis';
 import { RELOGIO } from './relogio';
 
-/** Cada área liga aqui a própria carga: escreve no `estado` e define o `recarregar`. */
+/** Cada área liga aqui a própria carga, escrevendo no `estado`. */
 export interface PainelNaTela extends PainelDeHoje {
   estado: WritableSignal<EstadoDoPainel>;
-  recarregar?: () => void;
 }
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */

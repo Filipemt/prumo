@@ -100,29 +100,33 @@ test('CA3: no computador não há ação nos painéis', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Ver tarefas' })).toBeHidden();
 });
 
-/** Simula a carga de um painel pelo depurador do servidor de desenvolvimento (`window.ng`). */
-async function mudarEstado(page: Page, indice: number, estado: string): Promise<void> {
-  await page.evaluate(
-    ([i, valor]) => {
-      const { ng } = window as unknown as {
-        ng: {
-          getComponent(alvo: Element): { paineis: { estado: { set(v: unknown): void } }[] };
-        };
-      };
-      ng.getComponent(document.querySelector('app-hoje')!).paineis[i as number].estado.set(valor);
-    },
-    [indice, estado] as const,
-  );
+/**
+ * Simula a falha de um painel pelo depurador do servidor de desenvolvimento (`window.ng`). Cada
+ * toque em "Tentar de novo" fica contado em `window.tentativas`.
+ */
+async function simularFalha(page: Page, indice: number): Promise<void> {
+  await page.evaluate((i) => {
+    const janela = window as unknown as {
+      tentativas: number;
+      ng: { getComponent(alvo: Element): { paineis: { estado: { set(v: unknown): void } }[] } };
+    };
+    janela.tentativas = 0;
+    janela.ng.getComponent(document.querySelector('app-hoje')!).paineis[i].estado.set({
+      tentarDeNovo: () => janela.tentativas++,
+    });
+  }, indice);
 }
 
 test('CA4: no celular, o link do painel Tarefas não cobre o "Tentar de novo"', async ({ page }) => {
   await abrirHoje(page);
   await expect(painel(page, 'Tarefas')).toBeVisible();
-  await mudarEstado(page, 1, 'erro');
+  await simularFalha(page, 1);
   const repetir = painel(page, 'Tarefas').getByRole('button', { name: 'Tentar de novo' });
 
   await repetir.click({ timeout: 3000 });
 
+  expect(await page.evaluate(() => (window as unknown as { tentativas: number }).tentativas)).toBe(
+    1,
+  );
   await expect(page).toHaveURL(/\/$/);
-  await expect(repetir).toBeVisible();
 });

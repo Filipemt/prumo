@@ -26,7 +26,8 @@ describe('Conteúdo do painel', () => {
       return tela.querySelector('strong') !== null;
     };
 
-    for (const estado of ['carregando', 'erro', 'vazio', 'em-breve'] as const) {
+    const falha = { tentarDeNovo: () => undefined };
+    for (const estado of ['carregando', falha, 'vazio', 'em-breve'] as const) {
       expect(await visivel(estado)).toBe(false);
     }
     expect(await visivel('conteudo')).toBe(true);

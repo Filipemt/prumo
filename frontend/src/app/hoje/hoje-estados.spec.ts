@@ -21,6 +21,9 @@ async function abrirHoje() {
   return { app, paineis, painelDe, mudar, outros };
 }
 
+/** Uma falha que ninguém repete, para os casos que só olham a tela. */
+const FALHA: EstadoDoPainel = { tentarDeNovo: () => undefined };
+
 const INTACTOS = ['Agenda Em breve', 'Tarefas Ver tarefas Em breve', 'Treino de hoje Em breve'];
 const botaoDeRepetir = (painel: HTMLElement) => painel.querySelector('button');
 
@@ -30,7 +33,7 @@ describe('Hoje: estados de cada painel', () => {
   it('CA4: com falha num painel, só ele mostra erro e "Tentar de novo"', async () => {
     const { app, painelDe, mudar, outros } = await abrirHoje();
 
-    await mudar('dinheiro', 'erro');
+    await mudar('dinheiro', FALHA);
 
     expect(textoDe(painelDe('dinheiro'))).toContain(
       'Não foi possível carregar o painel Dinheiro Verifique a conexão e tente de novo.',
@@ -56,7 +59,7 @@ describe('Hoje: estados de cada painel', () => {
   it('erro: não mostra "nada por aqui" nem esqueleto', async () => {
     const { painelDe, mudar } = await abrirHoje();
 
-    await mudar('dinheiro', 'erro');
+    await mudar('dinheiro', FALHA);
 
     expect(textoDe(painelDe('dinheiro'))).not.toMatch(/Nada por aqui|nenhum/i);
     expect(painelDe('dinheiro').querySelector('app-estado-vazio, app-esqueleto')).toBeNull();
@@ -77,17 +80,26 @@ describe('Hoje: estados de cada painel', () => {
   });
 
   it('"Tentar de novo" age só no painel dele', async () => {
-    const { paineis, painelDe, mudar } = await abrirHoje();
+    const { painelDe, mudar } = await abrirHoje();
     const chamadas: string[] = [];
-    for (const painel of paineis) {
-      painel.recarregar = () => chamadas.push(painel.area);
-    }
-    await mudar('dinheiro', 'erro');
-    await mudar('treino', 'erro');
+    await mudar('dinheiro', { tentarDeNovo: () => chamadas.push('dinheiro') });
+    await mudar('treino', { tentarDeNovo: () => chamadas.push('treino') });
 
     botaoDeRepetir(painelDe('dinheiro'))!.click();
 
     expect(chamadas).toEqual(['dinheiro']);
+  });
+
+  it('não há como pôr um painel em erro sem a ação de tentar de novo', async () => {
+    const { paineis } = await abrirHoje();
+
+    // Guarda de tipo: se o texto solto voltar a ser um estado, a compilação dos testes falha.
+    // @ts-expect-error a falha é um objeto com `tentarDeNovo`
+    const semAcao: EstadoDoPainel = 'erro';
+    // @ts-expect-error a ação é obrigatória
+    const vazia: EstadoDoPainel = {};
+
+    expect([paineis.length, semAcao, vazia]).toHaveLength(3);
   });
 
   for (const [nome, fim] of [
@@ -97,8 +109,8 @@ describe('Hoje: estados de cada painel', () => {
     it(`nova tentativa ${nome}: passa por carregando e o foco continua no painel`, async () => {
       const { app, paineis, painelDe, mudar, outros } = await abrirHoje();
       const dinheiro = paineis.find((painel) => painel.area === 'dinheiro')!;
-      dinheiro.recarregar = () => dinheiro.estado.set('carregando');
-      await mudar('dinheiro', 'erro');
+      const falha: EstadoDoPainel = { tentarDeNovo: () => dinheiro.estado.set('carregando') };
+      await mudar('dinheiro', falha);
       const painel = painelDe('dinheiro');
 
       botaoDeRepetir(painel)!.focus();
@@ -108,11 +120,12 @@ describe('Hoje: estados de cada painel', () => {
       expect(painel.querySelector('app-esqueleto')).not.toBeNull();
       expect(painel.contains(document.activeElement)).toBe(true);
 
-      await mudar('dinheiro', fim);
+      await mudar('dinheiro', fim === 'erro' ? falha : fim);
 
       expect(painel.querySelector('[role=alert]') !== null).toBe(fim === 'erro');
       expect(botaoDeRepetir(painel) !== null).toBe(fim === 'erro');
       expect(painel.querySelector('app-estado-vazio') !== null).toBe(fim === 'vazio');
+      expect(painel.querySelector('app-estado-vazio[role=alert]')).toBeNull();
       expect(painel.contains(document.activeElement)).toBe(true);
       expect(outros()).toEqual(INTACTOS);
     });
