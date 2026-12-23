@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class LancamentoService {
 
   private static final int ULTIMO_ANO = 9999;
+  private static final LocalDate SEM_FIM = LocalDate.of(ULTIMO_ANO, 12, 31);
 
   private final LancamentoRepository lancamentos;
   private final CategoriaRepository categorias;
@@ -90,7 +91,7 @@ public class LancamentoService {
           throw new SaldoInvestidoNegativoException(dia);
         });
     YearMonth mes = YearMonth.from(dataDoLancamento);
-    return Totais.de(mes, lancamentos.somar(dono, mes));
+    return Totais.de(mes, lancamentos.somar(dono, mes, SEM_FIM));
   }
 
   /**

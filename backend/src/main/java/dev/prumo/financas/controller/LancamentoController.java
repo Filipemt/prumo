@@ -6,8 +6,11 @@ import dev.prumo.financas.dto.LancamentoRequest;
 import dev.prumo.financas.dto.LancamentoResponse;
 import dev.prumo.financas.dto.ListagemRequest;
 import dev.prumo.financas.dto.PaginaResponse;
+import dev.prumo.financas.dto.ResumoRequest;
+import dev.prumo.financas.dto.ResumoResponse;
 import dev.prumo.financas.dto.TotaisResponse;
 import dev.prumo.financas.service.LancamentoService;
+import dev.prumo.financas.service.ResumoService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
@@ -28,9 +31,16 @@ import org.springframework.web.bind.annotation.RestController;
 class LancamentoController {
 
   private final LancamentoService service;
+  private final ResumoService resumos;
 
-  LancamentoController(LancamentoService service) {
+  LancamentoController(LancamentoService service, ResumoService resumos) {
     this.service = service;
+    this.resumos = resumos;
+  }
+
+  @GetMapping("/resumo")
+  ResumoResponse resumo(Principal usuario, @Valid ResumoRequest pedido) {
+    return ResumoResponse.de(resumos.resumo(dono(usuario), pedido.mesPedido()));
   }
 
   @GetMapping("/categorias")
