@@ -1,0 +1,145 @@
+import { Locator, Page, expect, test } from '@playwright/test';
+import { simularSessao } from './sessao-simulada';
+
+const CELULAR = { width: 390, height: 844 };
+const COMPUTADOR = { width: 1360, height: 900 };
+const TITULOS = ['Agenda', 'Tarefas', 'Treino de hoje', 'Dinheiro'];
+
+async function abrirHoje(page: Page, tela = CELULAR): Promise<void> {
+  await page.setViewportSize(tela);
+  await simularSessao(page, true);
+  await page.goto('/');
+}
+
+const painel = (page: Page, titulo: string) => page.getByRole('region', { name: titulo });
+
+async function caixas(page: Page) {
+  return Promise.all(
+    TITULOS.map(async (titulo) => {
+      const alvo: Locator = painel(page, titulo);
+      await expect(alvo).toBeVisible();
+      return (await alvo.boundingBox())!;
+    }),
+  );
+}
+
+test.describe('com o aparelho em outro fuso', () => {
+  test.use({ timezoneId: 'Asia/Tokyo', locale: 'en-US' });
+
+  test('CA2: data e saudação seguem São Paulo', async ({ page }) => {
+    // 23h59 de 22/12 em São Paulo; em Tóquio já são 11h59 de 23/12.
+    await page.clock.setFixedTime(new Date('2026-12-23T02:59:00Z'));
+
+    await abrirHoje(page);
+
+    await expect(page.getByText('terça-feira, 22 de dezembro')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Boa noite.');
+  });
+});
+
+test('CA6: em 390 px os painéis ficam empilhados, na ordem do design', async ({ page }) => {
+  await abrirHoje(page);
+
+  const [agenda, tarefas, treino, dinheiro] = await caixas(page);
+
+  for (const caixa of [agenda, tarefas, treino, dinheiro]) {
+    expect(caixa.x).toBe(16);
+    expect(caixa.width).toBe(358);
+  }
+  expect(tarefas.y).toBe(agenda.y + agenda.height + 16);
+  expect(treino.y).toBe(tarefas.y + tarefas.height + 16);
+  expect(dinheiro.y).toBe(treino.y + treino.height + 16);
+});
+
+test('CA6: em 1360 px a Agenda ocupa a esquerda e Tarefas fica sobre Treino e Dinheiro', async ({
+  page,
+}) => {
+  await abrirHoje(page, COMPUTADOR);
+
+  const [agenda, tarefas, treino, dinheiro] = await caixas(page);
+
+  expect(agenda.x).toBe(272);
+  expect(Math.round(agenda.width)).toBe(440);
+  expect(tarefas.x).toBeCloseTo(agenda.x + agenda.width + 20, 0);
+  expect(tarefas.y).toBe(agenda.y);
+  expect(treino.x).toBeCloseTo(tarefas.x, 0);
+  expect(treino.y).toBeCloseTo(tarefas.y + tarefas.height + 20, 0);
+  expect(dinheiro.y).toBe(treino.y);
+  expect(dinheiro.x).toBeCloseTo(treino.x + treino.width + 20, 0);
+  expect(dinheiro.x + dinheiro.width).toBeCloseTo(1320, 0);
+  expect(agenda.y + agenda.height).toBeCloseTo(dinheiro.y + dinheiro.height, 0);
+  expect(agenda.y + agenda.height).toBeCloseTo(864, 0);
+});
+
+test('CA5: no celular, tocar em qualquer ponto do painel Tarefas leva a Tarefas', async ({
+  page,
+}) => {
+  await abrirHoje(page);
+  const caixa = (await painel(page, 'Tarefas').boundingBox())!;
+
+  // Perto do canto de baixo, longe do texto do link.
+  await page.mouse.click(caixa.x + 30, caixa.y + caixa.height - 8);
+
+  await expect(page).toHaveURL(/\/tarefas$/);
+});
+
+test('CA5: o acesso a Tarefas funciona pelo teclado', async ({ page }) => {
+  await abrirHoje(page);
+  const acesso = page.getByRole('link', { name: 'Ver tarefas' });
+
+  await acesso.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/tarefas$/);
+});
+
+test('CA3: no computador não há ação nos painéis', async ({ page }) => {
+  await abrirHoje(page, COMPUTADOR);
+  await expect(painel(page, 'Tarefas')).toBeVisible();
+
+  await expect(page.getByRole('link', { name: 'Ver tarefas' })).toBeHidden();
+});
+
+for (const [tela, margem] of [
+  [CELULAR, '18px'],
+  [COMPUTADOR, '24px'],
+] as const) {
+  test(`CA6: em ${tela.width} px os painéis têm a margem interna do design`, async ({ page }) => {
+    await abrirHoje(page, tela);
+
+    for (const titulo of TITULOS) {
+      await expect(painel(page, titulo)).toHaveCSS('padding', margem);
+    }
+  });
+}
+
+/**
+ * Simula a falha de um painel pelo depurador do servidor de desenvolvimento (`window.ng`). Cada
+ * toque em "Tentar de novo" fica contado em `window.tentativas`.
+ */
+async function simularFalha(page: Page, indice: number): Promise<void> {
+  await page.evaluate((i) => {
+    const janela = window as unknown as {
+      tentativas: number;
+      ng: { getComponent(alvo: Element): { paineis: { estado: { set(v: unknown): void } }[] } };
+    };
+    janela.tentativas = 0;
+    janela.ng.getComponent(document.querySelector('app-hoje')!).paineis[i].estado.set({
+      tentarDeNovo: () => janela.tentativas++,
+    });
+  }, indice);
+}
+
+test('CA4: no celular, o link do painel Tarefas não cobre o "Tentar de novo"', async ({ page }) => {
+  await abrirHoje(page);
+  await expect(painel(page, 'Tarefas')).toBeVisible();
+  await simularFalha(page, 1);
+  const repetir = painel(page, 'Tarefas').getByRole('button', { name: 'Tentar de novo' });
+
+  await repetir.click({ timeout: 3000 });
+
+  expect(await page.evaluate(() => (window as unknown as { tentativas: number }).tentativas)).toBe(
+    1,
+  );
+  await expect(page).toHaveURL(/\/$/);
+});

@@ -1,0 +1,31 @@
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@if (falha(); as falha) {
+  <app-estado-de-erro
+    [titulo]="'Não foi possível carregar o painel ' + titulo()"
+    texto="Verifique a conexão e tente de novo."
+  >
+    <button appBotao icone="tentar-de-novo" type="button" (click)="repetir(falha)">
+      Tentar de novo
+    </button>
+  </app-estado-de-erro>
+}
+@switch (estado()) {
+  @case ('em-breve') {
+    <p class="texto-apoio">Em breve</p>
+  }
+  @case ('carregando') {
+    <app-esqueleto class="destaque" />
+    <app-esqueleto />
+    <app-esqueleto class="curto" />
+  }
+  @case ('vazio') {
+    <app-estado-vazio
+      [icone]="icone()"
+      titulo="Nada por aqui"
+      texto="Ainda não há o que mostrar neste painel."
+    />
+  }
+  @case ('conteudo') {
+    <ng-content />
+  }
+}

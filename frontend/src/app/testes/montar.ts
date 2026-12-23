@@ -1,5 +1,7 @@
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Provider, Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
@@ -13,10 +15,10 @@ export class Aplicacao {
   readonly router: Router;
   private readonly fixture: ComponentFixture<App>;
 
-  constructor() {
+  constructor(dubles: Provider[] = []) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClientTesting(), ...dubles],
     });
     this.http = TestBed.inject(HttpTestingController);
     this.router = TestBed.inject(Router);
@@ -34,6 +36,10 @@ export class Aplicacao {
 
   elemento<T extends HTMLElement = HTMLElement>(seletor: string): T | null {
     return this.tela.querySelector<T>(seletor);
+  }
+
+  componente<T>(tipo: Type<T>): T {
+    return this.fixture.debugElement.query(By.directive(tipo)).componentInstance as T;
   }
 
   abrir(url: string): void {

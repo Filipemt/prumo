@@ -1,0 +1,36 @@
+/* Moldura comum de "Estado de erro" e "Estado vazio"; cada um dá as cores do selo. */
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 358px;
+  padding: 32px 22px 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  text-align: center;
+}
+
+.selo {
+  display: grid;
+  place-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+}
+
+.selo app-icone {
+  width: 22px;
+  height: 22px;
+}
+
+.mensagem {
+  display: grid;
+  gap: 6px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+}

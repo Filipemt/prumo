@@ -1,7 +1,16 @@
 import { Component, input } from '@angular/core';
 
 export type NomeDoIcone =
-  'hoje' | 'financas' | 'treino' | 'tarefas' | 'agenda' | 'adicionar' | 'seta' | 'conta' | 'erro';
+  | 'hoje'
+  | 'financas'
+  | 'treino'
+  | 'tarefas'
+  | 'agenda'
+  | 'adicionar'
+  | 'seta'
+  | 'conta'
+  | 'erro'
+  | 'tentar-de-novo';
 
 /**
  * Traçados do Penpot (caixa de 16 px, traço 1,5). `conta` e `erro` seguem o mesmo estilo: o
@@ -41,6 +50,9 @@ export type NomeDoIcone =
         @case ('conta') {
           <circle cx="8" cy="5.3" r="2.8" />
           <path d="M2.8 14c.6-2.8 2.6-4.2 5.2-4.2s4.6 1.4 5.2 4.2" />
+        }
+        @case ('tentar-de-novo') {
+          <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
         }
         @case ('erro') {
           <circle cx="8" cy="8" r="6.2" />
