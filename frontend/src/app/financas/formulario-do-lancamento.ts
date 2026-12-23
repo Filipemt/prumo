@@ -50,8 +50,9 @@ export class FormularioDoLancamento implements OnInit {
   private aberto = true;
 
   protected readonly tipos = TIPOS;
-  protected readonly hoje = hojeEmSaoPaulo(this.relogio());
-  protected readonly rascunho = signal<Rascunho>(rascunhoDe(null, this.hoje));
+  /** O dia pode virar com o formulário aberto: é relido ao usar um campo e ao salvar. */
+  protected readonly hoje = signal(hojeEmSaoPaulo(this.relogio()));
+  protected readonly rascunho = signal<Rascunho>(rascunhoDe(null, this.hoje()));
   protected readonly erros = signal<ErrosDoRascunho>({});
   protected readonly aviso = signal('');
   protected readonly sumiu = signal(false);
@@ -91,7 +92,7 @@ export class FormularioDoLancamento implements OnInit {
   }
 
   ngOnInit(): void {
-    this.rascunho.set(rascunhoDe(this.lancamento(), this.hoje));
+    this.rascunho.set(rascunhoDe(this.lancamento(), this.hoje()));
     this.carregarCategorias();
   }
 
@@ -101,6 +102,11 @@ export class FormularioDoLancamento implements OnInit {
       next: (categorias) => this.categorias.set(categorias),
       error: () => this.semCategorias.set(true),
     });
+  }
+
+  protected atualizarHoje(): string {
+    this.hoje.set(hojeEmSaoPaulo(this.relogio()));
+    return this.hoje();
   }
 
   protected mudar(campo: keyof Rascunho, valor: string): void {
@@ -113,7 +119,7 @@ export class FormularioDoLancamento implements OnInit {
     if (this.enviando() || this.sumiu()) {
       return;
     }
-    const conferido = conferir(this.rascunho(), hojeEmSaoPaulo(this.relogio()));
+    const conferido = conferir(this.rascunho(), this.atualizarHoje());
     this.aviso.set('');
     if ('erros' in conferido) {
       this.apontar(conferido.erros);

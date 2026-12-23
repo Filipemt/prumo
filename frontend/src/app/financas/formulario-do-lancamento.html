@@ -31,7 +31,7 @@
     </div>
   } @else {
     <form novalidate (submit)="salvar($event)">
-      <fieldset [disabled]="enviando()">
+      <fieldset [disabled]="enviando()" (focusin)="atualizarHoje()">
         <app-campo-de-selecao
           rotulo="Tipo"
           nome="tipo"
@@ -82,7 +82,7 @@
           rotulo="Data"
           nome="data"
           tipo="date"
-          [ultimaData]="hoje"
+          [ultimaData]="hoje()"
           [valor]="rascunho().data"
           [erro]="erros().data"
           (valorChange)="mudar('data', $event)"
