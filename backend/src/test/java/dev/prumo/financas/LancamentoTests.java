@@ -85,7 +85,6 @@ class LancamentoTests extends TesteDeFinancas {
   @ParameterizedTest
   @CsvSource({
     "1e2147483647, Use até 12 dígitos inteiros e 2 casas decimais.",
-    "\"1e2147483647\", Use até 12 dígitos inteiros e 2 casas decimais.",
     "1e999999999, Use até 12 dígitos inteiros e 2 casas decimais.",
     "1e-2147483647, Use até 12 dígitos inteiros e 2 casas decimais.",
     "1e2147483648, Valor inválido.",
@@ -103,6 +102,14 @@ class LancamentoTests extends TesteDeFinancas {
     String corpo = "{\"tipo\":\"GASTO\",\"valor\":1,\"categoriaId\":%s}".formatted(id);
 
     assertErroNoCampo(dona.post(LANCAMENTOS, corpo), "categoriaId", "Valor inválido.");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\"12.50\"", "\"1e2147483647\"", "\"\"", "true", "[1]"})
+  @DisplayName("CA1: valor que não é número JSON é recusado no campo")
+  void valorQueNaoENumero(String valor) {
+    assertErroNoCampo(
+        dona.post(LANCAMENTOS, corpo("RECEITA", valor, null)), "valor", "Valor inválido.");
   }
 
   @ParameterizedTest

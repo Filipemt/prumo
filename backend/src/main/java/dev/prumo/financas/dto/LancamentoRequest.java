@@ -25,6 +25,7 @@ public record LancamentoRequest(
         @DecimalMax(
             value = "999999999999.99",
             message = "Use até 12 dígitos inteiros e 2 casas decimais.")
+        @JsonDeserialize(using = NumeroDeserializer.class)
         BigDecimal valor,
     Long categoriaId,
     // O PostgreSQL não guarda o caractere nulo em texto.
