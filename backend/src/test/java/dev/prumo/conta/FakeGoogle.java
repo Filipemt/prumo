@@ -83,7 +83,16 @@ public final class FakeGoogle {
 
   Map<String, String> start(TestBrowser browser) {
     HttpResponse<String> response = browser.get("/api/auth/login/google", "Accept", "text/html");
-    String location = response.headers().firstValue("Location").orElseThrow();
+    String location =
+        response
+            .headers()
+            .firstValue("Location")
+            .orElseThrow(() ->
+                new AssertionError(
+                    "Início do login sem Location: status "
+                        + response.statusCode()
+                        + ", corpo "
+                        + response.body()));
     return parse(location.substring(location.indexOf('?') + 1));
   }
 

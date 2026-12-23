@@ -2,8 +2,10 @@ package dev.prumo.financas.repository;
 
 import dev.prumo.financas.model.Categoria;
 import dev.prumo.financas.model.DadosDoLancamento;
+import dev.prumo.financas.model.GastosDoDia;
 import dev.prumo.financas.model.Lancamento;
 import dev.prumo.financas.model.SomaDoDia;
+import dev.prumo.financas.model.SomaPorCategoria;
 import dev.prumo.financas.model.SomaPorTipo;
 import dev.prumo.financas.model.TipoLancamento;
 import java.sql.ResultSet;
@@ -112,23 +114,81 @@ public class LancamentoRepository {
         .single();
   }
 
-  public List<SomaPorTipo> somar(long dono, YearMonth mes) {
+  /**
+   * Soma por tipo.
+   *
+   * @param mes o mês das parcelas {@code noMes}
+   * @param ate último dia que entra no {@code total}
+   */
+  public List<SomaPorTipo> somar(long dono, YearMonth mes, LocalDate ate) {
     return jdbc.sql(
             """
             select tipo,
                    sum(valor) as total,
                    coalesce(sum(valor) filter (where data between ? and ?), 0) as no_mes
             from lancamento
-            where usuario_id = ?
+            where usuario_id = ? and data <= ?
             group by tipo
             """)
-        .params(mes.atDay(1), mes.atEndOfMonth(), dono)
+        .params(mes.atDay(1), mes.atEndOfMonth(), dono, ate)
         .query((row, n) ->
             new SomaPorTipo(
                 TipoLancamento.valueOf(row.getString("tipo")),
                 row.getBigDecimal("total"),
                 row.getBigDecimal("no_mes")))
         .list();
+  }
+
+  /** Do maior para o menor total; no empate, a categoria cadastrada primeiro. */
+  public List<SomaPorCategoria> somarPorCategoria(long dono, YearMonth mes) {
+    return jdbc.sql(
+            """
+            select c.id, c.nome, sum(l.valor) as total
+            from lancamento l
+            join categoria c on c.id = l.categoria_id
+            where l.usuario_id = ? and l.tipo = 'GASTO' and l.data between ? and ?
+            group by c.id, c.nome
+            order by total desc, c.id
+            limit 100
+            """)
+        .params(dono, mes.atDay(1), mes.atEndOfMonth())
+        .query((row, n) ->
+            new SomaPorCategoria(
+                new Categoria(row.getLong("id"), row.getString("nome")),
+                row.getBigDecimal("total")))
+        .list();
+  }
+
+  /** O total e a quantidade contam o dia todo; a lista vem com o criado por último primeiro. */
+  public GastosDoDia gastosDoDia(long dono, LocalDate dia, int limite) {
+    List<Lancamento> gastos =
+        jdbc.sql(
+                SELECAO
+                    + """
+                    where l.usuario_id = ? and l.data = ? and l.tipo = 'GASTO'
+                    order by l.id desc
+                    limit ?
+                    """)
+            .params(dono, dia, limite)
+            .query((row, n) -> lancamento(row))
+            .list();
+    return jdbc.sql(
+            """
+            select count(*) as quantidade, coalesce(sum(valor), 0.00) as total
+            from lancamento
+            where usuario_id = ? and data = ? and tipo = 'GASTO'
+            """)
+        .params(dono, dia)
+        .query((row, n) ->
+            new GastosDoDia(dia, row.getBigDecimal("total"), row.getLong("quantidade"), gastos))
+        .single();
+  }
+
+  public Optional<LocalDate> primeiraData(long dono) {
+    return jdbc.sql("select data from lancamento where usuario_id = ? order by data limit 1")
+        .param(dono)
+        .query((row, n) -> row.getObject("data", LocalDate.class))
+        .optional();
   }
 
   /** O que mexe no saldo investido, somado por dia, em ordem de data. */

@@ -13,7 +13,6 @@ import dev.prumo.financas.repository.LancamentoRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class LancamentoService {
 
-  private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
-  private static final LocalDate DATA_MINIMA = LocalDate.of(1900, 1, 1);
   private static final int ULTIMO_ANO = 9999;
+  private static final LocalDate SEM_FIM = LocalDate.of(ULTIMO_ANO, 12, 31);
 
   private final LancamentoRepository lancamentos;
   private final CategoriaRepository categorias;
@@ -44,7 +42,7 @@ public class LancamentoService {
 
   @Transactional
   public LancamentoComTotais criar(long dono, DadosDoLancamento informado) {
-    DadosDoLancamento dados = validar(informado, hoje());
+    DadosDoLancamento dados = validar(informado, Calendario.hoje(clock));
     lancamentos.travarDono(dono);
     long id = lancamentos.inserir(dono, dados);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
@@ -73,7 +71,7 @@ public class LancamentoService {
   }
 
   public Pagina<Lancamento> listar(long dono, YearMonth mes, int pagina, int tamanho) {
-    if (mes.getYear() < DATA_MINIMA.getYear() || mes.getYear() > ULTIMO_ANO) {
+    if (mes.getYear() < Calendario.DATA_MINIMA.getYear() || mes.getYear() > ULTIMO_ANO) {
       throw new CamposInvalidosException(Map.of("mes", "Valor inválido."));
     }
     return new Pagina<>(
@@ -93,11 +91,7 @@ public class LancamentoService {
           throw new SaldoInvestidoNegativoException(dia);
         });
     YearMonth mes = YearMonth.from(dataDoLancamento);
-    return Totais.de(mes, lancamentos.somar(dono, mes));
-  }
-
-  private LocalDate hoje() {
-    return LocalDate.now(clock.withZone(FUSO));
+    return Totais.de(mes, lancamentos.somar(dono, mes, SEM_FIM));
   }
 
   /**
@@ -110,10 +104,10 @@ public class LancamentoService {
     Map<String, String> erros = new LinkedHashMap<>();
     if (data == null) {
       erros.put("data", "Informe a data.");
-    } else if (data.isAfter(hoje())) {
+    } else if (data.isAfter(Calendario.hoje(clock))) {
       erros.put("data", "A data não pode ser futura.");
-    } else if (data.isBefore(DATA_MINIMA)) {
-      erros.put("data", "Informe uma data a partir de " + DATA_MINIMA + ".");
+    } else if (data.isBefore(Calendario.DATA_MINIMA)) {
+      erros.put("data", "Informe uma data a partir de " + Calendario.DATA_MINIMA + ".");
     }
     String erroDeCategoria = erroDeCategoria(dados.tipo(), dados.categoriaId());
     if (erroDeCategoria != null) {
