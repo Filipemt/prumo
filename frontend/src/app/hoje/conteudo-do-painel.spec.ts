@@ -9,7 +9,7 @@ import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 @Component({
   imports: [ConteudoDoPainel],
   template: `
-    <app-conteudo-do-painel titulo="Dinheiro" icone="financas" [estado]="estado()">
+    <app-conteudo-do-painel titulo="Dinheiro" [estado]="estado()">
       <strong>saldo fictício</strong>
     </app-conteudo-do-painel>
   `,

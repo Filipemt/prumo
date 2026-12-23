@@ -19,11 +19,7 @@
           [rotuloDoLink]="painel.acesso?.rotulo"
           [acessoDoCelular]="!!painel.acesso"
         />
-        <app-conteudo-do-painel
-          [estado]="painel.estado()"
-          [titulo]="painel.titulo"
-          [icone]="painel.icone"
-        />
+        <app-conteudo-do-painel [estado]="painel.estado()" [titulo]="painel.titulo" />
       }
     </section>
   }

@@ -1,8 +1,7 @@
 import { Component, ElementRef, computed, inject, input } from '@angular/core';
 import { Esqueleto } from '../componentes/esqueleto';
 import { ErroCompacto } from '../componentes/erro-compacto';
-import { EstadoVazio } from '../componentes/estado-vazio';
-import { NomeDoIcone } from '../componentes/icone';
+import { VazioCompacto } from '../componentes/vazio-compacto';
 
 /** A falha só existe com a ação que a repete, para não haver "Tentar de novo" sem efeito. */
 export interface FalhaDoPainel {
@@ -17,7 +16,7 @@ export type EstadoDoPainel = 'em-breve' | 'carregando' | 'vazio' | 'conteudo' | 
  */
 @Component({
   selector: 'app-conteudo-do-painel',
-  imports: [ErroCompacto, Esqueleto, EstadoVazio],
+  imports: [ErroCompacto, Esqueleto, VazioCompacto],
   templateUrl: './conteudo-do-painel.html',
   styleUrl: './conteudo-do-painel.css',
 })
@@ -25,7 +24,6 @@ export class ConteudoDoPainel {
   readonly estado = input.required<EstadoDoPainel>();
   /** Nome do painel, usado nas mensagens. */
   readonly titulo = input.required<string>();
-  readonly icone = input.required<NomeDoIcone>();
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
