@@ -10,6 +10,7 @@ import dev.prumo.conta.TestBrowser;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,6 +55,32 @@ abstract class TesteDeFinancas {
     jdbc.sql("delete from spring_session").update();
     jdbc.sql("delete from usuario").update();
     dona = entrar("dona@example.com");
+  }
+
+  /**
+   * Daqui até o fim do teste, cada transação espera um segundo depois de conferida e antes de
+   * confirmar: sem exclusão mútua, duas escritas simultâneas não se veem, em toda execução.
+   */
+  void atrasarCommit() {
+    jdbc.sql(
+            """
+            create function atrasar_commit() returns trigger language plpgsql as
+            $$ begin perform pg_sleep(1); return null; end $$
+            """)
+        .update();
+    jdbc.sql(
+            """
+            create constraint trigger atraso_no_commit after insert or update or delete
+            on lancamento deferrable initially deferred
+            for each row execute function atrasar_commit()
+            """)
+        .update();
+  }
+
+  @AfterEach
+  void removeAtraso() {
+    jdbc.sql("drop trigger if exists atraso_no_commit on lancamento").update();
+    jdbc.sql("drop function if exists atrasar_commit()").update();
   }
 
   TestBrowser entrar(String email) {

@@ -7,19 +7,12 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class SaldoInvestidoTests extends TesteDeFinancas {
 
   private static final String HOJE = "2026-12-22";
-
-  @AfterEach
-  void removeAtraso() {
-    jdbc.sql("drop trigger if exists atraso_no_commit on lancamento").update();
-    jdbc.sql("drop function if exists atrasar_commit()").update();
-  }
 
   @Test
   @DisplayName("CA7: resgate maior que o investido é recusado, e o igual é aceito")
@@ -151,19 +144,7 @@ class SaldoInvestidoTests extends TesteDeFinancas {
    */
   private List<Integer> aoMesmoTempo(
       Supplier<HttpResponse<String>> um, Supplier<HttpResponse<String>> outro) {
-    jdbc.sql(
-            """
-            create function atrasar_commit() returns trigger language plpgsql as
-            $$ begin perform pg_sleep(1); return null; end $$
-            """)
-        .update();
-    jdbc.sql(
-            """
-            create constraint trigger atraso_no_commit after insert or update or delete
-            on lancamento deferrable initially deferred
-            for each row execute function atrasar_commit()
-            """)
-        .update();
+    atrasarCommit();
     var primeiro = CompletableFuture.supplyAsync(um);
     var segundo = CompletableFuture.supplyAsync(outro);
     return List.of(primeiro.join().statusCode(), segundo.join().statusCode());
