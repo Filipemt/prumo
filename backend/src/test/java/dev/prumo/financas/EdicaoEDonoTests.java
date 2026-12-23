@@ -51,7 +51,7 @@ class EdicaoEDonoTests extends TesteDeFinancas {
     TestBrowser outra = entrar("outra@example.com");
     long alheio = criar(outra, "GASTO", "30.00", null).get("lancamento").get("id").asLong();
     long inexistente = alheio + 1000;
-    String novo = corpo("RECEITA", "1.00", null);
+    String novo = corpo("RECEITA", "1.00", "2026-12-22");
 
     assertIguais(dona.get(LANCAMENTOS + "/" + alheio), dona.get(LANCAMENTOS + "/" + inexistente));
     assertIguais(editar(dona, alheio, novo), editar(dona, inexistente, novo));

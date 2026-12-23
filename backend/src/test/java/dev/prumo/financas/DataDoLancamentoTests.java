@@ -59,4 +59,26 @@ class DataDoLancamentoTests extends TesteDeFinancas {
     assertThat(json(resposta).get("erros").get("data").asString()).isEqualTo(mensagem);
     assertThat(gravados()).isZero();
   }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "''                 | Informe a data.",
+        ",\"data\":null      | Informe a data.",
+        ",\"data\":\"\"        | Valor inválido."
+      })
+  @DisplayName("Editar exige a data: sem ela nada muda, em vez de o lançamento ir para hoje")
+  void edicaoExigeData(String campo, String mensagem) {
+    long id = criarId("RECEITA", "1.00", "2026-11-05");
+
+    HttpResponse<String> resposta =
+        editar(dona, id, "{\"tipo\":\"RECEITA\",\"valor\":2%s}".formatted(campo));
+
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(400);
+    assertThat(json(resposta).get("erros").get("data").asString()).isEqualTo(mensagem);
+    JsonNode gravado = json(dona.get(LANCAMENTOS + "/" + id));
+    assertThat(gravado.get("data").asString()).isEqualTo("2026-11-05");
+    assertThat(gravado.get("valor").decimalValue()).isEqualByComparingTo("1.00");
+  }
 }

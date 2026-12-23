@@ -44,7 +44,7 @@ public class LancamentoService {
 
   @Transactional
   public LancamentoComTotais criar(long dono, DadosDoLancamento informado) {
-    DadosDoLancamento dados = validar(informado);
+    DadosDoLancamento dados = validar(informado, hoje());
     lancamentos.travarDono(dono);
     long id = lancamentos.inserir(dono, dados);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
@@ -52,7 +52,8 @@ public class LancamentoService {
 
   @Transactional
   public LancamentoComTotais editar(long dono, long id, DadosDoLancamento informado) {
-    DadosDoLancamento dados = validar(informado);
+    // Sem data na edição não há padrão: hoje apagaria a data que já existe.
+    DadosDoLancamento dados = validar(informado, null);
     lancamentos.travarDono(dono);
     buscar(dono, id);
     lancamentos.atualizar(dono, id, dados);
@@ -95,12 +96,21 @@ public class LancamentoService {
     return Totais.de(mes, lancamentos.somar(dono, mes));
   }
 
-  /** Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas. */
-  private DadosDoLancamento validar(DadosDoLancamento dados) {
-    LocalDate hoje = LocalDate.now(clock.withZone(FUSO));
-    LocalDate data = dados.data() == null ? hoje : dados.data();
+  private LocalDate hoje() {
+    return LocalDate.now(clock.withZone(FUSO));
+  }
+
+  /**
+   * Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas.
+   *
+   * @param dataSeAusente o que vale quando o pedido não traz data; {@code null} a torna obrigatória
+   */
+  private DadosDoLancamento validar(DadosDoLancamento dados, LocalDate dataSeAusente) {
+    LocalDate data = dados.data() == null ? dataSeAusente : dados.data();
     Map<String, String> erros = new LinkedHashMap<>();
-    if (data.isAfter(hoje)) {
+    if (data == null) {
+      erros.put("data", "Informe a data.");
+    } else if (data.isAfter(hoje())) {
       erros.put("data", "A data não pode ser futura.");
     } else if (data.isBefore(DATA_MINIMA)) {
       erros.put("data", "Informe uma data a partir de " + DATA_MINIMA + ".");

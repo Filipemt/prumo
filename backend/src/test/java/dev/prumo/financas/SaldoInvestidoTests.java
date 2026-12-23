@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class SaldoInvestidoTests extends TesteDeFinancas {
 
+  private static final String HOJE = "2026-12-22";
+
   @AfterEach
   void removeAtraso() {
     jdbc.sql("drop trigger if exists atraso_no_commit on lancamento").update();
@@ -35,13 +37,13 @@ class SaldoInvestidoTests extends TesteDeFinancas {
     long investimento = criarId("INVESTIMENTO", "100.00", null);
     long resgate = criarId("RESGATE", "60.00", null);
 
-    assertRecusado(editar(dona, investimento, corpo("INVESTIMENTO", "59.99", null)));
-    assertRecusado(editar(dona, investimento, corpo("RECEITA", "100.00", null)));
-    assertRecusado(editar(dona, resgate, corpo("RESGATE", "100.01", null)));
+    assertRecusado(editar(dona, investimento, corpo("INVESTIMENTO", "59.99", HOJE)));
+    assertRecusado(editar(dona, investimento, corpo("RECEITA", "100.00", HOJE)));
+    assertRecusado(editar(dona, resgate, corpo("RESGATE", "100.01", HOJE)));
 
     assertThat(json(dona.get(LANCAMENTOS + "/" + investimento)).get("valor").decimalValue())
         .isEqualByComparingTo("100.00");
-    assertThat(editar(dona, investimento, corpo("INVESTIMENTO", "60.00", null)).statusCode())
+    assertThat(editar(dona, investimento, corpo("INVESTIMENTO", "60.00", HOJE)).statusCode())
         .isEqualTo(200);
   }
 
@@ -102,7 +104,7 @@ class SaldoInvestidoTests extends TesteDeFinancas {
     criar(dona, "INVESTIMENTO", "100.00", null);
     long primeiro = criarId("RESGATE", "10.00", null);
     long segundo = criarId("RESGATE", "10.00", null);
-    String maior = corpo("RESGATE", "60.00", null);
+    String maior = corpo("RESGATE", "60.00", HOJE);
     TestBrowser outraAba = entrar("dona@example.com");
 
     List<Integer> status =
