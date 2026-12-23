@@ -28,7 +28,7 @@
         variante="primario"
         class="principal"
         aria-describedby="folha-texto"
-        [attr.aria-disabled]="enviando() || null"
+        [attr.aria-disabled]="enviando() ? 'true' : null"
         (click)="excluir()"
       >
         {{ enviando() ? 'Excluindo…' : 'Excluir' }}
@@ -36,7 +36,7 @@
     </div>
   } @else {
     <form novalidate (submit)="salvar($event)">
-      <fieldset [disabled]="enviando()" (focusin)="atualizarHoje()">
+      <fieldset [disabled]="!!enviando()" (focusin)="atualizarHoje()">
         <app-campo-de-selecao
           rotulo="Tipo"
           nome="tipo"
@@ -99,9 +99,9 @@
           type="submit"
           variante="primario"
           class="principal"
-          [attr.aria-disabled]="enviando() || null"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
         >
-          {{ enviando() ? 'Salvando…' : 'Salvar' }}
+          {{ enviando() === 'excluir' ? 'Excluindo…' : enviando() ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
       @if (lancamento()) {
@@ -110,7 +110,7 @@
           icone="nenhum"
           type="button"
           class="excluir"
-          [disabled]="enviando()"
+          [disabled]="!!enviando()"
           (click)="pedirExclusao()"
         >
           Excluir lançamento

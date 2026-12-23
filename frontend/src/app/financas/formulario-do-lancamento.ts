@@ -80,7 +80,8 @@ export class FormularioDoLancamento implements OnInit {
   protected readonly erros = signal<ErrosDoRascunho>({});
   protected readonly aviso = signal('');
   protected readonly sumiu = signal(false);
-  protected readonly enviando = signal(false);
+  /** O pedido em curso, se houver: é ele que dá o texto do botão. */
+  protected readonly enviando = signal<Envio['acao'] | null>(null);
   protected readonly confirmando = signal(false);
 
   private readonly categorias = signal<Categoria[] | null>(null);
@@ -191,7 +192,7 @@ export class FormularioDoLancamento implements OnInit {
     const { acao } = envio;
     // Os campos ficam parados durante o envio; o foco sai deles antes, para não se perder.
     this.elemento.nativeElement.querySelector<HTMLElement>('.principal')?.focus();
-    this.enviando.set(true);
+    this.enviando.set(acao);
     // Sem cancelar ao fechar: o pedido pode já ter sido gravado.
     escrita.subscribe({
       next: () => {
@@ -217,7 +218,7 @@ export class FormularioDoLancamento implements OnInit {
       erro,
       `Não foi possível ${acao}. Verifique a conexão e tente de novo.`,
     );
-    this.enviando.set(false);
+    this.enviando.set(null);
     this.sumiu.set(falha.sumiu);
     this.aviso.set(falha.aviso);
     if (Object.keys(falha.erros).length > 0) {

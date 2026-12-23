@@ -122,6 +122,19 @@ describe('Finanças: datas, envio e leitor de tela', () => {
     }
   });
 
+  it('CA6: "Voltar" durante a exclusão mostra que é uma exclusão em curso', async () => {
+    const f = await abrirComLancamentos();
+    await f.editar();
+    await f.acionar(f.botaoDe('Excluir lançamento'));
+    await f.acionar(f.botaoDe('Excluir'));
+
+    await f.acionar(f.botaoDe('Voltar'));
+
+    const principal = f.dialogo()!.querySelector('button[type="submit"]')!;
+    expect(principal.textContent!.trim()).toBe('Excluindo…');
+    expect(f.escritas()).toHaveLength(1);
+  });
+
   for (const [tamanho, erro] of [
     [201, 'Use até 200 caracteres.'],
     [200, ''],
