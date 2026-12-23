@@ -13,8 +13,6 @@ import org.junit.jupiter.api.Test;
 
 class SaldoInvestidoTests extends TesteDeFinancas {
 
-  private static final String RECUSA = "A operação deixaria o saldo investido negativo.";
-
   @AfterEach
   void removeAtraso() {
     jdbc.sql("drop trigger if exists atraso_no_commit on lancamento").update();
@@ -114,6 +112,37 @@ class SaldoInvestidoTests extends TesteDeFinancas {
     assertThat(investido()).isEqualByComparingTo("30.00");
   }
 
+  @Test
+  @DisplayName("CA7: simultâneos que só juntos negativam um dia, com o total positivo")
+  void resgatesSimultaneosEmDatasDiferentes() {
+    criar(dona, "INVESTIMENTO", "100.00", "2026-12-01");
+    criar(dona, "INVESTIMENTO", "100.00", "2026-12-20");
+    String dia5 = corpo("RESGATE", "60.00", "2026-12-05");
+    String dia10 = corpo("RESGATE", "60.00", "2026-12-10");
+    TestBrowser outraAba = entrar("dona@example.com");
+
+    List<Integer> status =
+        aoMesmoTempo(() -> dona.post(LANCAMENTOS, dia5), () -> outraAba.post(LANCAMENTOS, dia10));
+
+    assertThat(status).containsExactlyInAnyOrder(201, 409);
+    assertThat(gravados()).isEqualTo(3);
+  }
+
+  @Test
+  @DisplayName("CA7: adiar o investimento e resgatar antes, ao mesmo tempo, não passam os dois")
+  void adiarEResgatarSimultaneos() {
+    long investimento = criarId("INVESTIMENTO", "100.00", "2026-12-01");
+    String adiado = corpo("INVESTIMENTO", "100.00", "2026-12-20");
+    String resgate = corpo("RESGATE", "60.00", "2026-12-05");
+    TestBrowser outraAba = entrar("dona@example.com");
+
+    List<Integer> status =
+        aoMesmoTempo(
+            () -> editar(dona, investimento, adiado), () -> outraAba.post(LANCAMENTOS, resgate));
+
+    assertThat(status).containsOnlyOnce(409);
+  }
+
   /**
    * Segura cada transação já conferida e ainda não confirmada: sem exclusão mútua, as duas passam
    * pela conferência sem ver uma à outra, em toda execução, e não só quando o acaso ajuda.
@@ -150,6 +179,7 @@ class SaldoInvestidoTests extends TesteDeFinancas {
 
   private void assertRecusado(HttpResponse<String> resposta) {
     assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(409);
-    assertThat(json(resposta).get("detail").asString()).isEqualTo(RECUSA);
+    assertThat(json(resposta).get("detail").asString())
+        .startsWith("O saldo investido ficaria negativo em ");
   }
 }

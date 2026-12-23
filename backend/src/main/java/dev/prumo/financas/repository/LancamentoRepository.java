@@ -3,12 +3,14 @@ package dev.prumo.financas.repository;
 import dev.prumo.financas.model.Categoria;
 import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.Lancamento;
+import dev.prumo.financas.model.SomaDoDia;
 import dev.prumo.financas.model.SomaPorTipo;
 import dev.prumo.financas.model.TipoLancamento;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -126,6 +128,31 @@ public class LancamentoRepository {
                 TipoLancamento.valueOf(row.getString("tipo")),
                 row.getBigDecimal("total"),
                 row.getBigDecimal("no_mes")))
+        .list();
+  }
+
+  /** O que mexe no saldo investido, somado por dia, em ordem de data. */
+  public List<SomaDoDia> somarInvestidoPorDia(long dono) {
+    List<String> tipos =
+        Arrays.stream(TipoLancamento.values())
+            .filter(tipo -> tipo.sinalNoInvestido() != 0)
+            .map(TipoLancamento::name)
+            .toList();
+    return jdbc.sql(
+            """
+            select data, tipo, sum(valor) as total
+            from lancamento
+            where usuario_id = :dono and tipo in (:tipos)
+            group by data, tipo
+            order by data
+            """)
+        .param("dono", dono)
+        .param("tipos", tipos)
+        .query((row, n) ->
+            new SomaDoDia(
+                row.getObject("data", LocalDate.class),
+                TipoLancamento.valueOf(row.getString("tipo")),
+                row.getBigDecimal("total")))
         .list();
   }
 

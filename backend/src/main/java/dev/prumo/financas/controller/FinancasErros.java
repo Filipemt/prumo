@@ -3,6 +3,7 @@ package dev.prumo.financas.controller;
 import dev.prumo.financas.service.CamposInvalidosException;
 import dev.prumo.financas.service.LancamentoNaoEncontradoException;
 import dev.prumo.financas.service.SaldoInvestidoNegativoException;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.core.Ordered;
@@ -25,6 +26,7 @@ import tools.jackson.databind.exc.MismatchedInputException;
 class FinancasErros {
 
   private static final String VALOR_INVALIDO = "Valor inválido.";
+  private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
   @ExceptionHandler
   ProblemDetail camposDoPedido(MethodArgumentNotValidException e) {
@@ -67,7 +69,10 @@ class FinancasErros {
   @ExceptionHandler
   ProblemDetail saldoInvestido(SaldoInvestidoNegativoException e) {
     return ProblemDetail.forStatusAndDetail(
-        HttpStatus.CONFLICT, "A operação deixaria o saldo investido negativo.");
+        HttpStatus.CONFLICT,
+        "O saldo investido ficaria negativo em "
+            + DIA.format(e.dia())
+            + ": até esse dia, os resgates passariam dos investimentos.");
   }
 
   private static ProblemDetail campos(Map<String, String> erros) {

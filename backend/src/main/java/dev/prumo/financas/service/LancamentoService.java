@@ -5,6 +5,7 @@ import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.Lancamento;
 import dev.prumo.financas.model.LancamentoComTotais;
 import dev.prumo.financas.model.Pagina;
+import dev.prumo.financas.model.SaldoInvestido;
 import dev.prumo.financas.model.TipoLancamento;
 import dev.prumo.financas.model.Totais;
 import dev.prumo.financas.repository.CategoriaRepository;
@@ -46,7 +47,7 @@ public class LancamentoService {
     DadosDoLancamento dados = validar(informado);
     lancamentos.travarDono(dono);
     long id = lancamentos.inserir(dono, dados);
-    return new LancamentoComTotais(buscar(dono, id), conferirTotais(dono, dados.data()));
+    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
   }
 
   @Transactional
@@ -55,7 +56,7 @@ public class LancamentoService {
     lancamentos.travarDono(dono);
     buscar(dono, id);
     lancamentos.atualizar(dono, id, dados);
-    return new LancamentoComTotais(buscar(dono, id), conferirTotais(dono, dados.data()));
+    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
   }
 
   @Transactional
@@ -63,7 +64,7 @@ public class LancamentoService {
     lancamentos.travarDono(dono);
     Lancamento excluido = buscar(dono, id);
     lancamentos.excluir(dono, id);
-    return conferirTotais(dono, excluido.data());
+    return conferirETotalizar(dono, excluido.data());
   }
 
   public Lancamento buscar(long dono, long id) {
@@ -82,16 +83,16 @@ public class LancamentoService {
   }
 
   /**
-   * Totais depois da escrita, ainda dentro da transação. É o único ponto que recusa o saldo
-   * investido negativo (vale para criar, editar e excluir): a exceção desfaz a operação.
+   * Fecha toda escrita, ainda dentro da transação. É o único ponto que recusa o saldo investido
+   * negativo, em qualquer data: a exceção desfaz a operação.
    */
-  private Totais conferirTotais(long dono, LocalDate dataDoLancamento) {
+  private Totais conferirETotalizar(long dono, LocalDate dataDoLancamento) {
+    SaldoInvestido.primeiroDiaNegativo(lancamentos.somarInvestidoPorDia(dono))
+        .ifPresent(dia -> {
+          throw new SaldoInvestidoNegativoException(dia);
+        });
     YearMonth mes = YearMonth.from(dataDoLancamento);
-    Totais totais = Totais.de(mes, lancamentos.somar(dono, mes));
-    if (totais.saldoInvestido().signum() < 0) {
-      throw new SaldoInvestidoNegativoException();
-    }
-    return totais;
+    return Totais.de(mes, lancamentos.somar(dono, mes));
   }
 
   /** Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas. */
