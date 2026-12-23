@@ -110,7 +110,7 @@ describe('Finanças: editar e excluir', () => {
 
   for (const [status, corpo, mensagem] of [
     [409, { detail: 'O saldo investido ficaria negativo em 19/12/2026.' }, 'negativo em 19/12'],
-    [500, null, 'Não foi possível excluir.'],
+    [500, null, 'Não houve confirmação ao excluir.'],
   ] as const) {
     it(`CA5/CA6: a exclusão com ${status} mostra o erro, nada muda e dá para repetir`, async () => {
       const f = await abrirComLancamentos({ ultimos: ULTIMOS });

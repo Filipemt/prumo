@@ -24,7 +24,7 @@ import { diaEMes, hojeEmSaoPaulo } from '../formato/datas';
 import { emReais } from '../formato/dinheiro';
 import { RELOGIO } from '../formato/relogio';
 import { EnviosFalhos } from './envios-falhos';
-import { falhaDeGravacao } from './falha-de-gravacao';
+import { falhaDeGravacao, semCerteza } from './falha-de-gravacao';
 import { LancamentosApi } from './lancamentos-api';
 import { CAMPOS, ErrosDoRascunho, Rascunho, TIPOS, conferir, rascunhoDe } from './rascunho';
 import { Categoria, Lancamento } from './resumo';
@@ -73,6 +73,8 @@ export class FormularioDoLancamento implements OnInit {
   private readonly injetor = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private aberto = true;
+  /** Algum envio deste formulário pode ter sido gravado sem a resposta chegar. */
+  private incerto = false;
 
   protected readonly falhas = this.api.falhasTardias;
   protected readonly tipos = TIPOS;
@@ -115,7 +117,12 @@ export class FormularioDoLancamento implements OnInit {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => (this.aberto = false));
+    inject(DestroyRef).onDestroy(() => {
+      this.aberto = false;
+      if (this.incerto) {
+        this.api.atualizar();
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -201,6 +208,8 @@ export class FormularioDoLancamento implements OnInit {
     // Sem cancelar ao fechar: o pedido pode já ter sido gravado.
     escrita.subscribe({
       next: () => {
+        // A tela já busca os valores depois de gravar.
+        this.incerto = false;
         if (this.aberto) {
           this.gravado.emit(acao === 'salvar' ? 'Lançamento salvo' : 'Lançamento excluído');
           this.fechado.emit();
@@ -215,13 +224,18 @@ export class FormularioDoLancamento implements OnInit {
     if (erro.status === 401) {
       return;
     }
+    const incerta = semCerteza(erro);
     if (!this.aberto) {
-      this.api.avisarFalha(`${qual}: não foi possível ${acao}.`);
+      const houve = incerta ? 'não houve confirmação ao' : 'não foi possível';
+      this.api.avisarFalha(`${qual}: ${houve} ${acao}.`);
       return;
     }
+    this.incerto ||= incerta;
     const falha = falhaDeGravacao(
       erro,
-      `Não foi possível ${acao}. Verifique a conexão e tente de novo.`,
+      incerta
+        ? `Não houve confirmação ao ${acao}. Tente de novo ou feche e confira a lista.`
+        : `Não foi possível ${acao}. Verifique a conexão e tente de novo.`,
     );
     this.enviando.set(null);
     this.sumiu.set(falha.sumiu);

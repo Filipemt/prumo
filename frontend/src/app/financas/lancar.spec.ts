@@ -176,7 +176,10 @@ describe('Finanças: lançar', () => {
       }
       await f.app.assentar();
 
-      expect(f.alerta()).toContain('Não foi possível salvar.');
+      // O 403 é recusa: o pedido não chegou a ser aceito.
+      expect(f.alerta()).toContain(
+        status === 403 ? 'Não foi possível salvar.' : 'Não houve confirmação ao salvar.',
+      );
       expect(f.campo('valor').value).toBe('12,30');
       expect(f.campo('descricao').value).toBe('Exemplo');
       // Nada é reenviado sozinho.

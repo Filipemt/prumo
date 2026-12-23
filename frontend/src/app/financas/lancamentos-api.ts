@@ -63,7 +63,8 @@ export class LancamentosApi {
     this.falhas.set([]);
   }
 
-  private atualizar(): void {
+  /** Pede para buscar os valores de novo. */
+  atualizar(): void {
     this.versaoAtual.update((versao) => versao + 1);
   }
 

@@ -106,6 +106,8 @@ export class Financas {
           }),
           map((resumo) => ({ pedido, resumo })),
           catchError((erro: HttpErrorResponse) => {
+            // A lista sai da tela, e o foco que estava nela se perderia.
+            this.reporFocoPerdido();
             // Mês que o backend recusa (futuro, por exemplo): não adianta tentar de novo.
             if (erro.status === 400 && pedido.mes) {
               this.irPara(undefined, true);

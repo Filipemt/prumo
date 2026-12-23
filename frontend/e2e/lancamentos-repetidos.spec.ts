@@ -83,3 +83,30 @@ test('CA13: com um campo mudado, avisa que já estava gravado e não descarta a 
   await expect(gravadoNaTela(page)).toHaveCount(1);
   expect(gravados.size).toBe(1);
 });
+
+test('resposta perdida: ao fechar, o lançamento gravado aparece na lista', async ({ page }) => {
+  await abrirPerdendoAResposta(page);
+  await expect(gravadoNaTela(page)).toHaveCount(0);
+
+  await dialogo(page).getByRole('button', { name: 'Cancelar' }).click();
+
+  await expect(gravadoNaTela(page)).toHaveCount(1);
+});
+
+test('resposta perdida e busca que falha ao fechar: erro com "Tentar de novo"', async ({
+  page,
+}) => {
+  await abrirPerdendoAResposta(page);
+  let falhar = true;
+  await page.route(`**${URL_DO_RESUMO}*`, (rota) =>
+    falhar ? rota.fulfill({ status: 500 }) : rota.fallback(),
+  );
+  await dialogo(page).getByRole('button', { name: 'Cancelar' }).click();
+  const tentar = page.getByRole('button', { name: 'Tentar de novo' });
+  await expect(tentar).toBeVisible();
+
+  falhar = false;
+  await tentar.click();
+
+  await expect(gravadoNaTela(page)).toHaveCount(1);
+});

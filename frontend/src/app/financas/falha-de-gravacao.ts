@@ -10,6 +10,14 @@ export interface FalhaDeGravacao {
   sumiu: boolean;
 }
 
+/**
+ * Rede, tempo esgotado ou erro do servidor: o pedido pode ter sido gravado. Uma recusa (400, 409)
+ * garante que não foi.
+ */
+export function semCerteza({ status }: HttpErrorResponse): boolean {
+  return status === 0 || status === 408 || status >= 500;
+}
+
 /** Traduz o `problem+json` da API. Falha de conexão ou do servidor leva a mensagem `generica`. */
 export function falhaDeGravacao(erro: HttpErrorResponse, generica: string): FalhaDeGravacao {
   const corpo = erro.error as { detail?: string; erros?: Record<string, string> } | null;

@@ -152,7 +152,7 @@ test('CA6: sem conexão, mostra o erro, mantém o digitado e repete só quando p
 
   await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
 
-  await expect(dialogo(page).getByRole('alert')).toContainText('Não foi possível salvar.');
+  await expect(dialogo(page).getByRole('alert')).toContainText('Não houve confirmação ao salvar.');
   await expect(dialogo(page).getByLabel('Valor')).toHaveValue('12,30');
   await expect(dialogo(page).getByLabel('Categoria')).toHaveValue('1');
   expect(api.escritas).toHaveLength(1);

@@ -28,8 +28,8 @@ describe('Finanças: falha de envio já fechado', () => {
 
     const linhas = f.textoDos('app-alerta li').map((linha) => linha.replace(/\s/g, ' '));
     expect(linhas).toEqual([
-      'Gasto de R$ 10,00 em 23 dez: não foi possível salvar.',
-      'Gasto de R$ 20,00 em 23 dez: não foi possível salvar.',
+      'Gasto de R$ 10,00 em 23 dez: não houve confirmação ao salvar.',
+      'Gasto de R$ 20,00 em 23 dez: não houve confirmação ao salvar.',
     ]);
   });
 
