@@ -63,6 +63,21 @@ class ListagemTests extends TesteDeFinancas {
     assertThat(vazio.get("totalPaginas").asInt()).isZero();
   }
 
+  @Test
+  @DisplayName("CA10: o total de itens conta só os meus, do primeiro ao último dia do mês")
+  void contagemDaPagina() {
+    criar(entrar("outra@example.com"), "RECEITA", "1", "2026-11-15");
+    criar(dona, "RECEITA", "1", "2026-10-31");
+    criar(dona, "RECEITA", "1", "2026-11-01");
+    criar(dona, "RECEITA", "1", "2026-11-30");
+    criar(dona, "RECEITA", "1", "2026-12-01");
+
+    JsonNode pagina = json(dona.get(LANCAMENTOS + "?mes=2026-11&tamanho=1"));
+
+    assertThat(pagina.get("totalItens").asLong()).isEqualTo(2);
+    assertThat(pagina.get("totalPaginas").asInt()).isEqualTo(2);
+  }
+
   @ParameterizedTest
   @CsvSource({
     "'', mes, Informe o mês.",
