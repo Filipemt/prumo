@@ -70,7 +70,10 @@ export class FolhaInferior {
 
   /** O navegador deixa o Tab sair para a própria interface; aqui ele dá a volta na folha. */
   private darAVolta(evento: KeyboardEvent): void {
-    const focaveis = [...this.dialogo().nativeElement.querySelectorAll<HTMLElement>(FOCAVEIS)];
+    // `:disabled` também vale para o que está dentro de um `fieldset` parado.
+    const focaveis = [
+      ...this.dialogo().nativeElement.querySelectorAll<HTMLElement>(FOCAVEIS),
+    ].filter((elemento) => !elemento.matches(':disabled'));
     const [primeiro, ultimo] = [focaveis[0], focaveis.at(-1)];
     const atual = this.documento.activeElement;
     const destino = evento.shiftKey ? atual === primeiro && ultimo : atual === ultimo && primeiro;
