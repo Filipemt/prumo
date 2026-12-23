@@ -4,8 +4,8 @@ import { Icone, NomeDoIcone } from './icone';
 import { Link } from './link';
 
 /**
- * Componente "Cabeçalho do painel" do design: ícone e título à esquerda; à direita, um link ou
- * nada. A variante com texto entra quando um painel tiver o que dizer ali.
+ * Componente "Cabeçalho do painel" do design: ícone e título à esquerda; à direita, um link, um
+ * texto ou nada.
  */
 @Component({
   selector: 'app-cabecalho-do-painel',
@@ -16,6 +16,8 @@ import { Link } from './link';
     <h2 [id]="idDoTitulo()">{{ titulo() }}</h2>
     @if (direita() === 'link') {
       <a appLink [routerLink]="rota()">{{ rotuloDoLink() }}</a>
+    } @else if (direita() === 'texto') {
+      <p class="texto">{{ texto() }}</p>
     }
   `,
   styles: `
@@ -35,8 +37,14 @@ import { Link } from './link';
       font-weight: 600;
     }
 
-    a {
+    a,
+    .texto {
       margin-left: auto;
+    }
+
+    .texto {
+      color: var(--cor-apoio);
+      font-size: 12px;
     }
 
     /* O link cobre o painel inteiro, que é quem dá a posição de referência. */
@@ -57,7 +65,8 @@ export class CabecalhoDoPainel {
   readonly icone = input.required<NomeDoIcone>();
   readonly titulo = input.required<string>();
   readonly idDoTitulo = input.required<string>();
-  readonly direita = input<'nenhum' | 'link'>('nenhum');
+  readonly direita = input<'nenhum' | 'link' | 'texto'>('nenhum');
+  readonly texto = input<string>();
   readonly rota = input<string>();
   readonly rotuloDoLink = input<string>();
   /** O link vale no painel inteiro e some no computador, onde o menu lateral já leva à área. */
