@@ -61,7 +61,7 @@ class AjusteProtegidoTests extends TesteDeAjuste {
 
     assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(409);
     assertThat(json(resposta).get("detail").asString())
-        .startsWith("O saldo investido ficaria negativo em 22/12/2026");
+        .isEqualTo("O saldo investido ficaria negativo em 22/12/2026.");
     assertSaldos("60.00", "40.00");
   }
 
@@ -83,7 +83,12 @@ class AjusteProtegidoTests extends TesteDeAjuste {
     long investimento = criarId("INVESTIMENTO", "100.00", "2026-12-01");
     ajustar(INVESTIDO, "20.00");
 
-    assertThat(excluir(dona, investimento).statusCode()).isEqualTo(409);
+    HttpResponse<String> resposta = excluir(dona, investimento);
+
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(409);
+    assertThat(json(resposta).get("detail").asString())
+        .isEqualTo("O saldo investido ficaria negativo em 22/12/2026.");
+    assertSaldos("-100.00", "20.00");
   }
 
   @Test

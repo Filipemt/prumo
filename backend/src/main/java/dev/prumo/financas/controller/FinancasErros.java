@@ -79,9 +79,7 @@ class FinancasErros {
   ProblemDetail saldoInvestido(SaldoInvestidoNegativoException e, HttpServletRequest request) {
     return problema(
         HttpStatus.CONFLICT,
-        "O saldo investido ficaria negativo em "
-            + DIA.format(e.dia())
-            + ": até esse dia, os resgates passariam dos investimentos.",
+        "O saldo investido ficaria negativo em " + DIA.format(e.dia()) + ".",
         request);
   }
 
