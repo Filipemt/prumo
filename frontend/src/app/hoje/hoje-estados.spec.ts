@@ -56,6 +56,14 @@ describe('Hoje: estados de cada painel', () => {
     expect(outros()).toEqual(INTACTOS);
   });
 
+  it('erro: "Em breve" some no painel com falha', async () => {
+    const { painelDe, mudar } = await abrirHoje();
+
+    await mudar('dinheiro', FALHA);
+
+    expect(textoDe(painelDe('dinheiro'))).not.toContain('Em breve');
+  });
+
   it('erro: não mostra "nada por aqui" nem esqueleto', async () => {
     const { painelDe, mudar } = await abrirHoje();
 
