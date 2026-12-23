@@ -1,0 +1,54 @@
+/* Moldura comum dos campos: "Rótulo", "Caixa" e, se houver, o erro. */
+:host {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.caixa {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: var(--alvo-toque);
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-item);
+  background: var(--cor-fundo);
+}
+
+.caixa:focus-within {
+  outline: 1.5px solid var(--cor-destaque);
+  outline-offset: -1px;
+  border-color: var(--cor-destaque);
+}
+
+.caixa.invalida {
+  border-color: var(--cor-perigo);
+}
+
+input,
+select,
+textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 14px;
+}
+
+/* O contorno do foco é o da caixa. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 0;
+}
+
+.erro {
+  color: var(--cor-perigo);
+  font-size: 12px;
+}

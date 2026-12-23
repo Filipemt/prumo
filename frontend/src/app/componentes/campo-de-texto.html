@@ -1,0 +1,35 @@
+<label class="rotulo" [for]="id">{{ rotulo() }}</label>
+<div class="caixa" [class.invalida]="erro()">
+  @if (multilinha()) {
+    <div class="cresce" [attr.data-valor]="valor()">
+      <textarea
+        rows="1"
+        [id]="id"
+        [name]="nome()"
+        [value]="valor()"
+        [attr.maxlength]="maximoDeCaracteres()"
+        [attr.aria-invalid]="erro() ? 'true' : null"
+        [attr.aria-describedby]="idDoErro()"
+        [attr.data-foco-inicial]="focoInicial() || null"
+        (input)="digitar($event)"
+        (keydown.enter)="enviar($event)"
+      ></textarea>
+    </div>
+  } @else {
+    <input
+      [type]="tipo()"
+      [id]="id"
+      [name]="nome()"
+      [value]="valor()"
+      [attr.max]="ultimaData()"
+      [attr.maxlength]="maximoDeCaracteres()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="idDoErro()"
+      [attr.data-foco-inicial]="focoInicial() || null"
+      (input)="digitar($event)"
+    />
+  }
+</div>
+@if (erro()) {
+  <p class="erro" [id]="idDoErro()">{{ erro() }}</p>
+}

@@ -82,6 +82,11 @@
   }
 }
 
+/* A página de trás não rola enquanto há uma folha aberta. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 *,
 *::before,
 *::after {

@@ -1,0 +1,80 @@
+:host {
+  display: contents;
+}
+
+dialog::backdrop {
+  background: rgb(11 11 11 / 0.4);
+}
+
+dialog {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 24px);
+  margin: 0;
+  padding: 8px 16px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--cor-borda);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+/* Sem `display: flex` enquanto fechado, para o navegador poder escondê-lo. */
+dialog:not([open]) {
+  display: none;
+}
+
+/* Os filhos não encolhem: quem rola é a folha. */
+dialog > * {
+  flex: none;
+}
+
+.pegador {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cor-fraca);
+}
+
+.cabecalho {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (width >= 900px) {
+  dialog {
+    inset: 0;
+    gap: 20px;
+    width: 440px;
+    height: fit-content;
+    margin: auto;
+    padding: 24px;
+    border-bottom: 1px solid var(--cor-borda);
+    border-radius: var(--raio-painel);
+    box-shadow: 0 16px 48px rgb(0 0 0 / var(--opacidade-sombra));
+  }
+
+  .pegador {
+    display: none;
+  }
+}
