@@ -11,7 +11,8 @@ public record LancamentoResponse(
     BigDecimal valor,
     CategoriaResponse categoria,
     String descricao,
-    LocalDate data) {
+    LocalDate data,
+    BigDecimal efeitoNoSaldo) {
 
   public static LancamentoResponse de(Lancamento lancamento) {
     return new LancamentoResponse(
@@ -20,6 +21,7 @@ public record LancamentoResponse(
         lancamento.valor(),
         lancamento.categoria() == null ? null : CategoriaResponse.de(lancamento.categoria()),
         lancamento.descricao(),
-        lancamento.data());
+        lancamento.data(),
+        lancamento.efeitoNoSaldo());
   }
 }
