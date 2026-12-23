@@ -35,11 +35,10 @@ describe('Hoje', () => {
   });
 
   it('CA2: vejo a data de São Paulo e a saudação do horário', async () => {
-    const app = await abrirHoje(new Date('2026-12-23T01:30:00Z'));
+    // Longe da data em que o teste roda, para o relógio real não passar por injetado.
+    const app = await abrirHoje(new Date('2027-03-01T01:30:00Z'));
 
-    expect(textoDe(app.elemento('app-cabecalho-de-tela .rotulo'))).toBe(
-      'terça-feira, 22 de dezembro',
-    );
+    expect(textoDe(app.elemento('app-cabecalho-de-tela .rotulo'))).toBe('domingo, 28 de fevereiro');
     expect(textoDe(app.elemento('h1'))).toBe('Boa noite.');
   });
 
