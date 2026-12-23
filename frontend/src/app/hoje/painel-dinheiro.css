@@ -1,0 +1,70 @@
+:host {
+  display: contents;
+}
+
+.esqueleto,
+.resumo,
+.saldo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.esqueleto {
+  gap: 14px;
+}
+
+.resumo {
+  gap: 16px;
+}
+
+.saldo {
+  gap: 4px;
+}
+
+app-esqueleto {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.rotulo-do-saldo {
+  width: 50px;
+  height: 10px;
+}
+
+.valor-do-saldo {
+  width: 70%;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.gasto-do-dia {
+  height: 37px;
+  border-radius: 10px;
+}
+
+.gasto-hoje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-radius: var(--raio-item);
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.gasto-hoje strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 44 px de toque sem mudar o desenho. */
+a {
+  align-self: flex-start;
+  min-height: var(--alvo-toque);
+  margin-block: auto -13px;
+}

@@ -1,3 +1,4 @@
-<main>
-  <h1>Prumo</h1>
-</main>
+@if (sessao.estado() === 'carregando') {
+  <p class="carregando rotulo" role="status">Carregando…</p>
+}
+<router-outlet />

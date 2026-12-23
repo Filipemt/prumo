@@ -1,0 +1,37 @@
+:host {
+  display: none;
+}
+
+@media (width >= 900px) {
+  :host {
+    display: flex;
+    flex: 600 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 40px 64px 56px 40px;
+  }
+
+  .indice {
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 79px;
+    padding: 20px 0;
+    border-top: 1px solid var(--cor-fio);
+  }
+
+  .valor {
+    color: var(--cor-fraca);
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+
+  li:first-child .valor {
+    color: var(--cor-destaque-valor);
+  }
+}

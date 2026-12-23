@@ -1,0 +1,144 @@
+:host {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.acesso {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 24px 24px 40px;
+}
+
+.marca {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.mensagem {
+  display: grid;
+  gap: 20px;
+}
+
+h1 {
+  font-size: 60px;
+  font-weight: 300;
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+}
+
+.resumo {
+  color: var(--cor-apoio);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.entrada {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  align-self: stretch;
+}
+
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nota,
+.ano {
+  color: var(--cor-apoio);
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+}
+
+.no-computador,
+.ano {
+  display: none;
+}
+
+/* O ponto só existe na tela Entrar. */
+.luz {
+  position: absolute;
+  top: -170px;
+  right: -120px;
+}
+
+@media (width >= 900px) {
+  .acesso {
+    flex: 760 1 0;
+    gap: 44px;
+    padding: 40px 64px;
+  }
+
+  .marca {
+    font-size: 12px;
+  }
+
+  /* Mensagem e botão formam um bloco centrado entre a marca e o ano. */
+  .mensagem {
+    gap: 36px;
+    margin-top: auto;
+  }
+
+  h1 {
+    font-size: clamp(72px, 8.2vw, 112px);
+    line-height: 0.93;
+  }
+
+  .resumo {
+    max-width: 420px;
+    font-size: 18px;
+    line-height: 1.56;
+  }
+
+  .no-celular {
+    display: none;
+  }
+
+  .no-computador {
+    display: block;
+  }
+
+  .entrada {
+    justify-items: start;
+    align-self: flex-start;
+    width: 340px;
+  }
+
+  .entrada .nota {
+    padding-left: 24px;
+  }
+
+  .ano {
+    display: block;
+    margin-top: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .luz {
+    top: -200px;
+    right: 0;
+  }
+}

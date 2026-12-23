@@ -1,0 +1,36 @@
+<button
+  appBotaoIcone
+  icone="conta"
+  type="button"
+  class="gatilho"
+  [class.com-nome]="!noTopo()"
+  [attr.aria-label]="'Conta de ' + usuario()?.nome"
+  [attr.aria-expanded]="aberto()"
+  (click)="alternar()"
+  (keydown.shift.tab)="fecharDepoisDoTab()"
+>
+  @if (!noTopo()) {
+    <span class="nome">{{ usuario()?.nome }}</span>
+  }
+</button>
+@if (aberto()) {
+  <div appPainel class="painel">
+    <p class="identidade">
+      <strong>{{ usuario()?.nome }}</strong>
+      <span class="texto-apoio">{{ usuario()?.email }}</span>
+    </p>
+    @if (falhou()) {
+      <p class="falha" role="alert">Não foi possível sair. Tente de novo.</p>
+    }
+    <button
+      appBotao
+      type="button"
+      class="sair"
+      [disabled]="saindo()"
+      (click)="sair()"
+      (keydown.tab)="fecharDepoisDoTab()"
+    >
+      {{ saindo() ? 'Saindo…' : 'Sair' }}
+    </button>
+  </div>
+}

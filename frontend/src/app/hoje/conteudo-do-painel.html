@@ -1,0 +1,26 @@
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@if (falha(); as falha) {
+  <app-erro-compacto [contexto]="titulo()" (tentarDeNovo)="repetir(falha)" />
+}
+@switch (estado()) {
+  @case ('em-breve') {
+    <p class="texto-apoio">Em breve</p>
+  }
+  @case ('carregando') {
+    <ng-content select="[esqueleto]">
+      <app-esqueleto class="destaque" />
+      <app-esqueleto />
+      <app-esqueleto class="curto" />
+    </ng-content>
+  }
+  @case ('vazio') {
+    <app-estado-vazio
+      [icone]="icone()"
+      titulo="Nada por aqui"
+      texto="Ainda não há o que mostrar neste painel."
+    />
+  }
+  @case ('conteudo') {
+    <ng-content />
+  }
+}

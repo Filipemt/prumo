@@ -1,0 +1,30 @@
+<app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo" />
+<div class="paineis">
+  @for (painel of paineis; track painel.area) {
+    <section
+      appPainel
+      tamanho="da-tela"
+      [class]="painel.area"
+      [attr.aria-labelledby]="'painel-' + painel.area"
+    >
+      @if (painel.area === 'dinheiro') {
+        <app-painel-dinheiro [painel]="painel" />
+      } @else {
+        <app-cabecalho-do-painel
+          [icone]="painel.icone"
+          [titulo]="painel.titulo"
+          [idDoTitulo]="'painel-' + painel.area"
+          [direita]="painel.acesso ? 'link' : 'nenhum'"
+          [rota]="painel.acesso?.rota"
+          [rotuloDoLink]="painel.acesso?.rotulo"
+          [acessoDoCelular]="!!painel.acesso"
+        />
+        <app-conteudo-do-painel
+          [estado]="painel.estado()"
+          [titulo]="painel.titulo"
+          [icone]="painel.icone"
+        />
+      }
+    </section>
+  }
+</div>

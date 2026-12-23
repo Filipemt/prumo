@@ -3,6 +3,8 @@
 Versão inicial. Cores, espaçamentos e componentes entram aqui depois do design.
 
 - Componentes standalone e carregamento sob demanda por área.
+- Cada componente do Penpot usado numa tela é um componente Angular de mesmo nome, com as variantes do design como `input`. Os reutilizáveis ficam em `frontend/src/app/componentes/`; a tela só os compõe, sem repetir o HTML ou o CSS deles.
+- Criar o componente quando a primeira tela precisar dele, não antes.
 - Estado local e derivado com signals. RxJS só para fluxos assíncronos que precisem dele.
 - Usar `@if`, `@for` e `@switch` nos templates.
 - Formulários tipados, com mensagem de erro em português junto do campo.

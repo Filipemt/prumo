@@ -1,0 +1,84 @@
+import { Component, input } from '@angular/core';
+
+export type NomeDoIcone =
+  | 'hoje'
+  | 'financas'
+  | 'treino'
+  | 'tarefas'
+  | 'agenda'
+  | 'adicionar'
+  | 'seta'
+  | 'conta'
+  | 'erro'
+  | 'tentar-de-novo';
+
+/**
+ * Traçados do Penpot (caixa de 16 px, traço 1,5). `conta` e `erro` seguem o mesmo estilo: o
+ * primeiro não foi desenhado, o segundo vem do componente "Estado de erro".
+ */
+@Component({
+  selector: 'app-icone',
+  host: { 'aria-hidden': 'true' },
+  template: `
+    <svg viewBox="0 0 16 16" focusable="false">
+      @switch (nome()) {
+        @case ('hoje') {
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M8 4.8V8l2 1.4" />
+        }
+        @case ('financas') {
+          <rect x="1.8" y="3.5" width="12.4" height="9" rx="2" />
+          <path d="M1.8 6.8h12.4" />
+        }
+        @case ('treino') {
+          <path d="M1.5 8h13M3.5 5.5v5M12.5 5.5v5M5.5 6.5v3M10.5 6.5v3" />
+        }
+        @case ('tarefas') {
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="m5.4 8.2 1.8 1.8 3.4-3.6" />
+        }
+        @case ('agenda') {
+          <rect x="2" y="3" width="12" height="11" rx="2" />
+          <path d="M5 1.8v2.6M11 1.8v2.6M2 7h12" />
+        }
+        @case ('adicionar') {
+          <path d="M8 2v12M2 8h12" />
+        }
+        @case ('seta') {
+          <path d="M1.5 8h13M10.5 4l4 4-4 4" />
+        }
+        @case ('conta') {
+          <circle cx="8" cy="5.3" r="2.8" />
+          <path d="M2.8 14c.6-2.8 2.6-4.2 5.2-4.2s4.6 1.4 5.2 4.2" />
+        }
+        @case ('tentar-de-novo') {
+          <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
+        }
+        @case ('erro') {
+          <circle cx="8" cy="8" r="6.2" />
+          <path d="M8 4.5v4.2M8 11.3v.2" />
+        }
+      }
+    </svg>
+  `,
+  styles: `
+    :host {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  `,
+})
+export class Icone {
+  readonly nome = input.required<NomeDoIcone>();
+}

@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+app-esqueleto {
+  height: 12px;
+}
+
+.destaque {
+  width: 60%;
+  height: 24px;
+}
+
+.curto {
+  width: 70%;
+}
+
+/* Dentro do painel, a moldura é a do próprio painel. */
+app-estado-vazio {
+  justify-self: center;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+}
