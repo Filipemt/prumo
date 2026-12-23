@@ -1,4 +1,5 @@
 import { Aplicacao } from '../testes/montar';
+import { textoDe } from '../testes/texto';
 import { RELOGIO } from './relogio';
 
 /** 22/12/2026, terça, às 9h em São Paulo. */
@@ -14,16 +15,6 @@ async function abrirHoje(agora = DE_MANHA, url = '/'): Promise<Aplicacao> {
 const paineis = (app: Aplicacao) => [
   ...app.tela.querySelectorAll<HTMLElement>('[appPainel].da-tela'),
 ];
-/** O texto de cada nó, separado por um espaço: entre componentes vizinhos não há espaço no DOM. */
-function textoDe(no: Node | null | undefined): string {
-  if (!no) {
-    return '';
-  }
-  return no.nodeType === Node.TEXT_NODE
-    ? (no.textContent ?? '').trim()
-    : [...no.childNodes].map(textoDe).filter(Boolean).join(' ');
-}
-
 describe('Hoje', () => {
   afterEach(() => sessionStorage.clear());
 
