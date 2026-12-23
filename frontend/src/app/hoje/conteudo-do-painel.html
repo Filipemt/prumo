@@ -1,13 +1,6 @@
 <p class="so-leitor" role="status">{{ anuncio() }}</p>
 @if (falha(); as falha) {
-  <app-estado-de-erro
-    [titulo]="'Não foi possível carregar o painel ' + titulo()"
-    texto="Verifique a conexão e tente de novo."
-  >
-    <button appBotao icone="tentar-de-novo" type="button" (click)="repetir(falha)">
-      Tentar de novo
-    </button>
-  </app-estado-de-erro>
+  <app-erro-compacto [contexto]="titulo()" (tentarDeNovo)="repetir(falha)" />
 }
 @switch (estado()) {
   @case ('em-breve') {

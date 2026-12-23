@@ -26,15 +26,9 @@ app-esqueleto {
 }
 
 /* Dentro do painel, a moldura é a do próprio painel. */
-app-estado-de-erro,
 app-estado-vazio {
   justify-self: center;
   padding: 8px 0 0;
   border: 0;
   background: none;
-}
-
-/* Fica acima do link que cobre o painel de Tarefas no celular. */
-button {
-  position: relative;
 }

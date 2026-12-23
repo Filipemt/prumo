@@ -1,7 +1,6 @@
 import { Component, ElementRef, computed, inject, input } from '@angular/core';
-import { Botao } from '../componentes/botao';
 import { Esqueleto } from '../componentes/esqueleto';
-import { EstadoDeErro } from '../componentes/estado-de-erro';
+import { ErroCompacto } from '../componentes/erro-compacto';
 import { EstadoVazio } from '../componentes/estado-vazio';
 import { NomeDoIcone } from '../componentes/icone';
 
@@ -18,7 +17,7 @@ export type EstadoDoPainel = 'em-breve' | 'carregando' | 'vazio' | 'conteudo' | 
  */
 @Component({
   selector: 'app-conteudo-do-painel',
-  imports: [Botao, Esqueleto, EstadoDeErro, EstadoVazio],
+  imports: [ErroCompacto, Esqueleto, EstadoVazio],
   templateUrl: './conteudo-do-painel.html',
   styleUrl: './conteudo-do-painel.css',
 })
