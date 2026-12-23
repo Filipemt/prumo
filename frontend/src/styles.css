@@ -13,6 +13,7 @@
   --cor-superficie: #ffffff;
   --cor-borda: #e3e3e0;
   --cor-fio: #e3e3e0;
+  --cor-esqueleto: #ededea;
   --cor-texto: #0b0b0b;
   --cor-apoio: #666666;
   --cor-fraca: #a6a6a6;
@@ -47,6 +48,7 @@
     --cor-superficie: #111111;
     --cor-borda: #242424;
     --cor-fio: #262626;
+    --cor-esqueleto: #242424;
     --cor-texto: #f2f0eb;
     --cor-apoio: #8e8e8e;
     --cor-fraca: #5c5c5c;
