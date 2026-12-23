@@ -1,4 +1,4 @@
-package dev.prumo.conta.config;
+package dev.prumo.conta.config.properties;
 
 import dev.prumo.conta.model.Usuario;
 import java.nio.charset.StandardCharsets;

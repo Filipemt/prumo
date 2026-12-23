@@ -3,6 +3,7 @@ package dev.prumo.conta.config;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
+import dev.prumo.conta.config.properties.AuthProperties;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.http.HttpClient;

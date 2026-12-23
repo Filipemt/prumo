@@ -1,5 +1,6 @@
 package dev.prumo.conta.config;
 
+import dev.prumo.conta.config.properties.CredencialTeste;
 import dev.prumo.conta.service.LoginTesteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
