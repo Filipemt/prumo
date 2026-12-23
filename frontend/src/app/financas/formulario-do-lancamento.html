@@ -8,12 +8,21 @@
     </div>
   } @else if (confirmando()) {
     <div class="acoes">
-      <button appBotao type="button" class="voltar" (click)="voltar()">Voltar</button>
+      <button
+        appBotao
+        type="button"
+        class="voltar"
+        aria-describedby="folha-texto"
+        (click)="voltar()"
+      >
+        Voltar
+      </button>
       <button
         appBotao
         type="button"
         variante="primario"
         class="principal"
+        aria-describedby="folha-texto"
         [attr.aria-disabled]="enviando() || null"
         (click)="excluir()"
       >
