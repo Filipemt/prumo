@@ -10,6 +10,7 @@ import dev.prumo.financas.model.TipoLancamento;
 import dev.prumo.financas.model.Totais;
 import dev.prumo.financas.repository.CategoriaRepository;
 import dev.prumo.financas.repository.LancamentoRepository;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -25,6 +26,8 @@ public class LancamentoService {
 
   private static final int ULTIMO_ANO = 9999;
   private static final LocalDate SEM_FIM = LocalDate.of(ULTIMO_ANO, 12, 31);
+
+  private static final BigDecimal VALOR_MAXIMO = new BigDecimal(Lancamento.VALOR_MAXIMO);
 
   private final LancamentoRepository lancamentos;
   private final CategoriaRepository categorias;
@@ -53,9 +56,38 @@ public class LancamentoService {
     // Sem data na edição não há padrão: hoje apagaria a data que já existe.
     DadosDoLancamento dados = validar(informado, null);
     lancamentos.travarDono(dono);
-    buscar(dono, id);
+    if (buscar(dono, id).tipo().ehAjuste()) {
+      throw new AjusteNaoEditavelException();
+    }
     lancamentos.atualizar(dono, id, dados);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
+  }
+
+  /**
+   * Grava, com a data de hoje, a diferença entre o valor real e o calculado. A trava vem antes da
+   * leitura: nenhuma outra escrita do dono entra entre a conta e a gravação.
+   *
+   * @param tipo qual saldo está sendo informado
+   */
+  @Transactional
+  public LancamentoComTotais ajustar(long dono, TipoLancamento tipo, BigDecimal valorReal) {
+    validarAjuste(tipo, valorReal);
+    LocalDate hoje = Calendario.hoje(clock);
+    lancamentos.travarDono(dono);
+    YearMonth mes = YearMonth.from(hoje);
+    Totais antes = Totais.de(mes, lancamentos.somar(dono, mes, SEM_FIM));
+    BigDecimal atual = tipo == TipoLancamento.AJUSTE_SALDO ? antes.saldo() : antes.saldoInvestido();
+    // A escala só é fixada aqui: o limite da API já recusou casas demais.
+    BigDecimal diferenca = valorReal.setScale(2).subtract(atual);
+    if (diferenca.signum() == 0) {
+      return new LancamentoComTotais(null, antes);
+    }
+    if (diferenca.abs().compareTo(VALOR_MAXIMO) > 0) {
+      throw new CamposInvalidosException(
+          Map.of("valorReal", "A diferença para o valor atual passa do limite de um lançamento."));
+    }
+    long id = lancamentos.inserir(dono, new DadosDoLancamento(tipo, diferenca, null, "", hoje));
+    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, hoje));
   }
 
   @Transactional
@@ -95,6 +127,16 @@ public class LancamentoService {
     return Totais.de(mes, lancamentos.somar(dono, mes, SEM_FIM));
   }
 
+  private void validarAjuste(TipoLancamento tipo, BigDecimal valorReal) {
+    if (!tipo.ehAjuste()) {
+      throw new CamposInvalidosException(Map.of("tipo", "Valor inválido."));
+    }
+    if (tipo == TipoLancamento.AJUSTE_INVESTIDO && valorReal.signum() < 0) {
+      throw new CamposInvalidosException(
+          Map.of("valorReal", "O saldo investido não pode ser negativo."));
+    }
+  }
+
   /**
    * Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas.
    *
@@ -103,6 +145,10 @@ public class LancamentoService {
   private DadosDoLancamento validar(DadosDoLancamento dados, LocalDate dataSeAusente) {
     LocalDate data = dados.data() == null ? dataSeAusente : dados.data();
     Map<String, String> erros = new LinkedHashMap<>();
+    // Ajuste só nasce de um valor real informado.
+    if (dados.tipo().ehAjuste()) {
+      erros.put("tipo", "Valor inválido.");
+    }
     if (data == null) {
       erros.put("data", "Informe a data.");
     } else if (data.isAfter(Calendario.hoje(clock))) {

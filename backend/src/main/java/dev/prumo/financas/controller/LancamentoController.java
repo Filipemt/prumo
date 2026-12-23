@@ -1,5 +1,6 @@
 package dev.prumo.financas.controller;
 
+import dev.prumo.financas.dto.AjusteRequest;
 import dev.prumo.financas.dto.CategoriaResponse;
 import dev.prumo.financas.dto.LancamentoComTotaisResponse;
 import dev.prumo.financas.dto.LancamentoRequest;
@@ -9,12 +10,14 @@ import dev.prumo.financas.dto.PaginaResponse;
 import dev.prumo.financas.dto.ResumoRequest;
 import dev.prumo.financas.dto.ResumoResponse;
 import dev.prumo.financas.dto.TotaisResponse;
+import dev.prumo.financas.model.LancamentoComTotais;
 import dev.prumo.financas.service.LancamentoService;
 import dev.prumo.financas.service.ResumoService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -53,6 +56,16 @@ class LancamentoController {
   LancamentoComTotaisResponse criar(
       Principal usuario, @Valid @RequestBody LancamentoRequest pedido) {
     return LancamentoComTotaisResponse.de(service.criar(dono(usuario), pedido.dados()));
+  }
+
+  @PostMapping("/ajustes")
+  ResponseEntity<LancamentoComTotaisResponse> ajustar(
+      Principal usuario, @Valid @RequestBody AjusteRequest pedido) {
+    LancamentoComTotais resultado =
+        service.ajustar(dono(usuario), pedido.tipo(), pedido.valorReal());
+    // Sem diferença nada é criado, e a resposta não diz que foi.
+    HttpStatus status = resultado.lancamento() == null ? HttpStatus.OK : HttpStatus.CREATED;
+    return ResponseEntity.status(status).body(LancamentoComTotaisResponse.de(resultado));
   }
 
   @GetMapping("/lancamentos")

@@ -1,5 +1,6 @@
 package dev.prumo.financas.controller;
 
+import dev.prumo.financas.service.AjusteNaoEditavelException;
 import dev.prumo.financas.service.CamposInvalidosException;
 import dev.prumo.financas.service.LancamentoNaoEncontradoException;
 import dev.prumo.financas.service.SaldoInvestidoNegativoException;
@@ -66,6 +67,12 @@ class FinancasErros {
   @ExceptionHandler
   ProblemDetail naoEncontrado(LancamentoNaoEncontradoException e, HttpServletRequest request) {
     return problema(HttpStatus.NOT_FOUND, "Lançamento não encontrado.", request);
+  }
+
+  @ExceptionHandler
+  ProblemDetail ajuste(AjusteNaoEditavelException e, HttpServletRequest request) {
+    return problema(
+        HttpStatus.CONFLICT, "Ajuste não pode ser editado. Exclua e faça outro.", request);
   }
 
   @ExceptionHandler
