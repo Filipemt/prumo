@@ -1,7 +1,6 @@
 import { Component, ElementRef, computed, inject, input } from '@angular/core';
-import { Botao } from '../componentes/botao';
 import { Esqueleto } from '../componentes/esqueleto';
-import { EstadoDeErro } from '../componentes/estado-de-erro';
+import { ErroCompacto } from '../componentes/erro-compacto';
 import { EstadoVazio } from '../componentes/estado-vazio';
 import { NomeDoIcone } from '../componentes/icone';
 
@@ -14,11 +13,11 @@ export type EstadoDoPainel = 'em-breve' | 'carregando' | 'vazio' | 'conteudo' | 
 
 /**
  * O corpo de um painel de Hoje, conforme a carga da área dele. Quem carrega informa o `estado` e
- * projeta o conteúdo.
+ * projeta o conteúdo e, se o design der um próprio, o esqueleto (`[esqueleto]`).
  */
 @Component({
   selector: 'app-conteudo-do-painel',
-  imports: [Botao, Esqueleto, EstadoDeErro, EstadoVazio],
+  imports: [ErroCompacto, Esqueleto, EstadoVazio],
   templateUrl: './conteudo-do-painel.html',
   styleUrl: './conteudo-do-painel.css',
 })

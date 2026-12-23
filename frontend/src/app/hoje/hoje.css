@@ -15,6 +15,12 @@ section {
   position: relative;
 }
 
+/* O conteúdo do Dinheiro ocupa a altura do painel, com o link no pé, como no design. */
+.dinheiro {
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+}
+
 @media (width >= 900px) {
   :host {
     gap: 28px;

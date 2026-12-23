@@ -1,0 +1,55 @@
+<app-cabecalho-do-painel
+  [icone]="painel().icone"
+  [titulo]="painel().titulo"
+  [idDoTitulo]="'painel-' + painel().area"
+  [direita]="resumo() ? 'texto' : 'nenhum'"
+  [texto]="resumo() ? nomeDoMes(resumo()!.mes) : ''"
+/>
+<app-conteudo-do-painel
+  [estado]="painel().estado()"
+  [titulo]="painel().titulo"
+  [icone]="painel().icone"
+>
+  <div esqueleto class="esqueleto">
+    <app-esqueleto class="rotulo-do-saldo" />
+    <app-esqueleto class="valor-do-saldo" />
+    <app-esqueleto class="gasto-do-dia" />
+    <app-esqueleto />
+    <app-esqueleto />
+  </div>
+  @if (resumo(); as resumo) {
+    <div class="resumo">
+      <div class="saldo">
+        <p class="rotulo">Saldo</p>
+        <app-valor-em-dinheiro tamanho="M" [valor]="resumo.saldo" />
+      </div>
+      @if (resumo.hoje; as hoje) {
+        @if (hoje.quantidade === 0) {
+          <app-vazio-compacto texto="Nenhum gasto hoje" />
+        } @else {
+          <p class="gasto-hoje">
+            <span>Gasto hoje</span>
+            <strong>{{ emReais(hoje.gasto) }}</strong>
+          </p>
+          <ul aria-label="Gastos de hoje">
+            @for (gasto of hoje.gastos; track gasto.id; let ultimo = $last) {
+              <li
+                appLinhaDeDetalhe
+                tom="gasto"
+                [rotulo]="gasto.descricao || gasto.categoria?.nome || ''"
+                [valor]="comoGasto(gasto.valor)"
+                [divisoria]="!ultimo"
+              ></li>
+            }
+          </ul>
+          @if (hoje.quantidade > hoje.gastos.length) {
+            <p class="texto-apoio">
+              Mostrando {{ hoje.gastos.length }} de {{ hoje.quantidade }} gastos de hoje
+            </p>
+          }
+        }
+      }
+      <a appLink [routerLink]="financas">Ver finanças</a>
+    </div>
+  }
+</app-conteudo-do-painel>

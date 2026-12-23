@@ -71,6 +71,13 @@
   }
 }
 
+/* A barra inferior fica por cima da página: sem a folga, o controle com foco some atrás dela. */
+@media (width < 900px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -120,4 +127,14 @@ button:disabled {
   color: var(--cor-apoio);
   font-size: 13px;
   line-height: 1.4;
+}
+
+/* Fora da vista, mas lido pelo leitor de tela. */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

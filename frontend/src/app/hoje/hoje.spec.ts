@@ -1,4 +1,5 @@
 import { Aplicacao } from '../testes/montar';
+import { URL_DO_RESUMO } from '../testes/resumo';
 import { textoDe } from '../testes/texto';
 import { RELOGIO } from './relogio';
 
@@ -44,16 +45,16 @@ describe('Hoje', () => {
     ]);
   });
 
-  it('CA3: cada área mostra "Em breve", sem números nem ações, exceto o acesso a Tarefas', async () => {
+  it('CA3: área sem dados mostra "Em breve", sem números nem ações, exceto o acesso a Tarefas', async () => {
     const app = await abrirHoje();
+    const semDados = paineis(app).slice(0, 3);
 
-    expect(paineis(app).map(textoDe)).toEqual([
+    expect(semDados.map(textoDe)).toEqual([
       'Agenda Em breve',
       'Tarefas Ver tarefas Em breve',
       'Treino de hoje Em breve',
-      'Dinheiro Em breve',
     ]);
-    const acoes = paineis(app).flatMap((painel) => [
+    const acoes = semDados.flatMap((painel) => [
       ...painel.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
     ]);
     expect(acoes.map((acao) => acao.getAttribute('href'))).toEqual(['/tarefas']);
@@ -69,9 +70,9 @@ describe('Hoje', () => {
     expect(app.router.url).toBe('/tarefas');
   });
 
-  it('não chama a API para montar os painéis', async () => {
+  it('a única chamada dos painéis é o resumo financeiro', async () => {
     const app = await abrirHoje();
 
-    app.http.verify();
+    expect(app.http.match(() => true).map((p) => p.request.url)).toEqual([URL_DO_RESUMO]);
   });
 });

@@ -1,5 +1,7 @@
+import { WritableSignal } from '@angular/core';
 import { NomeDoIcone } from '../componentes/icone';
 import { AREAS } from '../estrutura/areas';
+import type { EstadoDoPainel } from './conteudo-do-painel';
 
 export interface PainelDeHoje {
   area: 'agenda' | 'tarefas' | 'treino' | 'dinheiro';
@@ -7,6 +9,11 @@ export interface PainelDeHoje {
   icone: NomeDoIcone;
   /** Só Tarefas: no celular ela não está na barra inferior e é acessada pelo painel. */
   acesso?: { rota: string; rotulo: string };
+}
+
+/** Cada área liga a própria carga escrevendo no `estado`. */
+export interface PainelNaTela extends PainelDeHoje {
+  estado: WritableSignal<EstadoDoPainel>;
 }
 
 export const PAINEIS: PainelDeHoje[] = [
