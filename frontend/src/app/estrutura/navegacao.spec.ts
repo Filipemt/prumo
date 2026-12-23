@@ -44,10 +44,15 @@ describe('Navegação', () => {
     ['/tarefas', 'Tarefas'],
     ['/agenda', 'Agenda'],
   ]) {
-    it(`CA8: em ${url} mostra a página provisória e marca a área atual`, async () => {
+    const tela = url === '/' ? 'a tela Hoje' : 'a página provisória';
+    it(`CA8: em ${url} mostra ${tela} e marca a área atual`, async () => {
       const app = await entrarEm(url);
 
-      expect(app.elemento('h1')?.textContent?.trim()).toBe(titulo);
+      if (url === '/') {
+        expect(app.elemento('app-hoje')).not.toBeNull();
+      } else {
+        expect(app.elemento('h1')?.textContent?.trim()).toBe(titulo);
+      }
       const atual = app.elemento('app-menu-lateral a[aria-current=page]');
       expect(atual?.textContent?.trim()).toBe(titulo);
     });

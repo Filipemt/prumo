@@ -1,4 +1,5 @@
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from '../app';
@@ -13,10 +14,10 @@ export class Aplicacao {
   readonly router: Router;
   private readonly fixture: ComponentFixture<App>;
 
-  constructor() {
+  constructor(dubles: Provider[] = []) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClientTesting()],
+      providers: [...appConfig.providers, provideHttpClientTesting(), ...dubles],
     });
     this.http = TestBed.inject(HttpTestingController);
     this.router = TestBed.inject(Router);

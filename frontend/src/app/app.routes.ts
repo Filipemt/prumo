@@ -4,6 +4,7 @@ import { exigeSessao, revalidaSessao, somenteSemSessao } from './sessao/guardas'
 
 const paginaProvisoria = () =>
   import('./paginas/pagina-provisoria').then((m) => m.PaginaProvisoria);
+const hoje = () => import('./hoje/hoje').then((m) => m.Hoje);
 
 export const routes: Routes = [
   {
@@ -23,7 +24,7 @@ export const routes: Routes = [
       pathMatch: 'full',
       title: `${titulo} · Prumo`,
       data: { titulo },
-      loadComponent: paginaProvisoria,
+      loadComponent: caminho === AREAS.hoje.caminho ? hoje : paginaProvisoria,
     })),
   },
   { path: '**', redirectTo: '' },

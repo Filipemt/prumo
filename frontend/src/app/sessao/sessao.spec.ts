@@ -40,7 +40,7 @@ describe('Sessão e rotas', () => {
     await app.comSessao();
 
     expect(app.router.url).toBe('/');
-    expect(app.elemento('h1')?.textContent).toContain('Hoje');
+    expect(app.elemento('app-hoje')).not.toBeNull();
   });
 
   it('CA2: pedir Hoje sem sessão descarta a rota pedida antes', async () => {
