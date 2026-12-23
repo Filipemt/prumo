@@ -3,6 +3,14 @@ const NOME_DO_MES = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 
 const MES_CURTO = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
 const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+/** `en-CA` escreve a data como `AAAA-MM-DD`. */
+const DIA_EM_SAO_PAULO = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
+
+/** O dia do Prumo é o de São Paulo, qualquer que seja o fuso do aparelho. */
+export function hojeEmSaoPaulo(instante: Date): string {
+  return DIA_EM_SAO_PAULO.format(instante);
+}
+
 const primeiroDia = (mes: string) => new Date(`${mes}-01T00:00:00Z`);
 
 export function ehMes(texto: unknown): texto is string {

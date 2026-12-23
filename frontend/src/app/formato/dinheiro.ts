@@ -24,3 +24,35 @@ export function partesDoSaldo(valor: number) {
   const [inteiro, centavos] = SEM_MOEDA.format(Math.abs(valor)).split(',');
   return { negativo: valor < 0, inteiro, centavos: `,${centavos}` };
 }
+
+/** O valor como se digita no campo: "1.234,50". */
+export function paraCampo(valor: number): string {
+  return SEM_MOEDA.format(valor);
+}
+
+/** Reais digitados: vírgula nos centavos e, se houver, ponto a cada três dígitos. */
+const DIGITADO = /^(?:R\$\s*)?(-?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/;
+
+export type ValorLido = { valor: number } | { erro: string };
+
+/**
+ * Lê o texto do campo sem fazer conta: o número sai direto dos dígitos, então não há sobra de
+ * ponto flutuante. Os limites e as mensagens são os da API.
+ */
+export function lerValor(texto: string): ValorLido {
+  const limpo = texto.trim();
+  if (!limpo) {
+    return { erro: 'Informe o valor.' };
+  }
+  const partes = DIGITADO.exec(limpo);
+  if (!partes) {
+    return { erro: 'Valor inválido. Digite como 1.234,56.' };
+  }
+  const [, sinal, milhares, centavos = ''] = partes;
+  const inteiro = milhares.replace(/\./g, '').replace(/^0+(?=\d)/, '');
+  if (inteiro.length > 12 || centavos.length > 2) {
+    return { erro: 'Use até 12 dígitos inteiros e 2 casas decimais.' };
+  }
+  const valor = Number(`${inteiro}.${centavos || '0'}`);
+  return sinal || valor === 0 ? { erro: 'O valor deve ser maior que zero.' } : { valor };
+}
