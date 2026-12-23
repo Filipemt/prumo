@@ -6,6 +6,7 @@ public record LancamentoComTotaisResponse(LancamentoResponse lancamento, TotaisR
 
   public static LancamentoComTotaisResponse de(LancamentoComTotais resultado) {
     return new LancamentoComTotaisResponse(
-        LancamentoResponse.de(resultado.lancamento()), TotaisResponse.de(resultado.totais()));
+        resultado.lancamento() == null ? null : LancamentoResponse.de(resultado.lancamento()),
+        TotaisResponse.de(resultado.totais()));
   }
 }

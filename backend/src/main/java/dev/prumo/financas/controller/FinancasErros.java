@@ -1,5 +1,6 @@
 package dev.prumo.financas.controller;
 
+import dev.prumo.financas.service.AjusteNaoEditavelException;
 import dev.prumo.financas.service.CamposInvalidosException;
 import dev.prumo.financas.service.LancamentoNaoEncontradoException;
 import dev.prumo.financas.service.SaldoInvestidoNegativoException;
@@ -69,12 +70,16 @@ class FinancasErros {
   }
 
   @ExceptionHandler
+  ProblemDetail ajuste(AjusteNaoEditavelException e, HttpServletRequest request) {
+    return problema(
+        HttpStatus.CONFLICT, "Ajuste não pode ser editado. Exclua e faça outro.", request);
+  }
+
+  @ExceptionHandler
   ProblemDetail saldoInvestido(SaldoInvestidoNegativoException e, HttpServletRequest request) {
     return problema(
         HttpStatus.CONFLICT,
-        "O saldo investido ficaria negativo em "
-            + DIA.format(e.dia())
-            + ": até esse dia, os resgates passariam dos investimentos.",
+        "O saldo investido ficaria negativo em " + DIA.format(e.dia()) + ".",
         request);
   }
 

@@ -44,6 +44,16 @@ class CategoriasDoResumoTests extends TesteDeResumo {
         .containsExactly("Transporte 1.00 33% 100", "Saúde 1.00 33% 100", "Lazer 1.00 33% 100");
   }
 
+  @Test
+  @DisplayName("CA3: o meio exato sobe também onde ponto flutuante o erraria")
+  void semPontoFlutuante() {
+    gastar("23.00", "Mercado", "2026-12-01");
+    gastar("17.00", "Lazer", "2026-12-01");
+
+    assertThat(categorias("2026-12"))
+        .containsExactly("Mercado 23.00 58% 100", "Lazer 17.00 43% 74");
+  }
+
   /** "nome total percentual% percentualDaMaior". */
   private List<String> categorias(String mes) {
     List<String> linhas = new ArrayList<>();
