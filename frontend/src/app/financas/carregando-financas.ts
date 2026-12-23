@@ -9,7 +9,7 @@ import { TELA_LARGA } from '../tela/tela-larga';
   selector: 'app-carregando-financas',
   imports: [CabecalhoDoPainel, Esqueleto, Painel],
   templateUrl: './carregando-financas.html',
-  styleUrls: ['./resumo-do-mes.css', './carregando-financas.css'],
+  styleUrls: ['./resumo-do-mes.css', './paineis.css', './carregando-financas.css'],
 })
 export class CarregandoFinancas {
   protected readonly larga = inject(TELA_LARGA);

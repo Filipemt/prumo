@@ -45,7 +45,7 @@ interface Pedido {
     VazioCompacto,
   ],
   templateUrl: './financas.html',
-  styleUrl: './financas.css',
+  styleUrls: ['./financas.css', './paineis.css'],
 })
 export class Financas {
   private readonly api = inject(ResumoApi);

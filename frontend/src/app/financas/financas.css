@@ -33,11 +33,6 @@ app-estado-vazio {
   max-width: none;
 }
 
-.paineis {
-  display: grid;
-  gap: 16px;
-}
-
 section {
   min-width: 0;
 }
@@ -68,19 +63,5 @@ section.lancamentos {
   app-carregando-financas,
   .paineis {
     margin-inline: 0;
-  }
-}
-
-@media (width >= 1100px) {
-  .paineis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-}
-
-/* As colunas do design só cabem sem quebrar os títulos a partir daqui. */
-@media (width >= 1280px) {
-  .paineis {
-    grid-template-columns: minmax(0, 440fr) minmax(0, 588fr);
   }
 }
