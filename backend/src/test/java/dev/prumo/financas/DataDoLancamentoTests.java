@@ -38,7 +38,15 @@ class DataDoLancamentoTests extends TesteDeFinancas {
   @ParameterizedTest
   @CsvSource({
     "\"1899-12-31\", Informe uma data a partir de 1900-01-01.",
-    "\"+999999999-01-01\", A data não pode ser futura.",
+    "\"+999999999-01-01\", Valor inválido.",
+    "\"9999-12-31\", A data não pode ser futura.",
+    "\"\", Valor inválido.",
+    "\"  \", Valor inválido.",
+    "20000, Valor inválido.",
+    "'[2026,12,1]', Valor inválido.",
+    "\"2026-12-21T02:00:00Z\", Valor inválido.",
+    "\"2026-12-21T02:00:00\", Valor inválido.",
+    "true, Valor inválido.",
     "\"2026-02-30\", Valor inválido.",
     "\"22/12/2026\", Valor inválido."
   })

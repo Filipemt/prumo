@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record LancamentoRequest(
     @NotNull(message = "Informe o tipo.") TipoLancamento tipo,
@@ -25,7 +26,7 @@ public record LancamentoRequest(
     @Size(max = 200, message = "Use até 200 caracteres.")
         @Pattern(regexp = "[^\\x00]*", message = "A descrição tem caracteres inválidos.")
         String descricao,
-    LocalDate data) {
+    @JsonDeserialize(using = DataIsoDeserializer.class) LocalDate data) {
 
   public DadosDoLancamento dados() {
     return new DadosDoLancamento(tipo, valor, categoriaId, descricao, data);
