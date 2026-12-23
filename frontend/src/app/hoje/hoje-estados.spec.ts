@@ -95,7 +95,7 @@ describe('Hoje: estados de cada painel', () => {
     ['com nova falha', 'erro'],
   ] as const) {
     it(`nova tentativa ${nome}: passa por carregando e o foco continua no painel`, async () => {
-      const { paineis, painelDe, mudar, outros } = await abrirHoje();
+      const { app, paineis, painelDe, mudar, outros } = await abrirHoje();
       const dinheiro = paineis.find((painel) => painel.area === 'dinheiro')!;
       dinheiro.recarregar = () => dinheiro.estado.set('carregando');
       await mudar('dinheiro', 'erro');
@@ -103,7 +103,7 @@ describe('Hoje: estados de cada painel', () => {
 
       botaoDeRepetir(painel)!.focus();
       botaoDeRepetir(painel)!.click();
-      await mudar('dinheiro', 'carregando');
+      await app.assentar();
 
       expect(painel.querySelector('app-esqueleto')).not.toBeNull();
       expect(painel.contains(document.activeElement)).toBe(true);
