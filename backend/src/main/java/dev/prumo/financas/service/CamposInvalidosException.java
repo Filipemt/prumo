@@ -7,7 +7,7 @@ public class CamposInvalidosException extends RuntimeException {
 
   private final transient Map<String, String> erros;
 
-  CamposInvalidosException(Map<String, String> erros) {
+  public CamposInvalidosException(Map<String, String> erros) {
     super("Campos inválidos: " + erros.keySet());
     this.erros = Map.copyOf(erros);
   }
