@@ -1,10 +1,15 @@
 import { Component, computed, input } from '@angular/core';
-import { partesDoSaldo } from '../financas/dinheiro';
+import { partesDoSaldo } from '../formato/dinheiro';
+import { larguraEmEm } from './largura-do-numero';
 
-/** Componente "Valor em dinheiro" do design. Variante é o "Tamanho"; só o M é usado. */
+/** Componente "Valor em dinheiro" do design. Variante é o "Tamanho". */
 @Component({
   selector: 'app-valor-em-dinheiro',
-  host: { '[style.--caracteres]': 'partes().inteiro.length + 3' },
+  host: {
+    '[style.--largura]': 'largura()',
+    '[class]': "'tamanho-' + tamanho().toLowerCase()",
+    '[class.negativo]': 'partes().negativo',
+  },
   template: `
     <p>
       @if (partes().negativo) {
@@ -19,15 +24,35 @@ import { partesDoSaldo } from '../financas/dinheiro';
   `,
   styles: `
     :host {
+      --moeda: 16px;
+      --numero: 32px;
+      /* O "R$" e o espaço depois dele, que não encolhem. */
+      --fixo: 26px;
+
       display: block;
       container-type: inline-size;
+    }
+
+    :host(.tamanho-p) {
+      --moeda: 12px;
+      --numero: 22px;
+      --fixo: 20px;
+    }
+
+    :host(.tamanho-g) {
+      --numero: 36px;
+    }
+
+    /* O sinal traz mais um espaço. */
+    :host(.negativo) p {
+      --espaco-do-sinal: 4px;
     }
 
     p {
       display: flex;
       align-items: baseline;
       gap: 0.25em;
-      font-size: 16px;
+      font-size: var(--moeda);
       font-weight: 500;
       white-space: nowrap;
     }
@@ -35,7 +60,10 @@ import { partesDoSaldo } from '../financas/dinheiro';
     .sinal,
     .numero {
       /* Encolhe os valores longos para caberem numa linha só, sem cortar. */
-      font-size: min(32px, calc((100cqi - 40px) / (var(--caracteres) * 0.6)));
+      font-size: min(
+        var(--numero),
+        calc((100cqi - var(--fixo) - var(--espaco-do-sinal, 0px)) / var(--largura))
+      );
       font-weight: 300;
       letter-spacing: -0.03em;
     }
@@ -47,6 +75,11 @@ import { partesDoSaldo } from '../financas/dinheiro';
 })
 export class ValorEmDinheiro {
   readonly valor = input.required<number>();
-  readonly tamanho = input<'M'>('M');
+  readonly tamanho = input<'P' | 'M' | 'G'>('M');
   protected readonly partes = computed(() => partesDoSaldo(this.valor()));
+  /** O que encolhe junto: o número e, se houver, o sinal. */
+  protected readonly largura = computed(() => {
+    const { negativo, inteiro, centavos } = this.partes();
+    return larguraEmEm(`${negativo ? '−' : ''}${inteiro}${centavos}`);
+  });
 }

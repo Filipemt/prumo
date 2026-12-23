@@ -1,0 +1,85 @@
+<app-cabecalho-de-tela rotulo="Finanças" [titulo]="titulo()">
+  <app-troca-de-mes
+    [podeVoltar]="podeVoltar()"
+    [podeAvancar]="podeAvancar()"
+    (anterior)="mudar(-1)"
+    (proximo)="mudar(1)"
+  />
+</app-cabecalho-de-tela>
+<p class="so-leitor" aria-live="polite" aria-atomic="true">{{ anuncio() }}</p>
+
+@if (estado() === 'carregando') {
+  <app-carregando-financas />
+} @else if (estado() === 'erro') {
+  <app-estado-de-erro
+    titulo="Não foi possível carregar suas finanças"
+    texto="Verifique a conexão e tente de novo."
+  >
+    <button appBotao type="button" icone="tentar-de-novo" (click)="tentarDeNovo()">
+      Tentar de novo
+    </button>
+  </app-estado-de-erro>
+} @else if (resumo(); as resumo) {
+  <app-resumo-do-mes [resumo]="resumo" />
+
+  @if (resumo.ultimosLancamentos.length === 0) {
+    <app-estado-vazio
+      icone="recibo"
+      [titulo]="'Nenhum lançamento em ' + nomeDoMes()"
+      texto="Lance um gasto, uma receita ou um investimento para ver aqui para onde vai seu dinheiro."
+    />
+  } @else {
+    <div class="paineis">
+      <section appPainel tamanho="da-tela" class="categorias" aria-labelledby="financas-categorias">
+        <app-cabecalho-do-painel
+          icone="categorias"
+          titulo="Gasto por categoria"
+          idDoTitulo="financas-categorias"
+          direita="texto"
+          [texto]="larga() ? emReais(resumo.gastoDoMes) + ' no mês' : nomeDoMes()"
+        />
+        @if (resumo.categorias.length === 0) {
+          <app-vazio-compacto [texto]="'Nenhum gasto em ' + nomeDoMes()" />
+        } @else {
+          <ul class="barras">
+            @for (item of resumo.categorias; track item.categoria.id) {
+              <li
+                appBarraDeCategoria
+                [nome]="item.categoria.nome"
+                [percentual]="item.percentual"
+                [valor]="emReais(item.total)"
+                [largura]="item.percentualDaMaior"
+              ></li>
+            }
+          </ul>
+        }
+      </section>
+      <section
+        appPainel
+        tamanho="da-tela"
+        class="lancamentos"
+        aria-labelledby="financas-lancamentos"
+      >
+        <app-cabecalho-do-painel
+          icone="lista"
+          titulo="Últimos lançamentos"
+          idDoTitulo="financas-lancamentos"
+          direita="texto"
+          [texto]="nomeDoMes()"
+        />
+        <ul>
+          @for (item of lancamentos(); track item.id) {
+            <li
+              appLinhaDeLancamento
+              [tipo]="item.tipo"
+              [descricao]="item.descricao"
+              [detalhes]="item.detalhes"
+              [rotuloDaEtiqueta]="item.etiqueta"
+              [valor]="item.valor"
+            ></li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+}

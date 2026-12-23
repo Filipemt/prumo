@@ -1,0 +1,162 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { BarraDeCategoria } from '../componentes/barra-de-categoria';
+import { Botao } from '../componentes/botao';
+import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
+import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
+import { EstadoDeErro } from '../componentes/estado-de-erro';
+import { EstadoVazio } from '../componentes/estado-vazio';
+import { LinhaDeLancamento } from '../componentes/linha-de-lancamento';
+import { Painel } from '../componentes/painel';
+import { TrocaDeMes } from '../componentes/troca-de-mes';
+import { VazioCompacto } from '../componentes/vazio-compacto';
+import { ehMes, mesVizinho, nomeDoMes, tituloDoMes } from '../formato/datas';
+import { emReais } from '../formato/dinheiro';
+import { TELA_LARGA } from '../tela/tela-larga';
+import { CarregandoFinancas } from './carregando-financas';
+import { naTela } from './lancamento-na-tela';
+import { Resumo } from './resumo';
+import { ResumoApi } from './resumo-api';
+import { ResumoDoMes } from './resumo-do-mes';
+
+interface Pedido {
+  mes: string | undefined;
+  tentativa: number;
+}
+
+/** A situação do mês num relance. O mês escolhido fica no endereço (`?mes=AAAA-MM`). */
+@Component({
+  selector: 'app-financas',
+  imports: [
+    BarraDeCategoria,
+    Botao,
+    CabecalhoDeTela,
+    CabecalhoDoPainel,
+    CarregandoFinancas,
+    EstadoDeErro,
+    EstadoVazio,
+    LinhaDeLancamento,
+    Painel,
+    ResumoDoMes,
+    TrocaDeMes,
+    VazioCompacto,
+  ],
+  templateUrl: './financas.html',
+  styleUrls: ['./financas.css', './paineis.css'],
+})
+export class Financas {
+  private readonly api = inject(ResumoApi);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+  protected readonly larga = inject(TELA_LARGA);
+  protected readonly emReais = emReais;
+  private readonly cabecalho = viewChild.required(CabecalhoDeTela);
+
+  /** Parâmetro do endereço; o que não é um mês vale como ausente. */
+  readonly mes = input<string>();
+  private readonly mesPedido = computed(() => {
+    const mes = this.mes();
+    return ehMes(mes) ? mes : undefined;
+  });
+  private readonly tentativa = signal(0);
+  private readonly pedido = computed<Pedido>(() => ({
+    mes: this.mesPedido(),
+    tentativa: this.tentativa(),
+  }));
+  /** Até onde dá para navegar, pela última resposta. */
+  private readonly limites = signal<Pick<Resumo, 'mesAtual' | 'primeiroMes'> | null>(null);
+
+  /** Um pedido novo cancela o anterior. */
+  private readonly resposta = toSignal(
+    toObservable(this.pedido).pipe(
+      switchMap((pedido) =>
+        this.api.doMes(pedido.mes).pipe(
+          tap((resumo) => this.limites.set(resumo)),
+          map((resumo) => ({ pedido, resumo })),
+          catchError((erro: HttpErrorResponse) => {
+            // Mês que o backend recusa (futuro, por exemplo): não adianta tentar de novo.
+            if (erro.status === 400 && pedido.mes) {
+              this.irPara(undefined, true);
+            }
+            return of({ pedido, resumo: null });
+          }),
+        ),
+      ),
+    ),
+  );
+
+  /** Resposta de outro pedido não vale: a tela volta a carregando no mesmo instante. */
+  private readonly atual = computed(() => {
+    const resposta = this.resposta();
+    return resposta?.pedido === this.pedido() ? resposta : null;
+  });
+
+  protected readonly estado = computed(() => {
+    const atual = this.atual();
+    return atual ? (atual.resumo ? 'conteudo' : 'erro') : 'carregando';
+  });
+  protected readonly resumo = computed(() => this.atual()?.resumo ?? null);
+
+  private readonly mesExibido = computed(
+    () => this.mesPedido() ?? this.resumo()?.mes ?? this.limites()?.mesAtual,
+  );
+  protected readonly titulo = computed(() => {
+    const mes = this.mesExibido();
+    return mes ? tituloDoMes(mes) : 'Finanças';
+  });
+  protected readonly nomeDoMes = computed(() => {
+    const resumo = this.resumo();
+    return resumo ? nomeDoMes(resumo.mes) : '';
+  });
+  protected readonly anuncio = computed(() => {
+    switch (this.estado()) {
+      case 'carregando':
+        return `Carregando ${this.titulo()}`;
+      case 'conteudo':
+        return `${this.titulo()} carregado`;
+      default:
+        return '';
+    }
+  });
+  protected readonly lancamentos = computed(
+    () => this.resumo()?.ultimosLancamentos.map(naTela) ?? [],
+  );
+
+  protected readonly podeVoltar = computed(() => {
+    const mes = this.mesExibido();
+    const primeiro = this.limites()?.primeiroMes;
+    return !!mes && !!primeiro && mes > primeiro;
+  });
+  protected readonly podeAvancar = computed(() => {
+    const mes = this.mesExibido();
+    const limite = this.limites()?.mesAtual;
+    return !!mes && !!limite && mes < limite;
+  });
+
+  protected mudar(passos: -1 | 1): void {
+    // O botão só é redesenhado depois; uma segunda ativação seguida chegaria aqui no limite.
+    if (!(passos < 0 ? this.podeVoltar() : this.podeAvancar())) {
+      return;
+    }
+    const novo = mesVizinho(this.mesExibido()!, passos);
+    // O mês atual fica fora do endereço: quem diz qual é ele é o backend.
+    this.irPara(novo === this.limites()?.mesAtual ? undefined : novo);
+  }
+
+  protected tentarDeNovo(): void {
+    // O botão some ao recarregar; sem isto o foco cairia no início da página.
+    this.cabecalho().focarTitulo();
+    this.tentativa.update((tentativa) => tentativa + 1);
+  }
+
+  private irPara(mes: string | undefined, replaceUrl = false): void {
+    void this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { mes: mes ?? null },
+      replaceUrl,
+    });
+  }
+}

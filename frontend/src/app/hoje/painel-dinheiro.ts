@@ -8,7 +8,8 @@ import { Link } from '../componentes/link';
 import { ValorEmDinheiro } from '../componentes/valor-em-dinheiro';
 import { VazioCompacto } from '../componentes/vazio-compacto';
 import { AREAS } from '../estrutura/areas';
-import { comoGasto, emReais, nomeDoMes } from '../financas/dinheiro';
+import { nomeDoMes } from '../formato/datas';
+import { comoGasto, emReais } from '../formato/dinheiro';
 import { Resumo } from '../financas/resumo';
 import { ResumoApi } from '../financas/resumo-api';
 import { ConteudoDoPainel } from './conteudo-do-painel';
@@ -55,7 +56,7 @@ export class PainelDinheiro implements OnInit {
     }
     estado.set('carregando');
     this.api
-      .doMesAtual()
+      .doMes()
       .pipe(takeUntilDestroyed(this.destruido))
       .subscribe({
         next: (resumo) => {

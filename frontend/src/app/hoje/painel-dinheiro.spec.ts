@@ -96,6 +96,28 @@ describe('Hoje: painel Dinheiro', () => {
     expect(linhas()).toEqual(['Restaurante − 9,00']);
   });
 
+  it('a última linha de gastos não tem divisória; as outras têm', async () => {
+    const { painel, responder } = await abrirHoje();
+
+    await responder(RESUMO);
+
+    const divisorias = [...painel().querySelectorAll('li')].map((linha) =>
+      linha.classList.contains('divisoria'),
+    );
+    expect(divisorias).toEqual([true, false]);
+  });
+
+  it('com `hoje` nulo, mostra o saldo e o link, sem gasto do dia nem vazio', async () => {
+    const { painel, responder, linhas, texto } = await abrirHoje();
+
+    await responder({ ...RESUMO, hoje: null });
+
+    expect(textoDe(painel().querySelector('app-valor-em-dinheiro'))).toBe('R$ 4.280 ,50');
+    expect(painel().querySelector('a[appLink]')).not.toBeNull();
+    expect(texto()).not.toMatch(/Gasto hoje|nenhum/i);
+    expect(linhas()).toEqual([]);
+  });
+
   it('a descrição é texto, nunca HTML', async () => {
     const { painel, responder, texto } = await abrirHoje();
     const descricao = '<img src=x onerror=alert(1)>';

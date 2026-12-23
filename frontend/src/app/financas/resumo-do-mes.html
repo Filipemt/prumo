@@ -1,0 +1,57 @@
+<ng-template #doSaldo>
+  <app-valor-em-dinheiro [tamanho]="larga() ? 'M' : 'G'" [valor]="resumo().saldo" />
+  <p class="detalhe">Em conta, sem o investido</p>
+</ng-template>
+<ng-template #doInvestido>
+  <app-valor-em-dinheiro [tamanho]="larga() ? 'M' : 'P'" [valor]="resumo().saldoInvestido" />
+  <p class="detalhe">{{ investido() }}</p>
+</ng-template>
+<ng-template #doGasto>
+  <app-valor-em-dinheiro [tamanho]="larga() ? 'M' : 'P'" [valor]="resumo().gastoDoMes" />
+  @if (hoje()) {
+    <p class="detalhe">{{ hoje() }}</p>
+  }
+</ng-template>
+
+<div class="resumos">
+  @if (larga()) {
+    <section appPainel tamanho="da-tela" aria-labelledby="financas-saldo">
+      <app-cabecalho-do-painel icone="carteira" titulo="Saldo" idDoTitulo="financas-saldo" />
+      <div class="valor"><ng-container [ngTemplateOutlet]="doSaldo" /></div>
+    </section>
+    <section appPainel tamanho="da-tela" aria-labelledby="financas-investido">
+      <app-cabecalho-do-painel
+        icone="investimento"
+        titulo="Saldo investido"
+        idDoTitulo="financas-investido"
+      />
+      <div class="valor"><ng-container [ngTemplateOutlet]="doInvestido" /></div>
+    </section>
+    <section appPainel tamanho="da-tela" aria-labelledby="financas-gasto">
+      <app-cabecalho-do-painel
+        icone="gasto"
+        titulo="Gasto do mês"
+        idDoTitulo="financas-gasto"
+        direita="texto"
+        [texto]="mes()"
+      />
+      <div class="valor"><ng-container [ngTemplateOutlet]="doGasto" /></div>
+    </section>
+  } @else {
+    <section appPainel tamanho="da-tela" aria-labelledby="financas-saldo">
+      <app-cabecalho-do-painel icone="carteira" titulo="Saldo" idDoTitulo="financas-saldo" />
+      <div class="valor"><ng-container [ngTemplateOutlet]="doSaldo" /></div>
+      <hr />
+      <div class="colunas">
+        <div class="coluna">
+          <h3 class="rotulo">Saldo investido</h3>
+          <ng-container [ngTemplateOutlet]="doInvestido" />
+        </div>
+        <div class="coluna">
+          <h3 class="rotulo">Gasto do mês</h3>
+          <ng-container [ngTemplateOutlet]="doGasto" />
+        </div>
+      </div>
+    </section>
+  }
+</div>

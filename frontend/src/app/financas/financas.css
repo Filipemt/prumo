@@ -1,0 +1,68 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* No celular, a "Troca de mês" fica à direita e abaixo do botão da conta, como no board. */
+app-cabecalho-de-tela {
+  margin-top: 24px;
+}
+
+app-troca-de-mes {
+  margin-left: auto;
+}
+
+/* No celular os painéis ficam a 16 px da borda; o cabeçalho, a 20 px, como o resto da moldura. */
+app-resumo-do-mes,
+app-carregando-financas,
+app-estado-de-erro,
+app-estado-vazio,
+.paineis {
+  margin-inline: -4px;
+}
+
+/* O erro é um cartão no meio; o vazio ocupa o lugar dos dois painéis. */
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+app-estado-vazio {
+  width: auto;
+  max-width: none;
+}
+
+section {
+  min-width: 0;
+}
+
+section.lancamentos {
+  gap: 4px;
+}
+
+.barras {
+  display: grid;
+  gap: 14px;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 28px;
+  }
+
+  app-cabecalho-de-tela {
+    margin-top: 0;
+  }
+
+  app-troca-de-mes {
+    margin-left: 0;
+  }
+
+  app-resumo-do-mes,
+  app-carregando-financas,
+  app-estado-vazio,
+  .paineis {
+    margin-inline: 0;
+  }
+}

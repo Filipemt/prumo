@@ -5,6 +5,13 @@ import { exigeSessao, revalidaSessao, somenteSemSessao } from './sessao/guardas'
 const paginaProvisoria = () =>
   import('./paginas/pagina-provisoria').then((m) => m.PaginaProvisoria);
 const hoje = () => import('./hoje/hoje').then((m) => m.Hoje);
+const financas = () => import('./financas/financas').then((m) => m.Financas);
+
+/** Áreas já construídas; as outras mostram a página provisória. */
+const TELAS: Record<string, typeof hoje | typeof financas> = {
+  [AREAS.hoje.caminho]: hoje,
+  [AREAS.financas.caminho]: financas,
+};
 
 export const routes: Routes = [
   {
@@ -24,7 +31,7 @@ export const routes: Routes = [
       pathMatch: 'full',
       title: `${titulo} · Prumo`,
       data: { titulo },
-      loadComponent: caminho === AREAS.hoje.caminho ? hoje : paginaProvisoria,
+      loadComponent: TELAS[caminho] ?? paginaProvisoria,
     })),
   },
   { path: '**', redirectTo: '' },

@@ -10,7 +10,15 @@ export type NomeDoIcone =
   | 'seta'
   | 'conta'
   | 'erro'
-  | 'tentar-de-novo';
+  | 'tentar-de-novo'
+  | 'chevron-esquerda'
+  | 'chevron-direita'
+  | 'carteira'
+  | 'investimento'
+  | 'gasto'
+  | 'categorias'
+  | 'lista'
+  | 'recibo';
 
 /**
  * Traçados do Penpot (caixa de 16 px, traço 1,5). `conta` e `erro` seguem o mesmo estilo: o
@@ -53,6 +61,31 @@ export type NomeDoIcone =
         }
         @case ('tentar-de-novo') {
           <path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3" />
+        }
+        @case ('chevron-esquerda') {
+          <path d="M10 3.5 5.5 8l4.5 4.5" />
+        }
+        @case ('chevron-direita') {
+          <path d="M6 3.5 10.5 8 6 12.5" />
+        }
+        @case ('carteira') {
+          <rect x="2" y="4" width="12" height="9" rx="2" />
+          <path d="M2 7h12" />
+        }
+        @case ('investimento') {
+          <path d="m2.5 11.5 4-4L9 10l4.5-4.5M10 5.5h3.5V9" />
+        }
+        @case ('gasto') {
+          <path d="M8 2.5v11M11 5H6.75a1.75 1.75 0 0 0 0 3.5h2.5a1.75 1.75 0 0 1 0 3.5H5" />
+        }
+        @case ('categorias') {
+          <path d="M2.5 4h7M2.5 8h11M2.5 12H7" />
+        }
+        @case ('lista') {
+          <path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01" />
+        }
+        @case ('recibo') {
+          <path d="M4 2h8v12l-2-1.25L8 14l-2-1.25L4 14zM6 5.5h4M6 8.5h4" />
         }
         @case ('erro') {
           <circle cx="8" cy="8" r="6.2" />
