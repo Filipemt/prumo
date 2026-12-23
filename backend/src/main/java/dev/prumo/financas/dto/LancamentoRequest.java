@@ -2,6 +2,7 @@ package dev.prumo.financas.dto;
 
 import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.TipoLancamento;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -19,6 +20,10 @@ public record LancamentoRequest(
         @Digits(
             integer = 12,
             fraction = 2,
+            message = "Use até 12 dígitos inteiros e 2 casas decimais.")
+        // Com expoente enorme a contagem de dígitos estoura o int e passa; a comparação, não.
+        @DecimalMax(
+            value = "999999999999.99",
             message = "Use até 12 dígitos inteiros e 2 casas decimais.")
         BigDecimal valor,
     Long categoriaId,

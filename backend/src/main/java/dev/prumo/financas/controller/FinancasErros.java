@@ -17,7 +17,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.core.JacksonException;
 
 /**
  * Problem Details em português, com os erros por campo. Vem antes do tratador padrão do Spring, e
@@ -44,7 +44,8 @@ class FinancasErros {
 
   @ExceptionHandler
   ProblemDetail corpoIlegivel(HttpMessageNotReadableException e, HttpServletRequest request) {
-    if (e.getCause() instanceof MismatchedInputException campo
+    // Qualquer falha de leitura que aponte um campo: tipo errado, ou número que o leitor recusa.
+    if (e.getCause() instanceof JacksonException campo
         && !campo.getPath().isEmpty()
         && campo.getPath().getFirst().getPropertyName() != null) {
       return campos(Map.of(campo.getPath().getFirst().getPropertyName(), VALOR_INVALIDO), request);

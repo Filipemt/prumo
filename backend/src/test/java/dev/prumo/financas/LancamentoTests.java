@@ -83,6 +83,20 @@ class LancamentoTests extends TesteDeFinancas {
   }
 
   @ParameterizedTest
+  @CsvSource({
+    "1e2147483647, Use até 12 dígitos inteiros e 2 casas decimais.",
+    "\"1e2147483647\", Use até 12 dígitos inteiros e 2 casas decimais.",
+    "1e999999999, Use até 12 dígitos inteiros e 2 casas decimais.",
+    "1e-2147483647, Use até 12 dígitos inteiros e 2 casas decimais.",
+    "1e2147483648, Valor inválido.",
+    "1e99999999999, Valor inválido."
+  })
+  @DisplayName("CA1: valor com expoente enorme é recusado no campo, sem erro 500")
+  void expoenteEnorme(String valor, String mensagem) {
+    assertErroNoCampo(dona.post(LANCAMENTOS, corpo("RECEITA", valor, null)), "valor", mensagem);
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = {"\"AJUSTE\"", "0", "null"})
   @DisplayName("CA1: tipo que não é um dos quatro nomes é recusado no campo")
   void tipoInvalido(String tipo) {
