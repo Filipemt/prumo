@@ -2,8 +2,6 @@ package dev.prumo.financas.dto;
 
 import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.TipoLancamento;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -14,17 +12,8 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record LancamentoRequest(
     @NotNull(message = "Informe o tipo.") TipoLancamento tipo,
-    // 12 inteiros e 2 casas: o que cabe em numeric(14,2).
-    @NotNull(message = "Informe o valor.")
+    @ValorDeLancamento
         @Positive(message = "O valor deve ser maior que zero.")
-        @Digits(
-            integer = 12,
-            fraction = 2,
-            message = "Use até 12 dígitos inteiros e 2 casas decimais.")
-        // Com expoente enorme a contagem de dígitos estoura o int e passa; a comparação, não.
-        @DecimalMax(
-            value = "999999999999.99",
-            message = "Use até 12 dígitos inteiros e 2 casas decimais.")
         @JsonDeserialize(using = NumeroDeserializer.class)
         BigDecimal valor,
     Long categoriaId,
