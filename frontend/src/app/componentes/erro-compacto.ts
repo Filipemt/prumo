@@ -27,6 +27,7 @@ import { Link } from './link';
   styles: `
     :host {
       display: grid;
+      align-content: start;
       justify-items: center;
       gap: 10px;
       padding-block: 16px;

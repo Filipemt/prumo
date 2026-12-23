@@ -101,3 +101,13 @@ test('na falha, o nome do painel é só para o leitor de tela', async ({ page })
 
   expect((await contexto.boundingBox())!.width).toBeLessThanOrEqual(1);
 });
+
+test('no computador, a falha fica no topo do painel, como no design', async ({ page }) => {
+  await abrirHoje(page, COMPUTADOR, 500);
+  const titulo = (await painel(page).getByRole('heading').boundingBox())!;
+
+  const botao = (await painel(page).getByRole('button').boundingBox())!;
+
+  // Cabeçalho, 16 px de respiro e o bloco de 74 px do "Erro compacto".
+  expect(botao.y + botao.height - (titulo.y + titulo.height)).toBeLessThan(110);
+});
