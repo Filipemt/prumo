@@ -56,9 +56,7 @@ public class ResumoService {
   }
 
   private void conferir(YearMonth mes, YearMonth mesAtual) {
-    if (mes.getYear() < Calendario.DATA_MINIMA.getYear()) {
-      throw new CamposInvalidosException(Map.of("mes", "Valor inválido."));
-    }
+    Calendario.conferirMinimo(mes);
     if (mes.isAfter(mesAtual)) {
       throw new CamposInvalidosException(Map.of("mes", "O mês não pode ser futuro."));
     }

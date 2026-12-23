@@ -71,7 +71,8 @@ public class LancamentoService {
   }
 
   public Pagina<Lancamento> listar(long dono, YearMonth mes, int pagina, int tamanho) {
-    if (mes.getYear() < Calendario.DATA_MINIMA.getYear() || mes.getYear() > ULTIMO_ANO) {
+    Calendario.conferirMinimo(mes);
+    if (mes.getYear() > ULTIMO_ANO) {
       throw new CamposInvalidosException(Map.of("mes", "Valor inválido."));
     }
     return new Pagina<>(
