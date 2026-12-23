@@ -1,11 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 import { Icone } from './icone';
 
-/** Componente "Link" do design, sobre o próprio link. Só o ícone no fim é usado. */
+/** Componente "Link" do design, sobre o próprio link. Só a variante com o ícone no fim é usada. */
 @Component({
   selector: 'a[appLink]',
   imports: [Icone],
-  host: { '[class.icone-no-fim]': "icone() === 'fim'" },
   template: '<ng-content /><app-icone nome="seta" />',
   styles: `
     :host {
@@ -19,6 +18,4 @@ import { Icone } from './icone';
     }
   `,
 })
-export class Link {
-  readonly icone = input<'fim'>('fim');
-}
+export class Link {}
