@@ -1,4 +1,5 @@
 import { Page, Request, Route, expect, test } from '@playwright/test';
+import type { Resumo } from '../src/app/financas/resumo';
 import { RESUMO, URL_DO_RESUMO, gasto } from '../src/app/testes/resumo';
 import {
   abrirFinancas,
@@ -19,7 +20,7 @@ const JA_GRAVADO =
 async function abrirPerdendoAResposta(page: Page) {
   const gravados = new Map<string, string>();
   const chaves: string[] = [];
-  let resumo = RESUMO;
+  let resumo: Resumo = RESUMO;
   const escrita = (rota: Route, pedido: Request) => {
     const chave = pedido.headers()['idempotency-key'];
     const corpo = pedido.postData()!;
