@@ -1,6 +1,13 @@
 import { Page, expect, test } from '@playwright/test';
 import type { Resumo } from '../src/app/financas/resumo';
-import { MES_PASSADO, RESUMO, URL_DO_RESUMO, gasto, lancamento } from '../src/app/testes/resumo';
+import {
+  MES_PASSADO,
+  MES_SEM_LANCAMENTOS,
+  RESUMO,
+  URL_DO_RESUMO,
+  gasto,
+  lancamento,
+} from '../src/app/testes/resumo';
 import { simularSessao } from './sessao-simulada';
 
 const CELULAR = { width: 390, height: 844 };
@@ -101,6 +108,21 @@ test('a descrição longa para na segunda linha, como no "Texto longo"', async (
 
   expect((await descricao.boundingBox())!.height).toBeLessThan(40);
 });
+
+for (const largura of [390, 900, 1100, 1360]) {
+  test(`CA8: em ${largura} px, o vazio tem as mesmas bordas dos painéis de cima`, async ({
+    page,
+  }) => {
+    await abrir(page, { width: largura, height: 900 }, MES_SEM_LANCAMENTOS);
+    const bordas = async (seletor: string) => {
+      const caixa = (await tela(page).locator(seletor).boundingBox())!;
+      return [caixa.x, caixa.x + caixa.width];
+    };
+    await expect(tela(page).locator('app-estado-vazio')).toBeVisible();
+
+    expect(await bordas('app-estado-vazio')).toEqual(await bordas('app-resumo-do-mes'));
+  });
+}
 
 for (const [tema, gastoCor, receitaCor, textoCor] of [
   ['light', 'rgb(179, 38, 30)', 'rgb(29, 122, 70)', 'rgb(11, 11, 11)'],

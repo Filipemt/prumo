@@ -61,6 +61,7 @@ section.lancamentos {
 
   app-resumo-do-mes,
   app-carregando-financas,
+  app-estado-vazio,
   .paineis {
     margin-inline: 0;
   }
