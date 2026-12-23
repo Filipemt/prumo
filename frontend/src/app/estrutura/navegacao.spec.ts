@@ -44,7 +44,7 @@ describe('Navegação', () => {
     ['/tarefas', 'Tarefas'],
     ['/agenda', 'Agenda'],
   ]) {
-    const tela = url === '/' ? 'a tela Hoje' : 'a página provisória';
+    const tela = url === '/' ? 'a tela Hoje' : 'o título da área';
     it(`CA8: em ${url} mostra ${tela} e marca a área atual`, async () => {
       const app = await entrarEm(url);
 
