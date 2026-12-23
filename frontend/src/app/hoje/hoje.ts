@@ -1,21 +1,17 @@
-import { Component, WritableSignal, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
 import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
 import { Painel } from '../componentes/painel';
 import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 import { dataPorExtenso, saudacao } from './data-e-saudacao';
-import { PAINEIS, PainelDeHoje } from './paineis';
+import { PainelDinheiro } from './painel-dinheiro';
+import { PAINEIS, PainelNaTela } from './paineis';
 import { RELOGIO } from './relogio';
-
-/** Cada área liga aqui a própria carga, escrevendo no `estado`. */
-export interface PainelNaTela extends PainelDeHoje {
-  estado: WritableSignal<EstadoDoPainel>;
-}
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */
 @Component({
   selector: 'app-hoje',
-  imports: [CabecalhoDeTela, CabecalhoDoPainel, ConteudoDoPainel, Painel],
+  imports: [CabecalhoDeTela, CabecalhoDoPainel, ConteudoDoPainel, Painel, PainelDinheiro],
   templateUrl: './hoje.html',
   styleUrl: './hoje.css',
 })
