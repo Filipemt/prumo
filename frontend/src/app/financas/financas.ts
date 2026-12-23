@@ -171,12 +171,22 @@ export class Financas {
     origem: HTMLElement;
   } | null>(null);
   private devolverFoco = false;
+  /** O que acabou de ser gravado, à espera de a folha sair para ser anunciado. */
+  protected gravacao = '';
+  /** Vale para o mês em que se gravou; trocar de mês volta ao anúncio da tela. */
+  private readonly anunciado = signal<{ texto: string; pedido: Pedido } | null>(null);
+  protected readonly confirmacao = computed(() => {
+    const anunciado = this.anunciado();
+    return anunciado?.pedido === this.pedido() ? anunciado.texto : '';
+  });
 
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.abrirFormulario(null, origem));
   }
 
   protected abrirFormulario(lancamento: Lancamento | null, origem: HTMLElement): void {
+    this.gravacao = '';
+    this.anunciado.set(null);
     this.formulario.set({ lancamento, origem });
   }
 
@@ -188,9 +198,17 @@ export class Financas {
     this.formulario.set(null);
     this.devolverFoco = true;
     // Só depois de a folha sair: enquanto ela está aberta, o resto da página não aceita foco.
-    afterNextRender(() => (origem.isConnected ? origem.focus() : this.cabecalho().focarTitulo()), {
-      injector: this.injetor,
-    });
+    afterNextRender(
+      () => {
+        this.anunciado.set({ texto: this.gravacao, pedido: this.pedido() });
+        if (origem.isConnected) {
+          origem.focus();
+        } else {
+          this.cabecalho().focarTitulo();
+        }
+      },
+      { injector: this.injetor },
+    );
   }
 
   /** A linha que abriu o formulário pode sumir com os valores novos; o foco vai ao título. */

@@ -16,7 +16,7 @@
     Lançar
   </button>
 </app-cabecalho-de-tela>
-<p class="so-leitor" aria-live="polite" aria-atomic="true">{{ anuncio() }}</p>
+<p class="so-leitor" aria-live="polite" aria-atomic="true">{{ confirmacao() || anuncio() }}</p>
 <!-- Com o formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
 @if (!formulario()) {
   <app-envios-falhos (dispensado)="focarTitulo()" />
@@ -114,5 +114,9 @@
 }
 
 @if (formulario(); as aberto) {
-  <app-formulario-do-lancamento [lancamento]="aberto.lancamento" (fechado)="fecharFormulario()" />
+  <app-formulario-do-lancamento
+    [lancamento]="aberto.lancamento"
+    (gravado)="gravacao = $event"
+    (fechado)="fecharFormulario()"
+  />
 }

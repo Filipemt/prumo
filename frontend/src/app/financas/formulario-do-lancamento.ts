@@ -63,6 +63,8 @@ export class FormularioDoLancamento implements OnInit {
   /** `null` para lançar um novo. */
   readonly lancamento = input.required<Lancamento | null>();
   readonly fechado = output();
+  /** Diz o que foi gravado, antes de `fechado`. */
+  readonly gravado = output<string>();
 
   private readonly api = inject(LancamentosApi);
   private readonly relogio = inject(RELOGIO);
@@ -186,6 +188,7 @@ export class FormularioDoLancamento implements OnInit {
   }
 
   private enviar(escrita: Observable<unknown>, envio: Envio): void {
+    const { acao } = envio;
     // Os campos ficam parados durante o envio; o foco sai deles antes, para não se perder.
     this.elemento.nativeElement.querySelector<HTMLElement>('.principal')?.focus();
     this.enviando.set(true);
@@ -193,6 +196,7 @@ export class FormularioDoLancamento implements OnInit {
     escrita.subscribe({
       next: () => {
         if (this.aberto) {
+          this.gravado.emit(acao === 'salvar' ? 'Lançamento salvo' : 'Lançamento excluído');
           this.fechado.emit();
         }
       },
