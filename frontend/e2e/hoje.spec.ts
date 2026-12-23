@@ -143,3 +143,27 @@ test('CA4: no celular, o link do painel Tarefas não cobre o "Tentar de novo"', 
   );
   await expect(page).toHaveURL(/\/$/);
 });
+
+for (const tela of [CELULAR, { width: 844, height: 390 }]) {
+  test(`em ${tela.width}x${tela.height}, o foco por Tab nunca fica atrás da barra inferior`, async ({
+    page,
+  }) => {
+    await abrirHoje(page, tela);
+    await expect(painel(page, 'Tarefas')).toBeVisible();
+    for (const indice of [0, 1, 2]) {
+      await simularFalha(page, indice);
+    }
+    const barra = (await page.locator('app-barra-inferior').boundingBox())!;
+
+    for (const titulo of ['Agenda', 'Tarefas', 'Treino de hoje']) {
+      const botao = painel(page, titulo).getByRole('button', { name: 'Tentar de novo' });
+      for (let passo = 0; passo < 20; passo++) {
+        if (await botao.evaluate((alvo) => alvo === document.activeElement)) break;
+        await page.keyboard.press('Tab');
+      }
+      await expect(botao).toBeFocused();
+      const caixa = (await botao.boundingBox())!;
+      expect(caixa.y + caixa.height).toBeLessThanOrEqual(barra.y);
+    }
+  });
+}

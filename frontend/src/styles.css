@@ -71,6 +71,13 @@
   }
 }
 
+/* A barra inferior fica por cima da página: sem a folga, o controle com foco some atrás dela. */
+@media (width < 900px) {
+  html {
+    scroll-padding-bottom: 96px;
+  }
+}
+
 *,
 *::before,
 *::after {
