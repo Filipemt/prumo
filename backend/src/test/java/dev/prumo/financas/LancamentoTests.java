@@ -97,6 +97,15 @@ class LancamentoTests extends TesteDeFinancas {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {"1.5", "1.0", "1e0"})
+  @DisplayName("CA2: identificador de categoria fracionário é recusado, sem arredondar")
+  void categoriaFracionaria(String id) {
+    String corpo = "{\"tipo\":\"GASTO\",\"valor\":1,\"categoriaId\":%s}".formatted(id);
+
+    assertErroNoCampo(dona.post(LANCAMENTOS, corpo), "categoriaId", "Valor inválido.");
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = {"\"AJUSTE\"", "0", "null"})
   @DisplayName("CA1: tipo que não é um dos quatro nomes é recusado no campo")
   void tipoInvalido(String tipo) {

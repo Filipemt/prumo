@@ -14,6 +14,9 @@ spring:
     problemdetails:
       enabled: true
   jackson:
+    deserialization:
+      # Sem isto, "categoriaId": 1.5 viraria 1.
+      accept-float-as-int: false
     datatype:
       enum:
         # Sem isto, "tipo": 0 seria aceito como o primeiro valor do enum.
