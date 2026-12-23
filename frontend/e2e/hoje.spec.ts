@@ -100,6 +100,19 @@ test('CA3: no computador não há ação nos painéis', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Ver tarefas' })).toBeHidden();
 });
 
+for (const [tela, margem] of [
+  [CELULAR, '18px'],
+  [COMPUTADOR, '24px'],
+] as const) {
+  test(`CA6: em ${tela.width} px os painéis têm a margem interna do design`, async ({ page }) => {
+    await abrirHoje(page, tela);
+
+    for (const titulo of TITULOS) {
+      await expect(painel(page, titulo)).toHaveCSS('padding', margem);
+    }
+  });
+}
+
 /**
  * Simula a falha de um painel pelo depurador do servidor de desenvolvimento (`window.ng`). Cada
  * toque em "Tentar de novo" fica contado em `window.tentativas`.

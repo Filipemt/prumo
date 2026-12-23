@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Icone } from '../componentes/icone';
 import { textoDe } from '../testes/texto';
 import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 
@@ -32,5 +34,15 @@ describe('Conteúdo do painel', () => {
     }
     expect(await visivel('conteudo')).toBe(true);
     expect(textoDe(tela.querySelector('[role=status]'))).toBe('Dinheiro: carregado');
+  });
+
+  it('"Tentar de novo" tem o ícone do design', async () => {
+    const fixture = TestBed.createComponent(AreaDeTeste);
+    fixture.componentInstance.estado.set({ tentarDeNovo: () => undefined });
+    await fixture.whenStable();
+
+    const icone = fixture.debugElement.query(By.css('button')).query(By.directive(Icone));
+
+    expect((icone.componentInstance as Icone).nome()).toBe('tentar-de-novo');
   });
 });
