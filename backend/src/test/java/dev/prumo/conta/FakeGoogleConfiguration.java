@@ -8,7 +8,7 @@ import org.springframework.security.oauth2.client.registration.InMemoryClientReg
 
 /** Aponta o cliente OIDC para o provedor local; o resto da configuração é o de produção. */
 @TestConfiguration(proxyBeanMethods = false)
-class FakeGoogleConfiguration {
+public class FakeGoogleConfiguration {
 
   @Bean
   @Primary

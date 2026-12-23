@@ -1,0 +1,73 @@
+package dev.prumo.financas.controller;
+
+import dev.prumo.financas.dto.CategoriaResponse;
+import dev.prumo.financas.dto.LancamentoComTotaisResponse;
+import dev.prumo.financas.dto.LancamentoRequest;
+import dev.prumo.financas.dto.LancamentoResponse;
+import dev.prumo.financas.dto.ListagemRequest;
+import dev.prumo.financas.dto.PaginaResponse;
+import dev.prumo.financas.dto.TotaisResponse;
+import dev.prumo.financas.service.LancamentoService;
+import jakarta.validation.Valid;
+import java.security.Principal;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** O dono vem sempre da sessão: o nome do usuário autenticado é o identificador dele. */
+@RestController
+@RequestMapping("/api/financas")
+class LancamentoController {
+
+  private final LancamentoService service;
+
+  LancamentoController(LancamentoService service) {
+    this.service = service;
+  }
+
+  @GetMapping("/categorias")
+  List<CategoriaResponse> categorias() {
+    return service.categorias().stream().map(CategoriaResponse::de).toList();
+  }
+
+  @PostMapping("/lancamentos")
+  @ResponseStatus(HttpStatus.CREATED)
+  LancamentoComTotaisResponse criar(
+      Principal usuario, @Valid @RequestBody LancamentoRequest pedido) {
+    return LancamentoComTotaisResponse.de(service.criar(dono(usuario), pedido.dados()));
+  }
+
+  @GetMapping("/lancamentos")
+  PaginaResponse listar(Principal usuario, @Valid ListagemRequest pedido) {
+    return PaginaResponse.de(
+        service.listar(dono(usuario), pedido.mes(), pedido.pagina(), pedido.tamanho()));
+  }
+
+  @GetMapping("/lancamentos/{id}")
+  LancamentoResponse ler(Principal usuario, @PathVariable long id) {
+    return LancamentoResponse.de(service.buscar(dono(usuario), id));
+  }
+
+  @PutMapping("/lancamentos/{id}")
+  LancamentoComTotaisResponse editar(
+      Principal usuario, @PathVariable long id, @Valid @RequestBody LancamentoRequest pedido) {
+    return LancamentoComTotaisResponse.de(service.editar(dono(usuario), id, pedido.dados()));
+  }
+
+  @DeleteMapping("/lancamentos/{id}")
+  TotaisResponse excluir(Principal usuario, @PathVariable long id) {
+    return TotaisResponse.de(service.excluir(dono(usuario), id));
+  }
+
+  private static long dono(Principal usuario) {
+    return Long.parseLong(usuario.getName());
+  }
+}

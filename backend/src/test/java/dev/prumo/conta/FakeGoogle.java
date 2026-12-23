@@ -31,12 +31,12 @@ import java.util.stream.Collectors;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 
 /** Provedor OIDC local no lugar do Google: assina o ID token e confere o PKCE. */
-final class FakeGoogle {
+public final class FakeGoogle {
 
   static final String ASSINATURA_FORJADA = "assinatura_forjada";
   static final String ACCESS_TOKEN = "access-token-falso-do-google";
   static final String REFRESH_TOKEN = "refresh-token-falso-do-google";
-  static final FakeGoogle INSTANCE = new FakeGoogle();
+  public static final FakeGoogle INSTANCE = new FakeGoogle();
 
   private final Map<String, Grant> grants = new ConcurrentHashMap<>();
   private final RSAKey key;
@@ -71,7 +71,7 @@ final class FakeGoogle {
   }
 
   /** Percorre início, consentimento simulado e callback com a identidade informada. */
-  HttpResponse<String> login(TestBrowser browser, Map<String, Object> claims) {
+  public HttpResponse<String> login(TestBrowser browser, Map<String, Object> claims) {
     Map<String, String> query = start(browser);
     String code = UUID.randomUUID().toString();
     grants.put(code, new Grant(claims, query.get("nonce"), query.get("code_challenge")));
@@ -87,7 +87,7 @@ final class FakeGoogle {
     return parse(location.substring(location.indexOf('?') + 1));
   }
 
-  static Map<String, Object> conta(String email, String nome) {
+  public static Map<String, Object> conta(String email, String nome) {
     return Map.of("sub", "sub-" + email, "email", email, "email_verified", true, "name", nome);
   }
 
