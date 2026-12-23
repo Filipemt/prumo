@@ -12,13 +12,7 @@ import { LancamentosApi } from './lancamentos-api';
   imports: [Alerta, Link],
   template: `
     @if (falhas().length) {
-      <app-alerta>
-        <ul>
-          @for (falha of falhas(); track $index) {
-            <li>{{ falha }}</li>
-          }
-        </ul>
-        <p>Confira a lista antes de lançar de novo.</p>
+      <app-alerta [titulo]="falhas()" texto="Confira a lista antes de lançar de novo.">
         <button appLink icone="nenhum" type="button" (click)="dispensar()">Dispensar</button>
       </app-alerta>
     }
@@ -28,14 +22,10 @@ import { LancamentosApi } from './lancamentos-api';
       display: contents;
     }
 
-    ul {
-      list-style: none;
-    }
-
     button {
       min-height: var(--alvo-toque);
       margin-bottom: -12px;
-      color: inherit;
+      color: var(--cor-perigo);
       font-size: inherit;
       text-decoration: underline;
     }

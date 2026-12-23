@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Alerta } from '../componentes/alerta';
+import { Alerta, Aviso } from '../componentes/alerta';
 import { Botao } from '../componentes/botao';
 import { CampoDeSelecao } from '../componentes/campo-de-selecao';
 import { CampoDeTexto } from '../componentes/campo-de-texto';
@@ -82,7 +82,7 @@ export class FormularioDoLancamento implements OnInit {
   protected readonly hoje = signal(hojeEmSaoPaulo(this.relogio()));
   protected readonly rascunho = signal<Rascunho>(rascunhoDe(null, this.hoje()));
   protected readonly erros = signal<ErrosDoRascunho>({});
-  protected readonly aviso = signal('');
+  protected readonly aviso = signal<Aviso | null>(null);
   protected readonly sumiu = signal(false);
   /** O pedido em curso, se houver: é ele que dá o texto do botão. */
   protected readonly enviando = signal<Envio['acao'] | null>(null);
@@ -154,7 +154,7 @@ export class FormularioDoLancamento implements OnInit {
       return;
     }
     const conferido = conferir(this.rascunho(), this.atualizarHoje());
-    this.aviso.set('');
+    this.aviso.set(null);
     if ('erros' in conferido) {
       this.apontar(conferido.erros);
       return;
@@ -171,13 +171,13 @@ export class FormularioDoLancamento implements OnInit {
   }
 
   protected pedirExclusao(): void {
-    this.aviso.set('');
+    this.aviso.set(null);
     this.confirmando.set(true);
     this.focar('.voltar');
   }
 
   protected voltar(): void {
-    this.aviso.set('');
+    this.aviso.set(null);
     this.confirmando.set(false);
     this.focar('.excluir');
   }
@@ -187,7 +187,7 @@ export class FormularioDoLancamento implements OnInit {
     if (this.enviando() || !gravado) {
       return;
     }
-    this.aviso.set('');
+    this.aviso.set(null);
     this.enviar(this.api.excluir(gravado.id), { acao: 'excluir', qual: nomeDoEnvio(gravado) });
   }
 
@@ -234,8 +234,11 @@ export class FormularioDoLancamento implements OnInit {
     const falha = falhaDeGravacao(
       erro,
       incerta
-        ? `Não houve confirmação ao ${acao}. Tente de novo ou feche e confira a lista.`
-        : `Não foi possível ${acao}. Verifique a conexão e tente de novo.`,
+        ? {
+            titulo: `Não houve confirmação ao ${acao}.`,
+            texto: 'Tente de novo ou feche e confira a lista.',
+          }
+        : { titulo: `Não foi possível ${acao}.`, texto: 'Verifique a conexão e tente de novo.' },
     );
     this.enviando.set(null);
     this.sumiu.set(falha.sumiu);

@@ -1,8 +1,8 @@
 <app-folha-inferior [titulo]="titulo()" [texto]="texto()" (fechar)="sair()">
   @if (aviso() || falhas().length) {
     <div class="avisos">
-      @if (aviso()) {
-        <app-alerta>{{ aviso() }}</app-alerta>
+      @if (aviso(); as aviso) {
+        <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
       }
       <app-envios-falhos (dispensado)="focarNaFolha()" />
     </div>
@@ -66,8 +66,7 @@
             (valorChange)="mudar('categoriaId', $event)"
           />
           @if (semCategorias()) {
-            <app-alerta>
-              Não foi possível carregar as categorias.
+            <app-alerta titulo="Não foi possível carregar as categorias.">
               <button appLink icone="nenhum" type="button" (click)="carregarCategorias()">
                 Tentar de novo
               </button>

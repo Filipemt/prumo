@@ -36,8 +36,7 @@ fieldset {
 
 app-alerta button {
   min-height: var(--alvo-toque);
-  margin-left: 4px;
-  color: inherit;
+  color: var(--cor-perigo);
   font-size: inherit;
   text-decoration: underline;
 }
