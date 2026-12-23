@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { Provider, signal } from '@angular/core';
 import type { Resumo } from '../financas/resumo';
 import { TELA_LARGA } from '../tela/tela-larga';
 import { Aplicacao } from './montar';
@@ -8,8 +8,8 @@ import { textoDe } from './texto';
 export const INDISPONIVEL = { status: 500, statusText: 'Internal Server Error' };
 
 /** Finanças aberta em `url`, com a primeira consulta ainda sem resposta. */
-export async function abrirFinancas(url = '/financas', telaLarga = true) {
-  const app = new Aplicacao([{ provide: TELA_LARGA, useValue: signal(telaLarga) }]);
+export async function abrirFinancas(url = '/financas', telaLarga = true, dubles: Provider[] = []) {
+  const app = new Aplicacao([{ provide: TELA_LARGA, useValue: signal(telaLarga) }, ...dubles]);
   app.abrir(url);
   await app.comSessao();
   const tela = () => app.elemento('app-financas')!;

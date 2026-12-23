@@ -13,6 +13,11 @@ app-troca-de-mes {
   margin-left: auto;
 }
 
+/* No celular o "Lançar" fica no painel do saldo, como no board. */
+.lancar-no-cabecalho {
+  display: none;
+}
+
 /* No celular os painéis ficam a 16 px da borda; o cabeçalho, a 20 px, como o resto da moldura. */
 app-resumo-do-mes,
 app-carregando-financas,
@@ -31,6 +36,10 @@ app-estado-de-erro {
 app-estado-vazio {
   width: auto;
   max-width: none;
+}
+
+app-alerta {
+  flex: none;
 }
 
 section {
@@ -57,6 +66,11 @@ section.lancamentos {
 
   app-troca-de-mes {
     margin-left: 0;
+  }
+
+  .lancar-no-cabecalho {
+    display: inline-flex;
+    margin-left: auto;
   }
 
   app-resumo-do-mes,

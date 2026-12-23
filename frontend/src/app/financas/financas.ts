@@ -1,8 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { Alerta } from '../componentes/alerta';
 import { BarraDeCategoria } from '../componentes/barra-de-categoria';
 import { Botao } from '../componentes/botao';
 import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
@@ -15,10 +25,13 @@ import { TrocaDeMes } from '../componentes/troca-de-mes';
 import { VazioCompacto } from '../componentes/vazio-compacto';
 import { ehMes, mesVizinho, nomeDoMes, tituloDoMes } from '../formato/datas';
 import { emReais } from '../formato/dinheiro';
+import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
 import { TELA_LARGA } from '../tela/tela-larga';
 import { CarregandoFinancas } from './carregando-financas';
+import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
-import { Resumo } from './resumo';
+import { LancamentosApi } from './lancamentos-api';
+import { Lancamento, Resumo } from './resumo';
 import { ResumoApi } from './resumo-api';
 import { ResumoDoMes } from './resumo-do-mes';
 
@@ -31,6 +44,7 @@ interface Pedido {
 @Component({
   selector: 'app-financas',
   imports: [
+    Alerta,
     BarraDeCategoria,
     Botao,
     CabecalhoDeTela,
@@ -38,6 +52,7 @@ interface Pedido {
     CarregandoFinancas,
     EstadoDeErro,
     EstadoVazio,
+    FormularioDoLancamento,
     LinhaDeLancamento,
     Painel,
     ResumoDoMes,
@@ -49,6 +64,8 @@ interface Pedido {
 })
 export class Financas {
   private readonly api = inject(ResumoApi);
+  private readonly lancamentosApi = inject(LancamentosApi);
+  private readonly injetor = inject(Injector);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   protected readonly larga = inject(TELA_LARGA);
@@ -69,12 +86,24 @@ export class Financas {
   /** Até onde dá para navegar, pela última resposta. */
   private readonly limites = signal<Pick<Resumo, 'mesAtual' | 'primeiroMes'> | null>(null);
 
+  /**
+   * Depois de gravar, o mesmo pedido é feito de novo. Como é o mesmo, a tela atual fica até a
+   * resposta chegar e é trocada inteira, de uma vez.
+   */
+  private readonly consulta = computed(() => ({
+    pedido: this.pedido(),
+    versao: this.lancamentosApi.versao(),
+  }));
+
   /** Um pedido novo cancela o anterior. */
   private readonly resposta = toSignal(
-    toObservable(this.pedido).pipe(
-      switchMap((pedido) =>
+    toObservable(this.consulta).pipe(
+      switchMap(({ pedido }) =>
         this.api.doMes(pedido.mes).pipe(
-          tap((resumo) => this.limites.set(resumo)),
+          tap((resumo) => {
+            this.limites.set(resumo);
+            this.reporFocoPerdido();
+          }),
           map((resumo) => ({ pedido, resumo })),
           catchError((erro: HttpErrorResponse) => {
             // Mês que o backend recusa (futuro, por exemplo): não adianta tentar de novo.
@@ -135,6 +164,53 @@ export class Financas {
     const limite = this.limites()?.mesAtual;
     return !!mes && !!limite && mes < limite;
   });
+
+  /** O formulário aberto e o botão que o abriu. */
+  protected readonly formulario = signal<{
+    lancamento: Lancamento | null;
+    origem: HTMLElement;
+  } | null>(null);
+  protected readonly falhaTardia = this.lancamentosApi.falhaTardia;
+  private devolverFoco = false;
+
+  constructor() {
+    this.lancamentosApi.esquecerFalha();
+    inject(AcaoDeAdicionar).usar((origem) => this.abrirFormulario(null, origem));
+  }
+
+  protected abrirFormulario(lancamento: Lancamento | null, origem: HTMLElement): void {
+    this.lancamentosApi.esquecerFalha();
+    this.formulario.set({ lancamento, origem });
+  }
+
+  protected fecharFormulario(): void {
+    const origem = this.formulario()?.origem;
+    if (!origem) {
+      return;
+    }
+    this.formulario.set(null);
+    this.devolverFoco = true;
+    // Só depois de a folha sair: enquanto ela está aberta, o resto da página não aceita foco.
+    afterNextRender(() => (origem.isConnected ? origem.focus() : this.cabecalho().focarTitulo()), {
+      injector: this.injetor,
+    });
+  }
+
+  /** A linha que abriu o formulário pode sumir com os valores novos; o foco vai ao título. */
+  private reporFocoPerdido(): void {
+    if (!this.devolverFoco) {
+      return;
+    }
+    this.devolverFoco = false;
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) {
+          this.cabecalho().focarTitulo();
+        }
+      },
+      { injector: this.injetor },
+    );
+  }
 
   protected mudar(passos: -1 | 1): void {
     // O botão só é redesenhado depois; uma segunda ativação seguida chegaria aqui no limite.

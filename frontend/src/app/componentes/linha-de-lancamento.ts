@@ -1,36 +1,59 @@
-import { Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, output } from '@angular/core';
 import { Etiqueta } from './etiqueta';
 
 export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
 
 /**
  * Componente "Linha de lançamento" do design. Variante é o "Tipo", que dá a cor do valor e a da
- * etiqueta; o gasto não tem etiqueta.
+ * etiqueta; o gasto não tem etiqueta. Com `acionavel`, a linha inteira é um botão.
  */
 @Component({
   selector: 'li[appLinhaDeLancamento]',
-  imports: [Etiqueta],
+  imports: [Etiqueta, NgTemplateOutlet],
   host: { '[class]': 'tipo()' },
   template: `
-    <div class="texto">
-      <p class="descricao" [title]="descricao()">{{ descricao() }}</p>
-      <p class="detalhes">
-        @if (etiqueta(); as tipoDaEtiqueta) {
-          <app-etiqueta [tipo]="tipoDaEtiqueta" [rotulo]="rotuloDaEtiqueta()" />
-        }
-        <span>{{ detalhes() }}</span>
-      </p>
-    </div>
-    <p class="valor">{{ valor() }}</p>
+    <ng-template #conteudo>
+      <span class="texto">
+        <span class="descricao" [title]="descricao()">{{ descricao() }}</span>
+        <span class="detalhes">
+          @if (etiqueta(); as tipoDaEtiqueta) {
+            <app-etiqueta [tipo]="tipoDaEtiqueta" [rotulo]="rotuloDaEtiqueta()" />
+          }
+          <span>{{ detalhes() }}</span>
+        </span>
+      </span>
+      <span class="valor">{{ valor() }}</span>
+    </ng-template>
+    @if (acionavel()) {
+      <button type="button" class="conteudo" (click)="acionar.emit($any($event.currentTarget))">
+        <ng-container [ngTemplateOutlet]="conteudo" />
+      </button>
+    } @else {
+      <div class="conteudo">
+        <ng-container [ngTemplateOutlet]="conteudo" />
+      </div>
+    }
   `,
   styles: `
     :host {
+      list-style: none;
+    }
+
+    .conteudo {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 4px 16px;
-      padding-block: 12px;
-      list-style: none;
+      width: 100%;
+      padding: 12px 0;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      color: inherit;
+      text-align: left;
     }
 
     /* O "Fio" do design, entre uma linha e outra. */
@@ -88,6 +111,9 @@ export class LinhaDeLancamento {
   readonly detalhes = input.required<string>();
   readonly valor = input.required<string>();
   readonly rotuloDaEtiqueta = input('');
+  readonly acionavel = input(false);
+  /** Leva o botão, para o foco voltar a ele. */
+  readonly acionar = output<HTMLElement>();
 
   protected readonly etiqueta = computed(() => {
     const tipo = this.tipo();

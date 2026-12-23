@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { Botao } from '../componentes/botao';
 import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
 import { Painel } from '../componentes/painel';
 import { ValorEmDinheiro } from '../componentes/valor-em-dinheiro';
@@ -11,12 +12,14 @@ import { Resumo } from './resumo';
 /** Saldo, saldo investido e gasto do mês: três painéis no computador, um só no celular. */
 @Component({
   selector: 'app-resumo-do-mes',
-  imports: [CabecalhoDoPainel, NgTemplateOutlet, Painel, ValorEmDinheiro],
+  imports: [Botao, CabecalhoDoPainel, NgTemplateOutlet, Painel, ValorEmDinheiro],
   templateUrl: './resumo-do-mes.html',
   styleUrl: './resumo-do-mes.css',
 })
 export class ResumoDoMes {
   readonly resumo = input.required<Resumo>();
+  /** Leva o botão tocado, para o foco voltar a ele. */
+  readonly lancar = output<HTMLElement>();
   protected readonly larga = inject(TELA_LARGA);
 
   protected readonly mes = computed(() => nomeDoMes(this.resumo().mes));

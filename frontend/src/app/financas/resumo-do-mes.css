@@ -41,6 +41,13 @@ hr {
   font-size: 12px;
 }
 
+/* A partir daqui há o menu lateral, e o "Lançar" fica no cabeçalho. */
+@media (width >= 900px) {
+  .lancar-no-painel {
+    display: none;
+  }
+}
+
 @media (width >= 1100px) {
   .resumos {
     grid-template-columns: repeat(3, minmax(0, 1fr));

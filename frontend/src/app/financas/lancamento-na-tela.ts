@@ -1,6 +1,7 @@
 import { TipoDaLinha } from '../componentes/linha-de-lancamento';
 import { diaEMes } from '../formato/datas';
 import { comSinal } from '../formato/dinheiro';
+import { ehEditavel } from './rascunho';
 import { Lancamento, TipoDeLancamento } from './resumo';
 
 /** A variante da linha, o nome do tipo e o texto da etiqueta. */
@@ -22,6 +23,8 @@ export function naTela(lancamento: Lancamento) {
   const detalhes = [categoria?.nome === titulo ? '' : categoria?.nome, diaEMes(data)];
   return {
     id: lancamento.id,
+    lancamento,
+    editavel: ehEditavel(lancamento),
     tipo: variante,
     descricao: titulo,
     etiqueta,
