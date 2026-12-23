@@ -3,10 +3,10 @@
   @if (multilinha()) {
     <div class="cresce" [attr.data-valor]="valor()">
       <textarea
+        #controle
         rows="1"
         [id]="id"
         [name]="nome()"
-        [value]="valor()"
         [attr.maxlength]="maximoDeCaracteres()"
         [attr.aria-invalid]="erro() ? 'true' : null"
         [attr.aria-describedby]="idDoErro()"
@@ -17,10 +17,10 @@
     </div>
   } @else {
     <input
+      #controle
       [type]="tipo()"
       [id]="id"
       [name]="nome()"
-      [value]="valor()"
       [attr.max]="ultimaData()"
       [attr.maxlength]="maximoDeCaracteres()"
       [attr.aria-invalid]="erro() ? 'true' : null"

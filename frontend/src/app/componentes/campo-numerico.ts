@@ -12,12 +12,12 @@ import { Campo } from './campo';
     <div class="caixa" [class.invalida]="erro()">
       <span class="unidade" aria-hidden="true">{{ unidade() }}</span>
       <input
+        #controle
         type="text"
         inputmode="decimal"
         autocomplete="off"
         [id]="id"
         [name]="nome()"
-        [value]="valor()"
         [attr.aria-invalid]="erro() ? 'true' : null"
         [attr.aria-describedby]="idDoErro()"
         [attr.data-foco-inicial]="focoInicial() || null"
