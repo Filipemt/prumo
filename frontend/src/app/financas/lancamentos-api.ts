@@ -29,9 +29,12 @@ export class LancamentosApi {
   /** Muda quando o que está gravado pode ter mudado: hora de buscar os valores de novo. */
   readonly versao = this.versaoAtual.asReadonly();
 
-  private readonly falha = signal('');
-  /** Falha de uma escrita cujo formulário já tinha sido fechado. */
-  readonly falhaTardia = this.falha.asReadonly();
+  private readonly falhas = signal<string[]>([]);
+  /**
+   * Escritas que falharam com o formulário já fechado. Só `dispensarFalhas` as apaga: trocar de
+   * tela ou gravar outro lançamento não.
+   */
+  readonly falhasTardias = this.falhas.asReadonly();
 
   categorias(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>('/api/financas/categorias');
@@ -50,12 +53,12 @@ export class LancamentosApi {
   }
 
   avisarFalha(mensagem: string): void {
-    this.falha.set(mensagem);
+    this.falhas.update((falhas) => [...falhas, mensagem]);
     this.atualizar();
   }
 
-  esquecerFalha(): void {
-    this.falha.set('');
+  dispensarFalhas(): void {
+    this.falhas.set([]);
   }
 
   private atualizar(): void {
@@ -63,7 +66,6 @@ export class LancamentosApi {
   }
 
   private gravando(escrita: Observable<unknown>): Observable<unknown> {
-    this.esquecerFalha();
     return escrita.pipe(
       tap({
         next: () => this.atualizar(),

@@ -23,10 +23,22 @@ import { Link } from '../componentes/link';
 import { diaEMes, hojeEmSaoPaulo } from '../formato/datas';
 import { emReais } from '../formato/dinheiro';
 import { RELOGIO } from '../formato/relogio';
+import { EnviosFalhos } from './envios-falhos';
 import { falhaDeGravacao } from './falha-de-gravacao';
 import { LancamentosApi } from './lancamentos-api';
 import { CAMPOS, ErrosDoRascunho, Rascunho, TIPOS, conferir, rascunhoDe } from './rascunho';
 import { Categoria, Lancamento } from './resumo';
+
+interface Envio {
+  acao: 'salvar' | 'excluir';
+  /** Como o envio é chamado no aviso, se falhar com o formulário fechado. */
+  qual: string;
+}
+
+function nomeDoEnvio({ tipo, valor, data }: Pick<Lancamento, 'tipo' | 'valor' | 'data'>): string {
+  const rotulo = TIPOS.find((opcao) => opcao.valor === tipo)?.rotulo;
+  return `${rotulo} de ${emReais(valor)} em ${diaEMes(data)}`;
+}
 
 /**
  * Lançar, editar e excluir, numa folha inferior. Quem o usa o cria para abrir e o remove quando
@@ -34,7 +46,16 @@ import { Categoria, Lancamento } from './resumo';
  */
 @Component({
   selector: 'app-formulario-do-lancamento',
-  imports: [Alerta, Botao, CampoDeSelecao, CampoDeTexto, CampoNumerico, FolhaInferior, Link],
+  imports: [
+    Alerta,
+    Botao,
+    CampoDeSelecao,
+    CampoDeTexto,
+    CampoNumerico,
+    EnviosFalhos,
+    FolhaInferior,
+    Link,
+  ],
   templateUrl: './formulario-do-lancamento.html',
   styleUrl: './formulario-do-lancamento.css',
 })
@@ -49,6 +70,7 @@ export class FormularioDoLancamento implements OnInit {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private aberto = true;
 
+  protected readonly falhas = this.api.falhasTardias;
   protected readonly tipos = TIPOS;
   /** O dia pode virar com o formulário aberto: é relido ao usar um campo e ao salvar. */
   protected readonly hoje = signal(hojeEmSaoPaulo(this.relogio()));
@@ -126,10 +148,11 @@ export class FormularioDoLancamento implements OnInit {
       return;
     }
     const gravado = this.lancamento();
-    this.enviar(
-      gravado ? this.api.editar(gravado.id, conferido.pedido) : this.api.criar(conferido.pedido),
-      'Não foi possível salvar. Verifique a conexão e tente de novo.',
-    );
+    const { pedido } = conferido;
+    this.enviar(gravado ? this.api.editar(gravado.id, pedido) : this.api.criar(pedido), {
+      acao: 'salvar',
+      qual: nomeDoEnvio(pedido),
+    });
   }
 
   protected pedirExclusao(): void {
@@ -150,10 +173,7 @@ export class FormularioDoLancamento implements OnInit {
       return;
     }
     this.aviso.set('');
-    this.enviar(
-      this.api.excluir(gravado.id),
-      'Não foi possível excluir. Verifique a conexão e tente de novo.',
-    );
+    this.enviar(this.api.excluir(gravado.id), { acao: 'excluir', qual: nomeDoEnvio(gravado) });
   }
 
   /** Esc: na confirmação, volta ao formulário; nele, fecha. */
@@ -165,7 +185,7 @@ export class FormularioDoLancamento implements OnInit {
     }
   }
 
-  private enviar(escrita: Observable<unknown>, generica: string): void {
+  private enviar(escrita: Observable<unknown>, envio: Envio): void {
     // Os campos ficam parados durante o envio; o foco sai deles antes, para não se perder.
     this.elemento.nativeElement.querySelector<HTMLElement>('.principal')?.focus();
     this.enviando.set(true);
@@ -176,22 +196,23 @@ export class FormularioDoLancamento implements OnInit {
           this.fechado.emit();
         }
       },
-      error: (erro: HttpErrorResponse) => this.falhar(erro, generica),
+      error: (erro: HttpErrorResponse) => this.falhar(erro, envio),
     });
   }
 
-  private falhar(erro: HttpErrorResponse, generica: string): void {
+  private falhar(erro: HttpErrorResponse, { acao, qual }: Envio): void {
     // O 401 leva a Entrar (interceptor), que desfaz a tela inteira.
     if (erro.status === 401) {
       return;
     }
     if (!this.aberto) {
-      this.api.avisarFalha(
-        'Não foi possível concluir o último envio. Confira a lista antes de lançar de novo.',
-      );
+      this.api.avisarFalha(`${qual}: não foi possível ${acao}.`);
       return;
     }
-    const falha = falhaDeGravacao(erro, generica);
+    const falha = falhaDeGravacao(
+      erro,
+      `Não foi possível ${acao}. Verifique a conexão e tente de novo.`,
+    );
     this.enviando.set(false);
     this.sumiu.set(falha.sumiu);
     this.aviso.set(falha.aviso);
@@ -201,6 +222,11 @@ export class FormularioDoLancamento implements OnInit {
     } else if (falha.sumiu) {
       this.focar('.fechar');
     }
+  }
+
+  /** O botão do aviso sumiu: o foco segue dentro da folha. */
+  protected focarNaFolha(): void {
+    this.focar('[name="tipo"]:enabled, .principal, .voltar, .fechar');
   }
 
   private apontar(erros: ErrosDoRascunho): void {

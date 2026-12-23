@@ -1,6 +1,13 @@
-import { Locator, expect, test } from '@playwright/test';
+import { Locator, Page, Route, expect, test } from '@playwright/test';
 import { gasto } from '../src/app/testes/resumo';
-import { abrirFinancas, comLancamentos, dialogo } from './api-de-lancamentos';
+import {
+  CELULAR,
+  abrirFinancas,
+  comLancamentos,
+  dialogo,
+  gatilho,
+  preencherGasto,
+} from './api-de-lancamentos';
 
 const ERRO = 'O saldo investido ficaria negativo em 05/12/2026.';
 
@@ -40,6 +47,67 @@ for (const tela of [
     });
   }
 }
+
+/** Segura as escritas para o teste decidir quando cada uma falha. */
+async function abrirSegurandoEnvios(page: Page) {
+  const envios: Route[] = [];
+  await abrirFinancas(page, { tela: CELULAR, escrita: (rota) => void envios.push(rota) });
+  async function enviarEFechar(valor: string): Promise<void> {
+    await gatilho(page).click();
+    await preencherGasto(page, valor);
+    await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+    await expect(dialogo(page).getByRole('button', { name: 'Salvando…' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialogo(page)).toBeHidden();
+  }
+  return { envios, enviarEFechar };
+}
+
+const aviso = (page: Page) => page.getByRole('alert').filter({ hasText: 'R$' });
+
+test('CA6: a falha de um envio fechado espera a volta a Finanças', async ({ page }) => {
+  const { envios, enviarEFechar } = await abrirSegurandoEnvios(page);
+  await enviarEFechar('10');
+  await page.getByRole('link', { name: 'Treino' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino');
+
+  await envios[0].abort();
+  await page.getByRole('link', { name: 'Finanças' }).click();
+
+  await esperarAVista(aviso(page));
+  await expect(aviso(page)).toContainText('R$ 10,00');
+});
+
+test('CA6: a falha aparece por cima de outra folha e não some ao gravar', async ({ page }) => {
+  const { envios, enviarEFechar } = await abrirSegurandoEnvios(page);
+  await enviarEFechar('10');
+  await gatilho(page).click();
+  await preencherGasto(page, '20');
+
+  await envios[0].abort();
+  await esperarAVista(dialogo(page).getByRole('alert'));
+  await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect.poll(() => envios.length).toBe(2);
+  await envios[1].fulfill({ json: {} });
+
+  await expect(dialogo(page)).toBeHidden();
+  await expect(aviso(page)).toContainText('R$ 10,00');
+});
+
+test('CA6: duas falhas ficam no mesmo aviso até "Dispensar"', async ({ page }) => {
+  const { envios, enviarEFechar } = await abrirSegurandoEnvios(page);
+  await enviarEFechar('10');
+  await enviarEFechar('20');
+
+  await envios[0].abort();
+  await envios[1].abort();
+
+  await expect(aviso(page)).toHaveCount(1);
+  await expect(aviso(page).getByRole('listitem')).toHaveCount(2);
+  await aviso(page).getByRole('button', { name: 'Dispensar' }).click();
+  await expect(aviso(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
 
 test('CA10: durante o envio de uma edição, o Tab não sai da folha', async ({ page }) => {
   await abrirFinancas(page, { escrita: () => undefined });

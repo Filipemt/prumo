@@ -12,7 +12,6 @@ import {
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
-import { Alerta } from '../componentes/alerta';
 import { BarraDeCategoria } from '../componentes/barra-de-categoria';
 import { Botao } from '../componentes/botao';
 import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
@@ -28,6 +27,7 @@ import { emReais } from '../formato/dinheiro';
 import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
 import { TELA_LARGA } from '../tela/tela-larga';
 import { CarregandoFinancas } from './carregando-financas';
+import { EnviosFalhos } from './envios-falhos';
 import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
 import { LancamentosApi } from './lancamentos-api';
@@ -44,12 +44,12 @@ interface Pedido {
 @Component({
   selector: 'app-financas',
   imports: [
-    Alerta,
     BarraDeCategoria,
     Botao,
     CabecalhoDeTela,
     CabecalhoDoPainel,
     CarregandoFinancas,
+    EnviosFalhos,
     EstadoDeErro,
     EstadoVazio,
     FormularioDoLancamento,
@@ -170,16 +170,13 @@ export class Financas {
     lancamento: Lancamento | null;
     origem: HTMLElement;
   } | null>(null);
-  protected readonly falhaTardia = this.lancamentosApi.falhaTardia;
   private devolverFoco = false;
 
   constructor() {
-    this.lancamentosApi.esquecerFalha();
     inject(AcaoDeAdicionar).usar((origem) => this.abrirFormulario(null, origem));
   }
 
   protected abrirFormulario(lancamento: Lancamento | null, origem: HTMLElement): void {
-    this.lancamentosApi.esquecerFalha();
     this.formulario.set({ lancamento, origem });
   }
 
@@ -210,6 +207,10 @@ export class Financas {
       },
       { injector: this.injetor },
     );
+  }
+
+  protected focarTitulo(): void {
+    this.cabecalho().focarTitulo();
   }
 
   protected mudar(passos: -1 | 1): void {

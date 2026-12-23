@@ -38,8 +38,17 @@ app-estado-vazio {
   max-width: none;
 }
 
-app-alerta {
+/* A falha de um envio fechado fica à vista mesmo com a página rolada, até ser dispensada. */
+app-envios-falhos {
+  position: sticky;
+  top: 8px;
+  z-index: 16;
+  display: grid;
   flex: none;
+}
+
+app-envios-falhos:empty {
+  display: none;
 }
 
 section {

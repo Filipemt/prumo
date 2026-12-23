@@ -17,8 +17,9 @@
   </button>
 </app-cabecalho-de-tela>
 <p class="so-leitor" aria-live="polite" aria-atomic="true">{{ anuncio() }}</p>
-@if (falhaTardia()) {
-  <app-alerta>{{ falhaTardia() }}</app-alerta>
+<!-- Com o formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
+@if (!formulario()) {
+  <app-envios-falhos (dispensado)="focarTitulo()" />
 }
 
 @if (estado() === 'carregando') {

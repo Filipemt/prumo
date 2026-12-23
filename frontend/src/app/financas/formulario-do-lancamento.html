@@ -1,7 +1,10 @@
 <app-folha-inferior [titulo]="titulo()" [texto]="texto()" (fechar)="sair()">
-  @if (aviso()) {
+  @if (aviso() || falhas().length) {
     <div class="avisos">
-      <app-alerta>{{ aviso() }}</app-alerta>
+      @if (aviso()) {
+        <app-alerta>{{ aviso() }}</app-alerta>
+      }
+      <app-envios-falhos (dispensado)="focarNaFolha()" />
     </div>
   }
   @if (sumiu()) {

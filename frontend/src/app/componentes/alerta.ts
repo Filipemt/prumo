@@ -6,7 +6,7 @@ import { Icone } from './icone';
   selector: 'app-alerta',
   imports: [Icone],
   host: { role: 'alert' },
-  template: '<app-icone nome="erro" /><p><ng-content /></p>',
+  template: '<app-icone nome="erro" /><div><ng-content /></div>',
   styles: `
     :host {
       display: flex;
