@@ -1,0 +1,127 @@
+package dev.prumo.financas.service;
+
+import dev.prumo.financas.model.Categoria;
+import dev.prumo.financas.model.DadosDoLancamento;
+import dev.prumo.financas.model.Lancamento;
+import dev.prumo.financas.model.LancamentoComTotais;
+import dev.prumo.financas.model.Pagina;
+import dev.prumo.financas.model.TipoLancamento;
+import dev.prumo.financas.model.Totais;
+import dev.prumo.financas.repository.CategoriaRepository;
+import dev.prumo.financas.repository.LancamentoRepository;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Regras dos lançamentos. O dono é sempre o da sessão, informado por quem chama. */
+@Service
+public class LancamentoService {
+
+  private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+  private static final LocalDate DATA_MINIMA = LocalDate.of(1900, 1, 1);
+  private static final int ULTIMO_ANO = 9999;
+
+  private final LancamentoRepository lancamentos;
+  private final CategoriaRepository categorias;
+  private final Clock clock;
+
+  LancamentoService(LancamentoRepository lancamentos, CategoriaRepository categorias, Clock clock) {
+    this.lancamentos = lancamentos;
+    this.categorias = categorias;
+    this.clock = clock;
+  }
+
+  public List<Categoria> categorias() {
+    return categorias.listar();
+  }
+
+  @Transactional
+  public LancamentoComTotais criar(long dono, DadosDoLancamento informado) {
+    DadosDoLancamento dados = validar(informado);
+    lancamentos.travarDono(dono);
+    long id = lancamentos.inserir(dono, dados);
+    return new LancamentoComTotais(buscar(dono, id), conferirTotais(dono, dados.data()));
+  }
+
+  @Transactional
+  public LancamentoComTotais editar(long dono, long id, DadosDoLancamento informado) {
+    DadosDoLancamento dados = validar(informado);
+    lancamentos.travarDono(dono);
+    buscar(dono, id);
+    lancamentos.atualizar(dono, id, dados);
+    return new LancamentoComTotais(buscar(dono, id), conferirTotais(dono, dados.data()));
+  }
+
+  @Transactional
+  public Totais excluir(long dono, long id) {
+    lancamentos.travarDono(dono);
+    Lancamento excluido = buscar(dono, id);
+    lancamentos.excluir(dono, id);
+    return conferirTotais(dono, excluido.data());
+  }
+
+  public Lancamento buscar(long dono, long id) {
+    return lancamentos.buscar(dono, id).orElseThrow(LancamentoNaoEncontradoException::new);
+  }
+
+  public Pagina<Lancamento> listar(long dono, YearMonth mes, int pagina, int tamanho) {
+    if (mes.getYear() < DATA_MINIMA.getYear() || mes.getYear() > ULTIMO_ANO) {
+      throw new CamposInvalidosException(Map.of("mes", "Valor inválido."));
+    }
+    return new Pagina<>(
+        lancamentos.listar(dono, mes, tamanho, (long) pagina * tamanho),
+        pagina,
+        tamanho,
+        lancamentos.contar(dono, mes));
+  }
+
+  /**
+   * Totais depois da escrita, ainda dentro da transação. É o único ponto que recusa o saldo
+   * investido negativo (vale para criar, editar e excluir): a exceção desfaz a operação.
+   */
+  private Totais conferirTotais(long dono, LocalDate dataDoLancamento) {
+    YearMonth mes = YearMonth.from(dataDoLancamento);
+    Totais totais = Totais.de(mes, lancamentos.somar(dono, mes));
+    if (totais.saldoInvestido().signum() < 0) {
+      throw new SaldoInvestidoNegativoException();
+    }
+    return totais;
+  }
+
+  /** Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas. */
+  private DadosDoLancamento validar(DadosDoLancamento dados) {
+    LocalDate hoje = LocalDate.now(clock.withZone(FUSO));
+    LocalDate data = dados.data() == null ? hoje : dados.data();
+    Map<String, String> erros = new LinkedHashMap<>();
+    if (data.isAfter(hoje)) {
+      erros.put("data", "A data não pode ser futura.");
+    } else if (data.isBefore(DATA_MINIMA)) {
+      erros.put("data", "Informe uma data a partir de " + DATA_MINIMA + ".");
+    }
+    String erroDeCategoria = erroDeCategoria(dados.tipo(), dados.categoriaId());
+    if (erroDeCategoria != null) {
+      erros.put("categoriaId", erroDeCategoria);
+    }
+    if (!erros.isEmpty()) {
+      throw new CamposInvalidosException(erros);
+    }
+    String descricao = dados.descricao() == null ? "" : dados.descricao().strip();
+    return new DadosDoLancamento(dados.tipo(), dados.valor(), dados.categoriaId(), descricao, data);
+  }
+
+  private String erroDeCategoria(TipoLancamento tipo, Long categoriaId) {
+    if (tipo != TipoLancamento.GASTO) {
+      return categoriaId == null ? null : "Só gasto tem categoria.";
+    }
+    if (categoriaId == null) {
+      return "Escolha a categoria do gasto.";
+    }
+    return categorias.existe(categoriaId) ? null : "Categoria não encontrada.";
+  }
+}

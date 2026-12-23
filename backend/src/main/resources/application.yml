@@ -13,6 +13,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  jackson:
+    datatype:
+      enum:
+        # Sem isto, "tipo": 0 seria aceito como o primeiro valor do enum.
+        fail-on-numbers-for-enums: true
   session:
     # Sem uso por 30 dias, a sessão acaba.
     timeout: 30d
