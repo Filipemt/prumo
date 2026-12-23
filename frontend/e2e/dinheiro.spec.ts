@@ -93,3 +93,11 @@ test('no computador, "Ver finanças" fica no pé do painel', async ({ page }) =>
   // Margem de 24 px, menos a folga de toque que o link ocupa abaixo do texto.
   expect(caixa.y + caixa.height - (link.y + link.height)).toBeCloseTo(12, 0);
 });
+
+test('na falha, o nome do painel é só para o leitor de tela', async ({ page }) => {
+  await abrirHoje(page, CELULAR, 500);
+
+  const contexto = painel(page).getByRole('alert').getByText('Dinheiro:');
+
+  expect((await contexto.boundingBox())!.width).toBeLessThanOrEqual(1);
+});
