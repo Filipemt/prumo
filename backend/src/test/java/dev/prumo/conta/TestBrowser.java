@@ -11,32 +11,36 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Navegador mínimo: guarda cookies (inclusive Secure em http) e não segue redirecionamento. */
-final class TestBrowser {
+public final class TestBrowser {
 
-  static final String SESSAO = "PRUMO_SESSION";
+  public static final String SESSAO = "PRUMO_SESSION";
   static final String CSRF = "XSRF-TOKEN";
 
   private final HttpClient client = HttpClient.newHttpClient();
   private final String base;
   final Map<String, String> cookies = new LinkedHashMap<>();
 
-  TestBrowser(int port) {
+  public TestBrowser(int port) {
     this.base = "http://127.0.0.1:" + port;
   }
 
-  HttpResponse<String> get(String path, String... headers) {
+  public String cookie(String nome) {
+    return cookies.get(nome);
+  }
+
+  public HttpResponse<String> get(String path, String... headers) {
     return send("GET", path, null, headers);
   }
 
   /** Escrita como o frontend faz: cabeçalho X-XSRF-TOKEN copiado do cookie. */
-  HttpResponse<String> post(String path, String json) {
+  public HttpResponse<String> post(String path, String json) {
     if (!cookies.containsKey(CSRF)) {
       get("/api/auth/me");
     }
     return send("POST", path, json, "X-XSRF-TOKEN", cookies.get(CSRF));
   }
 
-  HttpResponse<String> send(String method, String path, String json, String... headers) {
+  public HttpResponse<String> send(String method, String path, String json, String... headers) {
     HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + path));
     request.method(
         method,
