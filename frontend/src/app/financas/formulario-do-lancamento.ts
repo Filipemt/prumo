@@ -66,6 +66,8 @@ export class FormularioDoLancamento implements OnInit {
   /** Diz o que foi gravado, antes de `fechado`. */
   readonly gravado = output<string>();
 
+  /** Uma por formulário: toda nova tentativa do mesmo lançamento leva a mesma. */
+  private readonly chave = crypto.randomUUID();
   private readonly api = inject(LancamentosApi);
   private readonly relogio = inject(RELOGIO);
   private readonly injetor = inject(Injector);
@@ -152,10 +154,13 @@ export class FormularioDoLancamento implements OnInit {
     }
     const gravado = this.lancamento();
     const { pedido } = conferido;
-    this.enviar(gravado ? this.api.editar(gravado.id, pedido) : this.api.criar(pedido), {
-      acao: 'salvar',
-      qual: nomeDoEnvio(pedido),
-    });
+    this.enviar(
+      gravado ? this.api.editar(gravado.id, pedido) : this.api.criar(pedido, this.chave),
+      {
+        acao: 'salvar',
+        qual: nomeDoEnvio(pedido),
+      },
+    );
   }
 
   protected pedirExclusao(): void {

@@ -5,7 +5,7 @@ import { Categoria, TipoDeLancamento } from './resumo';
 
 export type TipoEditavel = Exclude<TipoDeLancamento, 'AJUSTE_SALDO' | 'AJUSTE_INVESTIDO'>;
 
-/** Corpo do POST e do PUT (contrato v3 da PRUMO-11). */
+/** Corpo do POST e do PUT (contrato v4: o v3 da PRUMO-11 mais a chave no POST). */
 export interface PedidoDeLancamento {
   tipo: TipoEditavel;
   valor: number;
@@ -40,8 +40,10 @@ export class LancamentosApi {
     return this.http.get<Categoria[]>('/api/financas/categorias');
   }
 
-  criar(pedido: PedidoDeLancamento): Observable<unknown> {
-    return this.gravando(this.http.post(URL, pedido));
+  /** Repetir com a mesma `chave` não grava de novo (contrato v4). */
+  criar(pedido: PedidoDeLancamento, chave: string): Observable<unknown> {
+    const headers = { 'Idempotency-Key': chave };
+    return this.gravando(this.http.post(URL, pedido, { headers }));
   }
 
   editar(id: number, pedido: PedidoDeLancamento): Observable<unknown> {
@@ -69,9 +71,10 @@ export class LancamentosApi {
     return escrita.pipe(
       tap({
         next: () => this.atualizar(),
-        // O 404 diz que a lista na tela está velha.
+        // O 404 e a chave já gravada dizem que a lista na tela está velha.
         error: (erro: HttpErrorResponse) => {
-          if (erro.status === 404) {
+          const codigo = (erro.error as { codigo?: string } | null)?.codigo;
+          if (erro.status === 404 || codigo === 'LANCAMENTO_JA_GRAVADO') {
             this.atualizar();
           }
         },
