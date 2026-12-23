@@ -37,5 +37,4 @@ app-estado-vazio {
 /* Fica acima do link que cobre o painel de Tarefas no celular. */
 button {
   position: relative;
-  z-index: 1;
 }
