@@ -7,9 +7,11 @@
     <p class="texto-apoio">Em breve</p>
   }
   @case ('carregando') {
-    <app-esqueleto class="destaque" />
-    <app-esqueleto />
-    <app-esqueleto class="curto" />
+    <ng-content select="[esqueleto]">
+      <app-esqueleto class="destaque" />
+      <app-esqueleto />
+      <app-esqueleto class="curto" />
+    </ng-content>
   }
   @case ('vazio') {
     <app-estado-vazio

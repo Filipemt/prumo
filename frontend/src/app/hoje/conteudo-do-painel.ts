@@ -13,7 +13,7 @@ export type EstadoDoPainel = 'em-breve' | 'carregando' | 'vazio' | 'conteudo' | 
 
 /**
  * O corpo de um painel de Hoje, conforme a carga da área dele. Quem carrega informa o `estado` e
- * projeta o conteúdo.
+ * projeta o conteúdo e, se o design der um próprio, o esqueleto (`[esqueleto]`).
  */
 @Component({
   selector: 'app-conteudo-do-painel',
