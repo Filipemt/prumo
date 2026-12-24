@@ -3,8 +3,14 @@ import { RELOGIO } from '../formato/relogio';
 import type { Lancamento } from '../financas/resumo';
 import { AGORA, CATEGORIAS, URL_DAS_CATEGORIAS, URL_DOS_LANCAMENTOS } from './formulario';
 import { Aplicacao } from './montar';
-import { gasto } from './resumo';
+import { gasto, lancamento } from './resumo';
 import { textoDe } from './texto';
+
+export const DOIS_DIAS = [
+  { ...gasto(5, 20, 'Corrida de exemplo', 'Transporte'), data: '2026-12-20' },
+  { ...gasto(4, 18.9, 'Padaria'), data: '2026-12-20' },
+  lancamento(3, 'INVESTIMENTO', 500, -500, 'Aplicação de exemplo', '2026-12-05'),
+];
 
 /** `quantos` gastos de dezembro, do mais recente para o mais antigo, como a API os ordena. */
 export function muitos(quantos: number): Lancamento[] {
