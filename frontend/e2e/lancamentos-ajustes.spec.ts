@@ -80,3 +80,29 @@ for (const acao of ['criar', 'editar'] as const) {
     await expect.poll(() => api.consultas).toBe(antes + 1);
   });
 }
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`10019.5: no tema ${tema}, a seleção tem a seta do design e não a do navegador`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await abrirFinancas(page);
+    await gatilho(page).click();
+    const campo = dialogo(page).getByLabel('Tipo');
+
+    await expect(campo).toHaveCSS('appearance', 'none');
+    await expect(campo).toHaveCSS('padding-left', '0px');
+    const moldura = dialogo(page).locator('app-campo-de-selecao').first();
+    const seta = (await moldura.locator('app-icone').boundingBox())!;
+    const caixa = (await moldura.locator('.caixa').boundingBox())!;
+    expect([seta.width, seta.height]).toEqual([16, 16]);
+    expect(caixa.x + caixa.width - (seta.x + seta.width)).toBeCloseTo(13, 0);
+    // A seta não rouba o toque: quem abre a lista é o campo, até a borda.
+    expect(
+      await campo.evaluate(
+        (no, [x, y]) => document.elementFromPoint(x, y) === no,
+        [seta.x + 8, seta.y + 8],
+      ),
+    ).toBe(true);
+  });
+}
