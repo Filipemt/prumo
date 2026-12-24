@@ -70,6 +70,17 @@ class IdempotenciaTests extends TesteDeFinancas {
     assertThat(gravados()).isOne();
   }
 
+  @Test
+  @DisplayName("CA12: gravado com 10.00, repetir com 10 é o mesmo conteúdo")
+  void valorSemCasas() {
+    enviar(dona, chave, gasto("10.00"));
+
+    HttpResponse<String> segunda = enviar(dona, chave, gasto("10"));
+
+    assertThat(segunda.statusCode()).as(segunda.body()).isEqualTo(200);
+    assertThat(gravados()).isOne();
+  }
+
   @ParameterizedTest
   @CsvSource({
     "RECEITA, 45.90, 2026-12-10, item fictício",
