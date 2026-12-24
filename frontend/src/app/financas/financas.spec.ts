@@ -61,7 +61,7 @@ describe('Finanças: o resumo do mês', () => {
     ]);
   });
 
-  it('CA1: mostra os últimos lançamentos na ordem recebida, sem "Ajustar" nem "Ver todos"', async () => {
+  it('CA1: mostra os últimos lançamentos na ordem recebida, com "Ver todos" e sem "Ajustar"', async () => {
     const { responder, textoDos, tela, texto } = await abrirFinancas();
 
     await responder(RESUMO);
@@ -72,12 +72,26 @@ describe('Finanças: o resumo do mês', () => {
       'Aplicação de exemplo Investimento 19 dez − 500,00',
       'Salário de exemplo Receita 05 dez + 6.200,00',
     ]);
-    expect(texto()).not.toMatch(/Ajustar|Ver todos/);
+    expect(texto()).not.toMatch(/Ajustar/);
     // Troca de mês (2), o "Lançar" do cabeçalho e um por linha.
     const botoes = [...tela().querySelectorAll('button')].map((botao) => textoDe(botao));
     expect(botoes.filter((rotulo) => rotulo === 'Lançar')).toHaveLength(1);
     expect(botoes).toHaveLength(7);
-    expect(tela().querySelector('a')).toBeNull();
+    // O único link é o da lista completa, no painel dela.
+    expect([...tela().querySelectorAll('a')].map(textoDe)).toEqual(['Ver todos']);
+    expect(tela().querySelector('.lancamentos a')!.getAttribute('href')).toBe(
+      '/financas/lancamentos',
+    );
+  });
+
+  it('CA1: num mês passado, "Ver todos" leva o mês', async () => {
+    const { responder, tela } = await abrirFinancas('/financas?mes=2026-11');
+
+    await responder(MES_PASSADO);
+
+    expect(tela().querySelector('.lancamentos a')!.getAttribute('href')).toBe(
+      '/financas/lancamentos?mes=2026-11',
+    );
   });
 
   it('CA4: a largura de cada barra é o `percentualDaMaior` recebido', async () => {

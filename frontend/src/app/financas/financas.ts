@@ -161,6 +161,12 @@ export class Financas {
   /** O formulário desta tela. Sem a linha que o abriu, o foco vai ao título. */
   protected readonly folha = new FolhaDoLancamento(this.pedido, () => this.focarTitulo());
 
+  /** O mês atual fica fora do endereço, como nesta tela. */
+  protected readonly mesDaLista = computed(() => {
+    const resumo = this.resumo();
+    return resumo && resumo.mes !== resumo.mesAtual ? { mes: resumo.mes } : {};
+  });
+
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.folha.abrir(null, origem));
   }

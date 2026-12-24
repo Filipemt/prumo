@@ -93,8 +93,10 @@
           icone="lista"
           titulo="Últimos lançamentos"
           idDoTitulo="financas-lancamentos"
-          direita="texto"
-          [texto]="nomeDoMes()"
+          direita="link"
+          rota="/financas/lancamentos"
+          rotuloDoLink="Ver todos"
+          [parametros]="mesDaLista()"
         />
         <ul>
           @for (item of lancamentos(); track item.id) {
