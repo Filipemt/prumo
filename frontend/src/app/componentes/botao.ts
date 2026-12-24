@@ -44,12 +44,6 @@ import { Icone, NomeDoIcone } from './icone';
       color: var(--cor-sobre-destaque);
     }
 
-    :host(.contorno) {
-      border: 1px solid var(--cor-borda);
-      background: var(--cor-superficie);
-      color: var(--cor-texto);
-    }
-
     :host(.secundario) {
       background: var(--cor-botao-secundario);
       color: var(--cor-sobre-botao-secundario);
@@ -57,6 +51,6 @@ import { Icone, NomeDoIcone } from './icone';
   `,
 })
 export class Botao {
-  readonly variante = input<'primario' | 'secundario' | 'contorno'>('secundario');
+  readonly variante = input<'primario' | 'secundario'>('secundario');
   readonly icone = input<NomeDoIcone>();
 }
