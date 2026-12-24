@@ -11,14 +11,16 @@
     variante="primario"
     icone="adicionar"
     class="lancar lancar-no-cabecalho"
-    (click)="abrirFormulario(null, $any($event.currentTarget))"
+    (click)="folha.abrir(null, $any($event.currentTarget))"
   >
     Lançar
   </button>
 </app-cabecalho-de-tela>
-<p class="so-leitor" aria-live="polite" aria-atomic="true">{{ confirmacao() || anuncio() }}</p>
+<p class="so-leitor" aria-live="polite" aria-atomic="true">
+  {{ folha.confirmacao() || anuncio() }}
+</p>
 <!-- Com o formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
-@if (!formulario()) {
+@if (!folha.aberto()) {
   <app-envios-falhos (dispensado)="focarTitulo()" />
 }
 
@@ -34,7 +36,7 @@
     </button>
   </app-estado-de-erro>
 } @else if (resumo(); as resumo) {
-  <app-resumo-do-mes [resumo]="resumo" (lancar)="abrirFormulario(null, $event)" />
+  <app-resumo-do-mes [resumo]="resumo" (lancar)="folha.abrir(null, $event)" />
 
   @if (resumo.ultimosLancamentos.length === 0) {
     <app-estado-vazio
@@ -49,7 +51,7 @@
           variante="primario"
           icone="adicionar"
           class="primeiro-lancamento"
-          (click)="abrirFormulario(null, $any($event.currentTarget))"
+          (click)="folha.abrir(null, $any($event.currentTarget))"
         >
           Fazer o primeiro lançamento
         </button>
@@ -104,7 +106,7 @@
               [rotuloDaEtiqueta]="item.etiqueta"
               [valor]="item.valor"
               [acionavel]="item.editavel"
-              (acionar)="abrirFormulario(item.lancamento, $event)"
+              (acionar)="folha.abrir(item.lancamento, $event)"
             ></li>
           }
         </ul>
@@ -113,10 +115,10 @@
   }
 }
 
-@if (formulario(); as aberto) {
+@if (folha.aberto(); as aberto) {
   <app-formulario-do-lancamento
     [lancamento]="aberto.lancamento"
-    (gravado)="gravacao = $event"
-    (fechado)="fecharFormulario()"
+    (gravado)="folha.gravacao = $event"
+    (fechado)="folha.fechar()"
   />
 }

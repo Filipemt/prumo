@@ -1,14 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  Component,
-  Injector,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
@@ -28,10 +19,11 @@ import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
 import { TELA_LARGA } from '../tela/tela-larga';
 import { CarregandoFinancas } from './carregando-financas';
 import { EnviosFalhos } from './envios-falhos';
+import { FolhaDoLancamento } from './folha-do-lancamento';
 import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
 import { LancamentosApi } from './lancamentos-api';
-import { Lancamento, Resumo } from './resumo';
+import { Resumo } from './resumo';
 import { ResumoApi } from './resumo-api';
 import { ResumoDoMes } from './resumo-do-mes';
 
@@ -65,7 +57,6 @@ interface Pedido {
 export class Financas {
   private readonly api = inject(ResumoApi);
   private readonly lancamentosApi = inject(LancamentosApi);
-  private readonly injetor = inject(Injector);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   protected readonly larga = inject(TELA_LARGA);
@@ -102,12 +93,12 @@ export class Financas {
         this.api.doMes(pedido.mes).pipe(
           tap((resumo) => {
             this.limites.set(resumo);
-            this.reporFocoPerdido();
+            this.folha.reporFocoPerdido();
           }),
           map((resumo) => ({ pedido, resumo })),
           catchError((erro: HttpErrorResponse) => {
             // A lista sai da tela, e o foco que estava nela se perderia.
-            this.reporFocoPerdido();
+            this.folha.reporFocoPerdido();
             // Mês que o backend recusa (futuro, por exemplo): não adianta tentar de novo.
             if (erro.status === 400 && pedido.mes) {
               this.irPara(undefined, true);
@@ -167,66 +158,11 @@ export class Financas {
     return !!mes && !!limite && mes < limite;
   });
 
-  /** O formulário aberto e o botão que o abriu. */
-  protected readonly formulario = signal<{
-    lancamento: Lancamento | null;
-    origem: HTMLElement;
-  } | null>(null);
-  private devolverFoco = false;
-  /** O que acabou de ser gravado, à espera de a folha sair para ser anunciado. */
-  protected gravacao = '';
-  /** Vale para o mês em que se gravou; trocar de mês volta ao anúncio da tela. */
-  private readonly anunciado = signal<{ texto: string; pedido: Pedido } | null>(null);
-  protected readonly confirmacao = computed(() => {
-    const anunciado = this.anunciado();
-    return anunciado?.pedido === this.pedido() ? anunciado.texto : '';
-  });
+  /** O formulário desta tela. Sem a linha que o abriu, o foco vai ao título. */
+  protected readonly folha = new FolhaDoLancamento(this.pedido, () => this.focarTitulo());
 
   constructor() {
-    inject(AcaoDeAdicionar).usar((origem) => this.abrirFormulario(null, origem));
-  }
-
-  protected abrirFormulario(lancamento: Lancamento | null, origem: HTMLElement): void {
-    this.gravacao = '';
-    this.anunciado.set(null);
-    this.formulario.set({ lancamento, origem });
-  }
-
-  protected fecharFormulario(): void {
-    const origem = this.formulario()?.origem;
-    if (!origem) {
-      return;
-    }
-    this.formulario.set(null);
-    this.devolverFoco = true;
-    // Só depois de a folha sair: enquanto ela está aberta, o resto da página não aceita foco.
-    afterNextRender(
-      () => {
-        this.anunciado.set({ texto: this.gravacao, pedido: this.pedido() });
-        if (origem.isConnected) {
-          origem.focus();
-        } else {
-          this.cabecalho().focarTitulo();
-        }
-      },
-      { injector: this.injetor },
-    );
-  }
-
-  /** A linha que abriu o formulário pode sumir com os valores novos; o foco vai ao título. */
-  private reporFocoPerdido(): void {
-    if (!this.devolverFoco) {
-      return;
-    }
-    this.devolverFoco = false;
-    afterNextRender(
-      () => {
-        if (document.activeElement === document.body) {
-          this.cabecalho().focarTitulo();
-        }
-      },
-      { injector: this.injetor },
-    );
+    inject(AcaoDeAdicionar).usar((origem) => this.folha.abrir(null, origem));
   }
 
   protected focarTitulo(): void {
