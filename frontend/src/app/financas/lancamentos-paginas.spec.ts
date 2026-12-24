@@ -111,6 +111,42 @@ describe('Finanças: a lista do mês, página por página', () => {
     });
   }
 
+  it('CA3: uma exclusão entre as respostas não deixa lançamento de fora', async () => {
+    // Com 250, a segunda página vem cheia e sem repetido: só o total denuncia.
+    const todos = muitos(250);
+    const f = await abrirLista();
+    await f.responder(todos);
+    await f.acionar(f.botao('Carregar mais')!);
+    const [zero, um] = await f.pedidos();
+    const depois = todos.filter((_, n) => n !== 3);
+    zero.flush(paginaDe(todos, 0, 100));
+    um.flush(paginaDe(depois, 1, 100));
+    await f.app.assentar();
+
+    expect(f.linhas()).toHaveLength(100);
+    await f.responder(depois);
+
+    expect(f.textos('.descricao')).toEqual(depois.slice(0, 200).map((item) => item.descricao));
+  });
+
+  it('CA3: página com menos itens do que o total promete é lida de novo', async () => {
+    const todos = muitos(150);
+    const f = await abrirLista();
+    await f.responder(todos);
+    await f.acionar(f.botao('Carregar mais')!);
+    const [zero, um] = await f.pedidos();
+    zero.flush(paginaDe(todos, 0, 100));
+    // A contagem e os itens saem de consultas separadas na API.
+    const pagina = paginaDe(todos, 1, 100);
+    um.flush({ ...pagina, itens: pagina.itens.slice(1) });
+    await f.app.assentar();
+
+    expect(f.linhas()).toHaveLength(100);
+    await f.responder(todos);
+
+    expect(f.linhas()).toHaveLength(150);
+  });
+
   it('outro mês começa de novo pela primeira página', async () => {
     const todos = muitos(150);
     const f = await abrirLista();
