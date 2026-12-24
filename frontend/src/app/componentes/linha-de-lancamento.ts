@@ -16,12 +16,14 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
     <ng-template #conteudo>
       <span class="texto">
         <span class="descricao" [title]="descricao()">{{ descricao() }}</span>
-        <span class="detalhes">
-          @if (etiqueta(); as tipoDaEtiqueta) {
-            <app-etiqueta [tipo]="tipoDaEtiqueta" [rotulo]="rotuloDaEtiqueta()" />
-          }
-          <span>{{ detalhes() }}</span>
-        </span>
+        @if (etiqueta() || detalhes()) {
+          <span class="detalhes">
+            @if (etiqueta(); as tipoDaEtiqueta) {
+              <app-etiqueta [tipo]="tipoDaEtiqueta" [rotulo]="rotuloDaEtiqueta()" />
+            }
+            <span>{{ detalhes() }}</span>
+          </span>
+        }
       </span>
       <span class="valor">{{ valor() }}</span>
     </ng-template>
@@ -46,6 +48,8 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
       align-items: center;
       gap: 4px 16px;
       width: 100%;
+      /* Sem a segunda linha, só o respiro não chega à área de toque. */
+      min-height: var(--alvo-toque);
       padding: 12px 0;
     }
 

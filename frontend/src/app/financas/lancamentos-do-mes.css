@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Como em Finanças: o cabeçalho fica abaixo do botão da conta, e os painéis a 16 px da borda. */
+app-cabecalho-de-tela {
+  margin-top: 24px;
+}
+
+a {
+  min-height: var(--alvo-toque);
+  margin-left: auto;
+}
+
+app-carregando-lancamentos,
+app-estado-de-erro,
+app-estado-vazio,
+section,
+.mais {
+  margin-inline: -4px;
+}
+
+section {
+  gap: 4px;
+  min-width: 0;
+}
+
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+app-estado-vazio {
+  width: auto;
+  max-width: none;
+}
+
+/* A falha de um envio fechado fica à vista mesmo com a página rolada, até ser dispensada. */
+app-envios-falhos {
+  position: sticky;
+  top: 8px;
+  z-index: 16;
+  display: grid;
+  flex: none;
+}
+
+app-envios-falhos:empty {
+  display: none;
+}
+
+.mais {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.mais app-alerta {
+  justify-self: stretch;
+}
+
+.mais button {
+  justify-self: center;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 20px;
+  }
+
+  app-cabecalho-de-tela {
+    margin-top: 0;
+  }
+
+  a {
+    margin-left: 0;
+  }
+
+  app-carregando-lancamentos,
+  app-estado-vazio,
+  section,
+  .mais {
+    margin-inline: 0;
+  }
+}

@@ -20,6 +20,7 @@ import { CampoDeTexto } from '../componentes/campo-de-texto';
 import { CampoNumerico } from '../componentes/campo-numerico';
 import { FolhaInferior } from '../componentes/folha-inferior';
 import { Link } from '../componentes/link';
+import { ReservaNoTopo } from '../componentes/reserva-no-topo';
 import { diaEMes, hojeEmSaoPaulo } from '../formato/datas';
 import { emReais } from '../formato/dinheiro';
 import { RELOGIO } from '../formato/relogio';
@@ -55,6 +56,7 @@ function nomeDoEnvio({ tipo, valor, data }: Pick<Lancamento, 'tipo' | 'valor' | 
     EnviosFalhos,
     FolhaInferior,
     Link,
+    ReservaNoTopo,
   ],
   templateUrl: './formulario-do-lancamento.html',
   styleUrl: './formulario-do-lancamento.css',
