@@ -42,7 +42,9 @@ describe('Finanças: todos os lançamentos do mês', () => {
   });
 
   it('CA3: "Carregar mais" relê desde o começo e chega a todos, sem repetir nem faltar', async () => {
-    const todos = muitos(230);
+    const todos = muitos(235);
+    // As duas primeiras páginas dividem um dia: é o caso que precisa virar um grupo só.
+    expect(todos[99].data).toBe(todos[100].data);
     const f = await abrirLista();
     await f.responder(todos);
     expect(f.linhas()).toHaveLength(100);
@@ -95,6 +97,24 @@ describe('Finanças: todos os lançamentos do mês', () => {
     // Entre as duas respostas entrou um lançamento: a primeira da segunda página repete.
     zero.flush(paginaDe(todos, 0, 100));
     const depois = [{ ...gasto(999, 5, 'Novo'), data: '2026-12-23' }, ...todos];
+    um.flush(paginaDe(depois, 1, 100));
+    await f.app.assentar();
+
+    expect(f.linhas()).toHaveLength(100);
+    await f.responder(depois);
+
+    expect(f.textos('.descricao')).toEqual(depois.map((item) => item.descricao));
+  });
+
+  it('CA3: um lançamento movido entre as duas respostas não aparece repetido', async () => {
+    const todos = muitos(150);
+    const f = await abrirLista();
+    await f.responder(todos);
+    await f.acionar(f.botao('Carregar mais')!);
+    const [zero, um] = await f.pedidos();
+    // O último passou para o topo: o total é o mesmo, e o centésimo vem também na segunda página.
+    const depois = [{ ...todos[149], data: '2026-12-23' }, ...todos.slice(0, 149)];
+    zero.flush(paginaDe(todos, 0, 100));
     um.flush(paginaDe(depois, 1, 100));
     await f.app.assentar();
 
