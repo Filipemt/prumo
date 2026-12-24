@@ -100,6 +100,42 @@ describe('Finanças: envio que falha sem certeza', () => {
     });
   }
 
+  for (const [acao, status] of [
+    ['criar', 201],
+    ['editar', 200],
+    ['excluir', 200],
+  ] as const) {
+    it(`${acao}: sucesso com o corpo cortado é falta de confirmação, e a lista é buscada`, async () => {
+      const f = await abrirComLancamentos();
+      if (acao === 'criar') {
+        await f.lancar();
+        await f.preencher({ valor: '10', categoriaId: '1' });
+        await f.salvar();
+      } else {
+        await f.editar();
+        if (acao === 'editar') {
+          await f.salvar();
+        } else {
+          await f.acionar(f.botaoDe('Excluir lançamento'));
+          await f.acionar(f.botaoDe('Excluir'));
+        }
+      }
+
+      // O que o `HttpClient` entrega quando o JSON de um 2xx chega pela metade.
+      f.escritas()[0].error(new ProgressEvent('error'), { status });
+      await f.app.assentar();
+
+      expect(f.alerta()).toContain('Não houve confirmação');
+      f.dialogo()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await f.app.assentar();
+      if (f.dialogo()) {
+        f.dialogo()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await f.app.assentar();
+      }
+      expect(f.app.http.match(URL_DO_RESUMO)).toHaveLength(1);
+    });
+  }
+
   it('a recusa que chega depois de fechado continua dizendo que não foi possível', async () => {
     const { f, falhar, fechar } = await enviar('criar');
     await fechar();
