@@ -144,7 +144,7 @@ export class Financas {
     }
   });
   protected readonly lancamentos = computed(
-    () => this.resumo()?.ultimosLancamentos.map(naTela) ?? [],
+    () => this.resumo()?.ultimosLancamentos.map((item) => naTela(item)) ?? [],
   );
 
   protected readonly podeVoltar = computed(() => {

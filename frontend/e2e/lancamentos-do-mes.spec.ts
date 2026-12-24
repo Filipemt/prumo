@@ -167,6 +167,18 @@ test('CA4: excluir o último de um dia mantém a rolagem', async ({ page }) => {
   expect(Math.abs((await page.evaluate(() => window.scrollY)) - rolagem)).toBeLessThan(120);
 });
 
+test('a data fica só no título do dia, e o nome da linha não a repete', async ({ page }) => {
+  await abrirComMes(page, [gasto(3, 45.9, '', 'Restaurante'), gasto(2, 18.9, 'Padaria')]);
+  await verTodos(page).click();
+
+  await expect(page.getByRole('heading', { name: '20 de dezembro' })).toBeVisible();
+  await expect(linhas(page).first().locator('button')).toHaveAccessibleName('Restaurante − 45,90');
+  await expect(linhas(page).nth(1).locator('button')).toHaveAccessibleName(
+    'Padaria Mercado − 18,90',
+  );
+  await expect(linhas(page).first().locator('.detalhes')).toHaveCount(0);
+});
+
 test('CA5: recarregar mantém o mês do endereço, e o menu segue em Finanças', async ({ page }) => {
   await abrirComMes(page, [{ ...gasto(1, 10, 'Antigo'), data: '2026-11-05' }]);
   await page.goto('/financas/lancamentos?mes=2026-11');

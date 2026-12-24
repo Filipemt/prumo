@@ -135,7 +135,7 @@ export class LancamentosDoMes {
       if (dias.at(-1)?.data !== item.data) {
         dias.push({ data: item.data, titulo: diaPorExtenso(item.data), linhas: [] });
       }
-      dias.at(-1)!.linhas.push(naTela(item));
+      dias.at(-1)!.linhas.push(naTela(item, { semData: true }));
     }
     return dias;
   });

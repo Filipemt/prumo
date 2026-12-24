@@ -21,24 +21,26 @@ describe('Finanças: todos os lançamentos do mês', () => {
     expect(f.titulo()).toBe('Dezembro 2026');
     expect(f.textos('h2')).toEqual(['20 de dezembro', '05 de dezembro']);
     expect(f.textos('li[appLinhaDeLancamento]')).toEqual([
-      'Corrida de exemplo Transporte · 20 dez − 20,00',
-      'Padaria Mercado · 20 dez − 18,90',
-      'Aplicação de exemplo Investimento 05 dez − 500,00',
+      'Corrida de exemplo Transporte − 20,00',
+      'Padaria Mercado − 18,90',
+      'Aplicação de exemplo Investimento − 500,00',
     ]);
     // Nenhum total nem soma, e nada de busca ou filtro.
     expect(f.texto()).not.toContain('R$');
     expect(f.tela().querySelector('input, select')).toBeNull();
   });
 
-  it('sem descrição, a linha mostra a categoria ou o tipo', async () => {
+  it('sem descrição, a linha mostra a categoria ou o tipo, sem data nem linha vazia', async () => {
     const f = await abrirLista();
 
     await f.responder([gasto(2, 9, '', 'Restaurante'), lancamento(1, 'RESGATE', 9, 9)]);
 
     expect(f.textos('li[appLinhaDeLancamento]')).toEqual([
-      'Restaurante 20 dez − 9,00',
-      'Resgate Resgate 15 dez + 9,00',
+      'Restaurante − 9,00',
+      'Resgate Resgate + 9,00',
     ]);
+    // O gasto sem descrição tem a categoria no título: não sobra uma segunda linha.
+    expect(f.linhas()[0].querySelector('.detalhes')).toBeNull();
   });
 
   it('CA3: "Carregar mais" relê desde o começo e chega a todos, sem repetir nem faltar', async () => {
