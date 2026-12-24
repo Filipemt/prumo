@@ -24,6 +24,13 @@ for (const tela of [ESTREITA, CELULAR, COMPUTADOR]) {
     await esperarAVista(verTodos(page));
     const alvo = (await verTodos(page).boundingBox())!;
     expect(alvo.height).toBeGreaterThanOrEqual(44);
+    // Numa linha só, mesmo com o título do painel quebrando.
+    const alturas = await verTodos(page).evaluate((link) => {
+      const trecho = document.createRange();
+      trecho.selectNodeContents(link);
+      return [...trecho.getClientRects()].map(({ top }) => Math.round(top / 10));
+    });
+    expect(Math.max(...alturas) - Math.min(...alturas)).toBeLessThanOrEqual(1);
 
     await verTodos(page).click();
 

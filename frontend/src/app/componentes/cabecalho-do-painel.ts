@@ -48,6 +48,7 @@ import { Link } from './link';
       position: relative;
       min-height: var(--alvo-toque);
       margin-block: -12px;
+      white-space: nowrap;
     }
 
     .texto {
