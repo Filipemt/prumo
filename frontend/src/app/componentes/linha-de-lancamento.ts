@@ -48,6 +48,8 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
       align-items: center;
       gap: 4px 16px;
       width: 100%;
+      /* Sem a segunda linha, só o respiro não chega à área de toque. */
+      min-height: var(--alvo-toque);
       padding: 12px 0;
     }
 

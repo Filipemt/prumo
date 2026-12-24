@@ -177,6 +177,9 @@ test('a data fica só no título do dia, e o nome da linha não a repete', async
     'Padaria Mercado − 18,90',
   );
   await expect(linhas(page).first().locator('.detalhes')).toHaveCount(0);
+  // Só com o título, a linha continua com a área de toque mínima.
+  const caixa = (await linhas(page).first().locator('button').boundingBox())!;
+  expect(caixa.height).toBeGreaterThanOrEqual(44);
 });
 
 test('CA5: recarregar mantém o mês do endereço, e o menu segue em Finanças', async ({ page }) => {
