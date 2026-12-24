@@ -1,6 +1,6 @@
 import { URL_DOS_LANCAMENTOS } from '../testes/formulario';
 import { abrirLista, muitos, paginaDe } from '../testes/lista';
-import { gasto } from '../testes/resumo';
+import { gasto, lancamento } from '../testes/resumo';
 import { textoDe } from '../testes/texto';
 
 describe('Finanças: a lista do mês, página por página', () => {
@@ -88,6 +88,28 @@ describe('Finanças: a lista do mês, página por página', () => {
 
     expect(f.textos('.descricao')).toEqual(depois.map((item) => item.descricao));
   });
+
+  for (const [caso, ajustes, total, esperado] of [
+    ['3 ajustes na primeira página', [1, 2, 3], 150, 'Compra 101'],
+    ['15 ajustes e 110 lançamentos', Array.from({ length: 15 }, (_, n) => n), 110, 'Compra 101'],
+    ['um ajuste no começo da segunda', [100], 150, 'Compra 102'],
+    ['só ajustes depois da primeira', [100, 101], 102, 'Compra 100'],
+  ] as const) {
+    it(`com ${caso}, o foco vai à primeira linha nova que se pode tocar`, async () => {
+      const todos = muitos(total).map((item, n) =>
+        (ajustes as readonly number[]).includes(n)
+          ? { ...lancamento(item.id, 'AJUSTE_SALDO', -1, -1), data: item.data }
+          : item,
+      );
+      const f = await abrirLista();
+      await f.responder(todos);
+
+      await f.acionar(f.botao('Carregar mais')!);
+      await f.responder(todos);
+
+      expect(textoDe(document.activeElement!.querySelector('.descricao'))).toBe(esperado);
+    });
+  }
 
   it('outro mês começa de novo pela primeira página', async () => {
     const todos = muitos(150);

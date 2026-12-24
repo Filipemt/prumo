@@ -290,7 +290,7 @@ export class LancamentosDoMes {
   private focarPrimeiraNova(indice: number): void {
     const botao = this.elemento.nativeElement.querySelector('.mais button');
     if (botao && botao === document.activeElement) {
-      this.depoisDeDesenhar(() => this.focarLinha(indice));
+      this.depoisDeDesenhar(() => this.focarAPartirDe(indice));
     }
   }
 
@@ -298,6 +298,14 @@ export class LancamentosDoMes {
     afterNextRender(acao, { injector: this.injetor });
   }
 
+  /** `indice` conta todas as linhas; a de ajuste não recebe foco. Sem outra depois, a anterior. */
+  private focarAPartirDe(indice: number): void {
+    const todas = [...this.elemento.nativeElement.querySelectorAll('li[appLinhaDeLancamento]')];
+    const antes = todas.slice(0, indice).filter((linha) => linha.querySelector('button')).length;
+    this.focarLinha(antes);
+  }
+
+  /** `indice` é a posição entre as linhas que se podem tocar. */
   private focarLinha(indice = this.linha): void {
     const linhas = this.elemento.nativeElement.querySelectorAll<HTMLElement>(LINHAS);
     const linha = indice < 0 ? undefined : linhas[Math.min(indice, linhas.length - 1)];
