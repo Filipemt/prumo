@@ -1,0 +1,82 @@
+import { Locator, Page, expect, test } from '@playwright/test';
+import { abrirFinancas, dialogo, gatilho, preencherGasto } from './api-de-lancamentos';
+
+const BAIXAS = [
+  { width: 320, height: 568 },
+  { width: 390, height: 500 },
+];
+
+/** Nenhum ponto do campo com foco está debaixo do aviso preso no alto da folha. */
+const coberto = (page: Page) =>
+  page.evaluate(() => {
+    const foco = document.activeElement as HTMLElement;
+    const { left, right, top, bottom } = (foco.closest('.caixa') ?? foco).getBoundingClientRect();
+    return [top + 2, (top + bottom) / 2, bottom - 2].some((y) =>
+      document.elementFromPoint((left + right) / 2, y)?.closest('.avisos'),
+    );
+  });
+
+async function percorrerParaCima(page: Page, ultimo: Locator): Promise<void> {
+  await ultimo.focus();
+  for (let passo = 0; passo < 14; passo++) {
+    const dentro = await page.evaluate(
+      () => !!document.activeElement?.closest('dialog form, dialog fieldset'),
+    );
+    if (dentro) {
+      expect(await coberto(page), `passo ${passo}`).toBe(false);
+    }
+    await page.keyboard.press('Shift+Tab');
+  }
+}
+
+for (const tela of BAIXAS) {
+  for (const falhas of [1, 3, 6]) {
+    test(`10019.2: em ${tela.width}x${tela.height} com ${falhas} falha(s), o aviso não cobre o foco`, async ({
+      page,
+    }) => {
+      const envios: import('@playwright/test').Route[] = [];
+      await abrirFinancas(page, { tela, escrita: (rota) => void envios.push(rota) });
+      for (let n = 0; n < falhas; n++) {
+        await gatilho(page).click();
+        await preencherGasto(page);
+        await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+        await expect.poll(() => envios.length).toBe(n + 1);
+        await page.keyboard.press('Escape');
+        await expect(dialogo(page)).toBeHidden();
+      }
+      await Promise.all(envios.map((rota) => rota.abort()));
+      await gatilho(page).click();
+      await expect(dialogo(page).getByRole('alert')).toBeVisible();
+      await page.locator('dialog').evaluate((folha) => folha.scrollTo(0, folha.scrollHeight));
+
+      await percorrerParaCima(page, dialogo(page).getByRole('button', { name: 'Salvar' }));
+    });
+  }
+}
+
+for (const acao of ['criar', 'editar'] as const) {
+  test(`10019.1: ${acao} com o corpo do sucesso cortado não vira recusa`, async ({ page }) => {
+    const api = await abrirFinancas(page, {
+      escrita: (rota) =>
+        rota.fulfill({
+          status: acao === 'criar' ? 201 : 200,
+          contentType: 'application/json',
+          body: '{"lancamento":{"id":',
+        }),
+    });
+    if (acao === 'criar') {
+      await gatilho(page).click();
+      await preencherGasto(page);
+    } else {
+      await page.getByRole('button', { name: /Padaria/ }).click();
+    }
+    await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+
+    await expect(dialogo(page).getByRole('alert')).toContainText(
+      'Não houve confirmação ao salvar.',
+    );
+    const antes = api.consultas;
+    await dialogo(page).getByRole('button', { name: 'Cancelar' }).click();
+    await expect.poll(() => api.consultas).toBe(antes + 1);
+  });
+}
