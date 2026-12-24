@@ -2,6 +2,7 @@ package dev.prumo.financas.controller;
 
 import dev.prumo.financas.service.AjusteNaoEditavelException;
 import dev.prumo.financas.service.CamposInvalidosException;
+import dev.prumo.financas.service.LancamentoJaGravadoException;
 import dev.prumo.financas.service.LancamentoNaoEncontradoException;
 import dev.prumo.financas.service.SaldoInvestidoNegativoException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,6 +68,19 @@ class FinancasErros {
   @ExceptionHandler
   ProblemDetail naoEncontrado(LancamentoNaoEncontradoException e, HttpServletRequest request) {
     return problema(HttpStatus.NOT_FOUND, "Lançamento não encontrado.", request);
+  }
+
+  @ExceptionHandler
+  ProblemDetail jaGravado(LancamentoJaGravadoException e, HttpServletRequest request) {
+    ProblemDetail problema =
+        problema(
+            HttpStatus.CONFLICT,
+            "Este lançamento já tinha sido gravado, e a mudança não foi salva. "
+                + "Para mudar, feche e edite o lançamento gravado.",
+            request);
+    // Separa este 409 do de saldo: aqui a tela está velha.
+    problema.setProperty("codigo", "LANCAMENTO_JA_GRAVADO");
+    return problema;
   }
 
   @ExceptionHandler

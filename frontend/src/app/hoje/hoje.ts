@@ -6,7 +6,7 @@ import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 import { dataPorExtenso, saudacao } from './data-e-saudacao';
 import { PainelDinheiro } from './painel-dinheiro';
 import { PAINEIS, PainelNaTela } from './paineis';
-import { RELOGIO } from './relogio';
+import { RELOGIO } from '../formato/relogio';
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */
 @Component({

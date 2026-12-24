@@ -25,6 +25,7 @@
   --cor-aba-ativa: #8a4a00;
   --cor-perigo: #b3261e;
   --cor-perigo-suave: #fce8e6;
+  --cor-alerta-fundo: #fcedeb;
   --cor-sucesso: #1d7a46;
   --cor-sucesso-suave: #e3f4ea;
   --cor-botao-secundario: #0b0b0b;
@@ -60,6 +61,7 @@
     --cor-aba-ativa: #ffa930;
     --cor-perigo: #ff8a7a;
     --cor-perigo-suave: #2a1512;
+    --cor-alerta-fundo: #2a1412;
     --cor-sucesso: #6fcf97;
     --cor-sucesso-suave: #12271b;
     --cor-botao-secundario: #f2f0eb;
@@ -80,6 +82,11 @@
   html {
     scroll-padding-bottom: 96px;
   }
+}
+
+/* A página de trás não rola enquanto há uma folha aberta. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 *,

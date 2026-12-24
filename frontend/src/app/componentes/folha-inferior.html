@@ -1,0 +1,16 @@
+<dialog
+  #dialogo
+  aria-labelledby="folha-titulo"
+  [attr.aria-describedby]="texto() ? 'folha-texto' : null"
+  (cancel)="cancelar($event)"
+  (close)="reabrir()"
+>
+  <span class="pegador" aria-hidden="true"></span>
+  <div class="cabecalho">
+    <h2 id="folha-titulo">{{ titulo() }}</h2>
+    @if (texto()) {
+      <p id="folha-texto" class="texto-apoio">{{ texto() }}</p>
+    }
+  </div>
+  <ng-content />
+</dialog>

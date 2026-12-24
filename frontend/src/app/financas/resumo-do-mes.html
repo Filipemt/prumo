@@ -52,6 +52,16 @@
           <ng-container [ngTemplateOutlet]="doGasto" />
         </div>
       </div>
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        icone="adicionar"
+        class="lancar lancar-no-painel"
+        (click)="lancar.emit($any($event.currentTarget))"
+      >
+        Lançar
+      </button>
     </section>
   }
 </div>

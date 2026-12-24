@@ -61,7 +61,7 @@ describe('Finanças: o resumo do mês', () => {
     ]);
   });
 
-  it('CA1: mostra os últimos lançamentos na ordem recebida, sem botões de lançar', async () => {
+  it('CA1: mostra os últimos lançamentos na ordem recebida, sem "Ajustar" nem "Ver todos"', async () => {
     const { responder, textoDos, tela, texto } = await abrirFinancas();
 
     await responder(RESUMO);
@@ -72,8 +72,11 @@ describe('Finanças: o resumo do mês', () => {
       'Aplicação de exemplo Investimento 19 dez − 500,00',
       'Salário de exemplo Receita 05 dez + 6.200,00',
     ]);
-    expect(texto()).not.toMatch(/Lançar|Ajustar|Ver todos/);
-    expect(tela().querySelectorAll('button')).toHaveLength(2);
+    expect(texto()).not.toMatch(/Ajustar|Ver todos/);
+    // Troca de mês (2), o "Lançar" do cabeçalho e um por linha.
+    const botoes = [...tela().querySelectorAll('button')].map((botao) => textoDe(botao));
+    expect(botoes.filter((rotulo) => rotulo === 'Lançar')).toHaveLength(1);
+    expect(botoes).toHaveLength(7);
     expect(tela().querySelector('a')).toBeNull();
   });
 
@@ -177,6 +180,18 @@ describe('Finanças: o resumo do mês', () => {
     await responder({ ...RESUMO, investidoNoMes: -80 });
 
     expect(texto()).toContain('− R$ 80,00 no mês');
+  });
+
+  it('sem nenhum lançamento, o vazio oferece o primeiro; em mês vazio, não', async () => {
+    const sem = await abrirFinancas();
+    await sem.responder({ ...MES_SEM_LANCAMENTOS, mes: '2026-12', primeiroMes: null });
+    expect(textoDe(sem.tela().querySelector('app-estado-vazio button'))).toBe(
+      'Fazer o primeiro lançamento',
+    );
+
+    const com = await abrirFinancas('/financas?mes=2026-11');
+    await com.responder(MES_SEM_LANCAMENTOS);
+    expect(com.tela().querySelector('app-estado-vazio button')).toBeNull();
   });
 
   it('CA8: mês sem lançamentos mostra os saldos reais e o vazio só na lista', async () => {

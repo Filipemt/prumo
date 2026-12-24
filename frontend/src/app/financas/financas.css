@@ -13,6 +13,11 @@ app-troca-de-mes {
   margin-left: auto;
 }
 
+/* No celular o "Lançar" fica no painel do saldo, como no board. */
+.lancar-no-cabecalho {
+  display: none;
+}
+
 /* No celular os painéis ficam a 16 px da borda; o cabeçalho, a 20 px, como o resto da moldura. */
 app-resumo-do-mes,
 app-carregando-financas,
@@ -31,6 +36,19 @@ app-estado-de-erro {
 app-estado-vazio {
   width: auto;
   max-width: none;
+}
+
+/* A falha de um envio fechado fica à vista mesmo com a página rolada, até ser dispensada. */
+app-envios-falhos {
+  position: sticky;
+  top: 8px;
+  z-index: 16;
+  display: grid;
+  flex: none;
+}
+
+app-envios-falhos:empty {
+  display: none;
 }
 
 section {
@@ -57,6 +75,11 @@ section.lancamentos {
 
   app-troca-de-mes {
     margin-left: 0;
+  }
+
+  .lancar-no-cabecalho {
+    display: inline-flex;
+    margin-left: auto;
   }
 
   app-resumo-do-mes,

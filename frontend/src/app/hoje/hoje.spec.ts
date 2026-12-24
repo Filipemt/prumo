@@ -1,7 +1,7 @@
 import { Aplicacao } from '../testes/montar';
 import { URL_DO_RESUMO } from '../testes/resumo';
 import { textoDe } from '../testes/texto';
-import { RELOGIO } from './relogio';
+import { RELOGIO } from '../formato/relogio';
 
 /** 22/12/2026, terça, às 9h em São Paulo. */
 const DE_MANHA = new Date('2026-12-22T09:00:00-03:00');

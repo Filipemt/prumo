@@ -37,6 +37,31 @@ describe('Navegação', () => {
     expect(itens).toEqual(['Hoje', 'Finanças', 'Adicionar', 'Treino', 'Agenda']);
   });
 
+  for (const url of ['/', '/treino', '/tarefas', '/agenda']) {
+    it(`em ${url}, o "+" da barra continua sem ação`, async () => {
+      const app = await entrarEm(url);
+      const botao = app.elemento('app-barra-inferior button')!;
+
+      botao.click();
+      await app.assentar();
+
+      expect(botao.getAttribute('aria-disabled')).toBe('true');
+      expect(app.tela.querySelector('dialog')).toBeNull();
+    });
+  }
+
+  it('o "+" ganha ação em Finanças e a perde ao sair dela', async () => {
+    const app = await entrarEm('/financas');
+    const botao = app.elemento('app-barra-inferior button')!;
+    expect(botao.hasAttribute('aria-disabled')).toBe(false);
+
+    app.abrir('/treino');
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
+    await app.assentar();
+
+    expect(botao.getAttribute('aria-disabled')).toBe('true');
+  });
+
   for (const [url, titulo] of [
     ['/', 'Hoje'],
     ['/financas', 'Finanças'],
