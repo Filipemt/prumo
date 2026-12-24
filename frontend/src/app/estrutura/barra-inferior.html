@@ -16,7 +16,7 @@
         [routerLink]="'/' + area.caminho"
         routerLinkActive
         #rota="routerLinkActive"
-        [routerLinkActiveOptions]="{ exact: true }"
+        [routerLinkActiveOptions]="{ exact: area.caminho === '' }"
         ariaCurrentWhenActive="page"
         [ativo]="rota.isActive"
         [icone]="area.icone"

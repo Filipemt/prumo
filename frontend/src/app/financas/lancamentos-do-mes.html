@@ -1,0 +1,92 @@
+<app-cabecalho-de-tela rotulo="Finanças · Lançamentos" [titulo]="titulo()">
+  <a
+    appLink
+    icone="inicio"
+    nome="chevron-esquerda"
+    routerLink="/financas"
+    [queryParams]="parametros()"
+  >
+    Voltar a Finanças
+  </a>
+</app-cabecalho-de-tela>
+<p class="so-leitor" aria-live="polite" aria-atomic="true">
+  {{ folha.confirmacao() || anuncio() }}
+</p>
+<!-- Com o formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
+@if (!folha.aberto()) {
+  <app-envios-falhos (dispensado)="focarTitulo()" />
+}
+
+@switch (estado()) {
+  @case ('carregando') {
+    <app-carregando-lancamentos />
+  }
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar os lançamentos"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="tentarDeNovo()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('vazio') {
+    <app-estado-vazio
+      icone="recibo"
+      [titulo]="'Nenhum lançamento em ' + nomeDoMes()"
+      texto="Os lançamentos deste mês aparecem aqui."
+    />
+  }
+  @default {
+    @for (dia of dias(); track dia.data) {
+      <section appPainel tamanho="da-tela" [attr.aria-labelledby]="'dia-' + dia.data">
+        <app-cabecalho-do-painel
+          icone="agenda"
+          [titulo]="dia.titulo"
+          [idDoTitulo]="'dia-' + dia.data"
+        />
+        <ul>
+          @for (item of dia.linhas; track item.id) {
+            <li
+              appLinhaDeLancamento
+              [tipo]="item.tipo"
+              [descricao]="item.descricao"
+              [detalhes]="item.detalhes"
+              [rotuloDaEtiqueta]="item.etiqueta"
+              [valor]="item.valor"
+              [acionavel]="item.editavel"
+              (acionar)="abrir(item.lancamento, $event)"
+            ></li>
+          }
+        </ul>
+      </section>
+    }
+    @if (temMais()) {
+      <div class="mais">
+        @if (falhouMais()) {
+          <app-alerta
+            titulo="Não foi possível carregar mais lançamentos."
+            texto="Verifique a conexão e tente de novo."
+          />
+        }
+        <button
+          appBotao
+          type="button"
+          [attr.aria-disabled]="carregandoMais() ? 'true' : null"
+          (click)="carregarMais()"
+        >
+          {{ carregandoMais() ? 'Carregando…' : falhouMais() ? 'Tentar de novo' : 'Carregar mais' }}
+        </button>
+      </div>
+    }
+  }
+}
+
+@if (folha.aberto(); as aberto) {
+  <app-formulario-do-lancamento
+    [lancamento]="aberto.lancamento"
+    (gravado)="folha.gravacao = $event"
+    (fechado)="folha.fechar()"
+  />
+}
