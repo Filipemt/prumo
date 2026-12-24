@@ -54,6 +54,38 @@ for (const tela of BAIXAS) {
   }
 }
 
+test('10019.2: o aviso que cresce com o campo já em foco não o cobre', async ({ page }) => {
+  const envios: import('@playwright/test').Route[] = [];
+  const tela = BAIXAS[0];
+  await abrirFinancas(page, { tela, escrita: (rota) => void envios.push(rota) });
+  for (let n = 0; n < 3; n++) {
+    await gatilho(page).click();
+    await preencherGasto(page);
+    await dialogo(page).getByRole('button', { name: 'Salvar' }).click();
+    await expect.poll(() => envios.length).toBe(n + 1);
+    await page.keyboard.press('Escape');
+    await expect(dialogo(page)).toBeHidden();
+  }
+  await gatilho(page).click();
+  await envios[0].abort();
+  const aviso = dialogo(page).getByRole('alert');
+  await expect(aviso.getByRole('listitem')).toHaveCount(1);
+  // O campo encostado logo abaixo do aviso, com o foco nele.
+  await dialogo(page).getByLabel('Valor').focus();
+  await page.locator('dialog').evaluate((folha) => {
+    const campo = folha.querySelector('[name="valor"]')!.closest('.caixa')!;
+    const preso = folha.querySelector('.avisos')!;
+    folha.scrollTop += campo.getBoundingClientRect().top - preso.getBoundingClientRect().bottom - 2;
+  });
+  expect(await coberto(page)).toBe(false);
+
+  await envios[1].abort();
+  await envios[2].abort();
+  await expect(aviso.getByRole('listitem')).toHaveCount(3);
+
+  await expect.poll(() => coberto(page)).toBe(false);
+});
+
 for (const acao of ['criar', 'editar'] as const) {
   test(`10019.1: ${acao} com o corpo do sucesso cortado não vira recusa`, async ({ page }) => {
     const api = await abrirFinancas(page, {
