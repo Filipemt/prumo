@@ -89,6 +89,19 @@ describe('Finanças: a lista do mês, página por página', () => {
     expect(f.textos('.descricao')).toEqual(depois.map((item) => item.descricao));
   });
 
+  it('outro mês começa de novo pela primeira página', async () => {
+    const todos = muitos(150);
+    const f = await abrirLista();
+    await f.responder(todos);
+    await f.acionar(f.botao('Carregar mais')!);
+    await f.responder(todos);
+
+    f.app.abrir('/financas/lancamentos?mes=2026-11');
+    await f.app.assentar();
+
+    expect((await f.pedidos()).map((p) => p.request.params.get('pagina'))).toEqual(['0']);
+  });
+
   it('falha ao carregar mais mantém o que está na tela e deixa tentar de novo', async () => {
     const todos = muitos(150);
     const f = await abrirLista();

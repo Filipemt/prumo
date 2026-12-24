@@ -4,16 +4,16 @@ import {
   Injector,
   afterNextRender,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { Alerta } from '../componentes/alerta';
 import { Botao } from '../componentes/botao';
 import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
@@ -24,8 +24,7 @@ import { LinhaDeLancamento } from '../componentes/linha-de-lancamento';
 import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
-import { diaPorExtenso, ehMes, hojeEmSaoPaulo, nomeDoMes, tituloDoMes } from '../formato/datas';
-import { RELOGIO } from '../formato/relogio';
+import { diaPorExtenso, ehMes, nomeDoMes, tituloDoMes } from '../formato/datas';
 import { CarregandoLancamentos } from './carregando-lancamentos';
 import { EnviosFalhos } from './envios-falhos';
 import { FolhaDoLancamento } from './folha-do-lancamento';
@@ -33,16 +32,18 @@ import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
 import { LancamentosApi } from './lancamentos-api';
 import { TrechoDoMes, lerPaginas } from './paginas-do-mes';
+import { ResumoApi } from './resumo-api';
 
 interface Consulta {
-  mes: string;
+  /** Ausente quando o endereço não diz o mês. */
+  mes: string | undefined;
   paginas: number;
   tentativa: number;
   versao: number;
 }
 
 interface Lista extends TrechoDoMes {
-  mes: string;
+  mes: string | undefined;
   paginas: number;
   versao: number;
 }
@@ -72,27 +73,22 @@ const LINHAS = 'li[appLinhaDeLancamento] button';
 })
 export class LancamentosDoMes {
   private readonly api = inject(LancamentosApi);
-  private readonly relogio = inject(RELOGIO);
+  private readonly resumoApi = inject(ResumoApi);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injetor = inject(Injector);
   private readonly cabecalho = viewChild.required(CabecalhoDeTela);
 
-  /** Parâmetro do endereço; sem ele, o mês atual. */
+  /** Parâmetro do endereço; sem ele, a API diz qual é o mês atual e ele é posto ali. */
   readonly mes = input<string>();
 
-  private readonly mesAtual = hojeEmSaoPaulo(this.relogio()).slice(0, 7);
-  /** O mês do endereço, se existe e não é futuro. */
-  private readonly mesDoEndereco = computed(() => {
+  /** O relógio do aparelho não opina: mês futuro é o que a API recusar. */
+  protected readonly mesDaTela = computed(() => {
     const mes = this.mes();
-    return ehMes(mes) && mes >= '1900-01' && mes <= this.mesAtual ? mes : undefined;
+    return ehMes(mes) && mes >= '1900-01' ? mes : undefined;
   });
-  protected readonly mesDaTela = computed(() => this.mesDoEndereco() ?? this.mesAtual);
-  protected readonly parametros = computed(() => {
-    const mes = this.mesDoEndereco();
-    return mes ? { mes } : {};
-  });
+  protected readonly parametros = computed(() => ({ mes: this.mesDaTela() }));
 
   /** Quantas páginas a tela quer mostrar; volta a uma quando o mês muda. */
   private readonly paginas = linkedSignal({ source: this.mesDaTela, computation: () => 1 });
@@ -140,8 +136,14 @@ export class LancamentosDoMes {
     return dias;
   });
 
-  protected readonly titulo = computed(() => tituloDoMes(this.mesDaTela()));
-  protected readonly nomeDoMes = computed(() => nomeDoMes(this.mesDaTela()));
+  protected readonly titulo = computed(() => {
+    const mes = this.mesDaTela();
+    return mes ? tituloDoMes(mes) : 'Lançamentos';
+  });
+  protected readonly nomeDoMes = computed(() => {
+    const mes = this.mesDaTela();
+    return mes ? nomeDoMes(mes) : '';
+  });
   protected readonly anuncio = computed(() => {
     if (this.carregandoMais()) {
       return 'Carregando mais lançamentos';
@@ -163,13 +165,6 @@ export class LancamentosDoMes {
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.abrir(null, origem));
 
-    // Mês mal formado ou futuro sai do endereço.
-    effect(() => {
-      if (this.mes() !== undefined && !this.mesDoEndereco()) {
-        void this.router.navigate([], { relativeTo: this.rota, replaceUrl: true });
-      }
-    });
-
     // Um pedido novo cancela o anterior.
     toObservable(this.consulta)
       .pipe(
@@ -180,7 +175,7 @@ export class LancamentosDoMes {
           }
         }),
         switchMap((consulta) =>
-          lerPaginas(this.api, consulta.mes, consulta.paginas).pipe(
+          this.ler(consulta).pipe(
             map((trecho) => ({ consulta, trecho })),
             catchError(() => of({ consulta, trecho: null })),
           ),
@@ -218,10 +213,46 @@ export class LancamentosDoMes {
     this.cabecalho().focarTitulo();
   }
 
+  /** Quando o endereço muda no meio da leitura, ela termina sem nada a mostrar. */
+  private ler({ mes, paginas }: Consulta): Observable<TrechoDoMes> {
+    if (!mes) {
+      return this.resumoApi.doMes().pipe(
+        tap(({ mesAtual }) => this.irPara(mesAtual)),
+        switchMap(() => EMPTY),
+      );
+    }
+    return lerPaginas(this.api, mes, paginas).pipe(
+      switchMap((trecho) => (trecho.itens.length ? of(trecho) : this.confirmarMes(mes, trecho))),
+    );
+  }
+
+  /** A listagem aceita mês futuro, sempre vazio; quem o recusa é o resumo. */
+  private confirmarMes(mes: string, vazio: TrechoDoMes): Observable<TrechoDoMes> {
+    return this.resumoApi.doMes(mes).pipe(
+      map(() => vazio),
+      catchError((erro: HttpErrorResponse) => {
+        if (erro.status !== 400) {
+          return of(vazio);
+        }
+        this.irPara(undefined);
+        return EMPTY;
+      }),
+    );
+  }
+
+  private irPara(mes: string | undefined): void {
+    void this.router.navigate([], {
+      relativeTo: this.rota,
+      queryParams: { mes: mes ?? null },
+      replaceUrl: true,
+    });
+  }
+
   private receber(consulta: Consulta, trecho: TrechoDoMes | null): void {
     const anterior = this.lista();
     const eraMais =
-      anterior?.mes === consulta.mes &&
+      !!anterior &&
+      anterior.mes === consulta.mes &&
       anterior.versao === consulta.versao &&
       consulta.paginas > anterior.paginas;
     this.respondida.set(consulta);

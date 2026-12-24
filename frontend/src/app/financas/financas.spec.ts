@@ -79,8 +79,9 @@ describe('Finanças: o resumo do mês', () => {
     expect(botoes).toHaveLength(7);
     // O único link é o da lista completa, no painel dela.
     expect([...tela().querySelectorAll('a')].map(textoDe)).toEqual(['Ver todos']);
+    // O mês exibido vai sempre no link: a lista não o adivinha.
     expect(tela().querySelector('.lancamentos a')!.getAttribute('href')).toBe(
-      '/financas/lancamentos',
+      '/financas/lancamentos?mes=2026-12',
     );
   });
 

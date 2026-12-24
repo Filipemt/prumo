@@ -3,7 +3,7 @@ import { RELOGIO } from '../formato/relogio';
 import type { Lancamento } from '../financas/resumo';
 import { AGORA, CATEGORIAS, URL_DAS_CATEGORIAS, URL_DOS_LANCAMENTOS } from './formulario';
 import { Aplicacao } from './montar';
-import { gasto, lancamento } from './resumo';
+import { RESUMO, URL_DO_RESUMO, gasto, lancamento } from './resumo';
 import { textoDe } from './texto';
 
 export const DOIS_DIAS = [
@@ -31,9 +31,11 @@ export function paginaDe(todos: Lancamento[], pagina: number, tamanho: number) {
   };
 }
 
+export const DEZEMBRO = '/financas/lancamentos?mes=2026-12';
+
 /** A lista do mês aberta em `url`, com a primeira consulta ainda sem resposta. */
-export async function abrirLista(url = '/financas/lancamentos', dubles: Provider[] = []) {
-  const app = new Aplicacao([{ provide: RELOGIO, useValue: () => AGORA }, ...dubles]);
+export async function abrirLista(url = DEZEMBRO, relogio = AGORA, dubles: Provider[] = []) {
+  const app = new Aplicacao([{ provide: RELOGIO, useValue: () => relogio }, ...dubles]);
   app.abrir(url);
   await app.comSessao();
   const tela = () => app.elemento('app-lancamentos-do-mes')!;
@@ -61,7 +63,22 @@ export async function abrirLista(url = '/financas/lancamentos', dubles: Provider
       pedido.flush(paginaDe(todos, Number(params.get('pagina')), Number(params.get('tamanho'))));
     }
     await app.assentar();
+    const mes = saidos[0].request.params.get('mes')!;
+    // Lista vazia: a tela confirma com o resumo que o mês não é futuro.
+    if (!todos.length) {
+      await responderResumo(mes);
+    }
     return saidos.map((pedido) => pedido.request.urlWithParams.split('?')[1]);
+  }
+  /** Responde ao resumo; sem `mes`, é a pergunta de qual é o mês atual. */
+  async function responderResumo(mes?: string, mesAtual = '2026-12') {
+    const pedido = await app.chamada(mes ? `${URL_DO_RESUMO}?mes=${mes}` : URL_DO_RESUMO);
+    if (mes && mes > mesAtual) {
+      pedido.flush(null, { status: 400, statusText: 'Bad Request' });
+    } else {
+      pedido.flush({ ...RESUMO, mes: mes ?? mesAtual, mesAtual });
+    }
+    await app.assentar();
   }
   async function falhar(status = 500) {
     for (const pedido of await pedidos()) {
@@ -92,6 +109,7 @@ export async function abrirLista(url = '/financas/lancamentos', dubles: Provider
     tela,
     pedidos,
     responder,
+    responderResumo,
     falhar,
     textos,
     linhas,

@@ -34,11 +34,11 @@ for (const tela of [ESTREITA, CELULAR, COMPUTADOR]) {
 
     await verTodos(page).click();
 
-    await expect(page).toHaveURL(/\/financas\/lancamentos$/);
+    await expect(page).toHaveURL(/\/financas\/lancamentos\?mes=2026-12$/);
     await expect(page).toHaveTitle('Finanças · Prumo');
     await expect(linhas(page)).toHaveCount(3);
     await page.getByRole('link', { name: 'Voltar a Finanças' }).click();
-    await expect(page).toHaveURL(/\/financas$/);
+    await expect(page).toHaveURL(/\/financas\?mes=2026-12$/);
     await page.goBack();
     await expect(linhas(page)).toHaveCount(3);
   });

@@ -19,6 +19,7 @@ import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
 import { TELA_LARGA } from '../tela/tela-larga';
 import { CarregandoFinancas } from './carregando-financas';
 import { EnviosFalhos } from './envios-falhos';
+import { fixarMesAoAbrirALista } from './fixar-mes';
 import { FolhaDoLancamento } from './folha-do-lancamento';
 import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
@@ -161,14 +162,12 @@ export class Financas {
   /** O formulário desta tela. Sem a linha que o abriu, o foco vai ao título. */
   protected readonly folha = new FolhaDoLancamento(this.pedido, () => this.focarTitulo());
 
-  /** O mês atual fica fora do endereço, como nesta tela. */
-  protected readonly mesDaLista = computed(() => {
-    const resumo = this.resumo();
-    return resumo && resumo.mes !== resumo.mesAtual ? { mes: resumo.mes } : {};
-  });
+  /** A lista recebe o mês que está na tela: quem diz qual é o atual é a API, não o aparelho. */
+  protected readonly mesDaLista = computed(() => ({ mes: this.resumo()?.mes }));
 
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.folha.abrir(null, origem));
+    fixarMesAoAbrirALista(() => this.resumo()?.mes);
   }
 
   protected focarTitulo(): void {
