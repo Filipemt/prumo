@@ -1,0 +1,5 @@
+@if (falhas().length) {
+  <app-alerta [titulo]="falhas()" texto="Confira a lista antes de lançar de novo.">
+    <button appLink icone="nenhum" type="button" (click)="dispensar()">Dispensar</button>
+  </app-alerta>
+}

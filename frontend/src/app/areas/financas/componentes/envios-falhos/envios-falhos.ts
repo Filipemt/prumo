@@ -10,26 +10,8 @@ import { LancamentosApi } from '../../dados/lancamentos-api';
 @Component({
   selector: 'app-envios-falhos',
   imports: [Alerta, Link],
-  template: `
-    @if (falhas().length) {
-      <app-alerta [titulo]="falhas()" texto="Confira a lista antes de lançar de novo.">
-        <button appLink icone="nenhum" type="button" (click)="dispensar()">Dispensar</button>
-      </app-alerta>
-    }
-  `,
-  styles: `
-    :host {
-      display: contents;
-    }
-
-    button {
-      min-height: var(--alvo-toque);
-      margin-bottom: -12px;
-      color: var(--cor-perigo);
-      font-size: inherit;
-      text-decoration: underline;
-    }
-  `,
+  templateUrl: './envios-falhos.html',
+  styleUrl: './envios-falhos.css',
 })
 export class EnviosFalhos {
   private readonly api = inject(LancamentosApi);

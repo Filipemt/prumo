@@ -1,0 +1,14 @@
+<div appPainel tamanho="da-tela">
+  <app-cabecalho-do-painel icone="lista" titulo="Lançamentos" idDoTitulo="carregando-lista" />
+  <div>
+    @for (largura of linhas; track $index) {
+      <div class="linha">
+        <div class="textos">
+          <app-esqueleto [style.width.px]="largura" />
+          <app-esqueleto class="detalhe" />
+        </div>
+        <app-esqueleto class="numero" />
+      </div>
+    }
+  </div>
+</div>

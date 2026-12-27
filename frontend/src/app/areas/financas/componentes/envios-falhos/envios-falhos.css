@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+button {
+  min-height: var(--alvo-toque);
+  margin-bottom: -12px;
+  color: var(--cor-perigo);
+  font-size: inherit;
+  text-decoration: underline;
+}
