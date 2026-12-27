@@ -40,7 +40,9 @@
       <li appLinhaDeDetalhe rotulo="Data" [valor]="ajuste.data" [divisoria]="false"></li>
     </ul>
     <div class="acoes">
-      <button appBotao type="button" data-foco-inicial (click)="fechado.emit()">Fechar</button>
+      <button appBotao type="button" class="fechar" data-foco-inicial (click)="fechado.emit()">
+        Fechar
+      </button>
     </div>
     <button appLink icone="nenhum" type="button" class="excluir" (click)="pedirExclusao()">
       Excluir lançamento
