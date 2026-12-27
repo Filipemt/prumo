@@ -79,7 +79,7 @@ export class LancamentosApi {
     this.versaoAtual.update((versao) => versao + 1);
   }
 
-  private gravando(escrita: Observable<unknown>): Observable<unknown> {
+  private gravando<Resposta>(escrita: Observable<Resposta>): Observable<Resposta> {
     return escrita.pipe(
       tap({
         next: () => this.atualizar(),
