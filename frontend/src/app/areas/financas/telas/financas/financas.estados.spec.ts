@@ -1,6 +1,6 @@
 import { INDISPONIVEL, abrirFinancas } from '../../testes/financas';
 import { MES_PASSADO, RESUMO, URL_DO_RESUMO } from '../../dados/testes/resumo';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 /** Nada disto pode aparecer antes de uma resposta com sucesso, nem depois de uma falha. */
 const VALOR_OU_VAZIO = /R\$|0,00|nenhum|nada (por aqui|aplicado)/i;

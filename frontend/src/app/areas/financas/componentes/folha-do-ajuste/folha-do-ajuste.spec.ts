@@ -1,4 +1,4 @@
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 import { abrirAjuste, URL_DOS_AJUSTES } from '../../testes/ajuste';
 import { abrirComLancamentos } from '../../testes/formulario';
 import { MES_PASSADO, MES_SEM_LANCAMENTOS, RESUMO, URL_DO_RESUMO } from '../../dados/testes/resumo';

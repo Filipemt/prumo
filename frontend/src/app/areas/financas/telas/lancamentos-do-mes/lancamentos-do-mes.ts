@@ -23,7 +23,7 @@ import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
 import { LinhaDeLancamento } from '@componentes/linha-de-lancamento/linha-de-lancamento';
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
-import { AcaoDeAdicionar } from '../../../../estrutura/acao-de-adicionar';
+import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
 import { diaPorExtenso, ehMes, nomeDoMes, tituloDoMes } from '@nucleo/formato/datas';
 import { CarregandoLancamentos } from '../../componentes/carregando-lancamentos/carregando-lancamentos';
 import { EnviosFalhos } from '../../componentes/envios-falhos/envios-falhos';

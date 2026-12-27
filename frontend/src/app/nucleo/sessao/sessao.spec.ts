@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { GuardsCheckEnd } from '@angular/router';
 import { filter, take } from 'rxjs';
-import { Aplicacao, USUARIO } from '../../testes/montar';
+import { Aplicacao, USUARIO } from '@testes/montar';
 
 const CHAVE = 'prumo.rota-pedida';
 

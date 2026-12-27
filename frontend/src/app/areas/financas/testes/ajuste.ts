@@ -1,5 +1,5 @@
 import { abrirComLancamentos } from './formulario';
-import { textoDe } from '../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 export const URL_DOS_AJUSTES = '/api/financas/ajustes';
 

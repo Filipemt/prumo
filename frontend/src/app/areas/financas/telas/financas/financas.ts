@@ -16,7 +16,7 @@ import { TrocaDeMes } from '@componentes/troca-de-mes/troca-de-mes';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
 import { ehMes, mesVizinho, nomeDoMes, tituloDoMes } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
-import { AcaoDeAdicionar } from '../../../../estrutura/acao-de-adicionar';
+import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
 import { CarregandoFinancas } from '../../componentes/carregando-financas/carregando-financas';
 import { EnviosFalhos } from '../../componentes/envios-falhos/envios-falhos';

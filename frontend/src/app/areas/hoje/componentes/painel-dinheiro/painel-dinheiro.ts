@@ -7,7 +7,7 @@ import { LinhaDeDetalhe } from '@componentes/linha-de-detalhe/linha-de-detalhe';
 import { Link } from '@componentes/link/link';
 import { ValorEmDinheiro } from '@componentes/valor-em-dinheiro/valor-em-dinheiro';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
-import { AREAS } from '../../../../estrutura/areas';
+import { AREAS } from '@estrutura/areas';
 import { nomeDoMes } from '@nucleo/formato/datas';
 import { comoGasto, emReais } from '@nucleo/formato/dinheiro';
 import { Resumo } from '@areas/financas/dados/resumo';

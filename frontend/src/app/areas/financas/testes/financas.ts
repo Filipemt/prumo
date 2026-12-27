@@ -1,9 +1,9 @@
 import { Provider, signal } from '@angular/core';
 import type { Resumo } from '../dados/resumo';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
-import { Aplicacao } from '../../../testes/montar';
+import { Aplicacao } from '@testes/montar';
 import { URL_DO_RESUMO } from '../dados/testes/resumo';
-import { textoDe } from '../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 export const INDISPONIVEL = { status: 500, statusText: 'Internal Server Error' };
 

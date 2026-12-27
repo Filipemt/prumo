@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Icone } from '@componentes/icone/icone';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 
 /** Como uma área vai usar: o conteúdo dela projetado e o estado vindo da carga. */

@@ -1,6 +1,6 @@
 import { abrirComLancamentos } from '../../testes/formulario';
 import { RESUMO, URL_DO_RESUMO, gasto } from '../../dados/testes/resumo';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 const INCERTAS = [
   { status: 0, statusText: 'Unknown Error' },

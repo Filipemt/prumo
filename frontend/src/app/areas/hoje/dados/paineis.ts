@@ -1,6 +1,6 @@
 import { WritableSignal } from '@angular/core';
 import { NomeDoIcone } from '@componentes/icone/icone';
-import { AREAS } from '../../../estrutura/areas';
+import { AREAS } from '@estrutura/areas';
 import type { EstadoDoPainel } from '../componentes/conteudo-do-painel/conteudo-do-painel';
 
 export interface PainelDeHoje {

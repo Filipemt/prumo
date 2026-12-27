@@ -1,7 +1,7 @@
 import { abrirComLancamentos, URL_DOS_LANCAMENTOS } from '../../testes/formulario';
 import { abrirLista, DEZEMBRO } from '../../testes/lista';
 import { lancamento, URL_DO_RESUMO } from '../../dados/testes/resumo';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 const SALDO = lancamento(51, 'AJUSTE_SALDO', -12.5, -12.5, '', '2026-12-15');
 const RENDIMENTO = lancamento(52, 'AJUSTE_INVESTIDO', 30, 0, '', '2026-12-14');

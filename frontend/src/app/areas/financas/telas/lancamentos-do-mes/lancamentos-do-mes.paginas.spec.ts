@@ -1,7 +1,7 @@
 import { URL_DOS_LANCAMENTOS } from '../../testes/formulario';
 import { abrirLista, muitos, paginaDe } from '../../testes/lista';
 import { gasto, lancamento } from '../../dados/testes/resumo';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 describe('Finanças: a lista do mês, página por página', () => {
   afterEach(() => sessionStorage.clear());

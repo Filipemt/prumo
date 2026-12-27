@@ -2,9 +2,9 @@ import { Provider } from '@angular/core';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import type { Lancamento } from '../dados/resumo';
 import { AGORA, CATEGORIAS, URL_DAS_CATEGORIAS, URL_DOS_LANCAMENTOS } from './formulario';
-import { Aplicacao } from '../../../testes/montar';
+import { Aplicacao } from '@testes/montar';
 import { RESUMO, URL_DO_RESUMO, gasto, lancamento } from '../dados/testes/resumo';
-import { textoDe } from '../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 export const DOIS_DIAS = [
   { ...gasto(5, 20, 'Corrida de exemplo', 'Transporte'), data: '2026-12-20' },

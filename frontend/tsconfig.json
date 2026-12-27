@@ -16,7 +16,9 @@
     "paths": {
       "@nucleo/*": ["./src/app/nucleo/*"],
       "@componentes/*": ["./src/app/componentes/*"],
-      "@areas/*": ["./src/app/areas/*"]
+      "@areas/*": ["./src/app/areas/*"],
+      "@estrutura/*": ["./src/app/estrutura/*"],
+      "@testes/*": ["./src/app/testes/*"]
     }
   },
   "angularCompilerOptions": {

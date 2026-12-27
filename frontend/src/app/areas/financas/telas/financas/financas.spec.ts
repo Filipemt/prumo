@@ -7,7 +7,7 @@ import {
   gasto,
   lancamento,
 } from '../../dados/testes/resumo';
-import { textoDe } from '../../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 describe('Finanças: o resumo do mês', () => {
   afterEach(() => sessionStorage.clear());

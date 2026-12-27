@@ -2,7 +2,7 @@ import { RELOGIO } from '@nucleo/formato/relogio';
 import type { Categoria, Lancamento } from '../dados/resumo';
 import { abrirFinancas } from './financas';
 import { RESUMO } from '../dados/testes/resumo';
-import { textoDe } from '../../../testes/texto';
+import { textoDe } from '@testes/texto';
 
 export const URL_DOS_LANCAMENTOS = '/api/financas/lancamentos';
 export const URL_DAS_CATEGORIAS = '/api/financas/categorias';

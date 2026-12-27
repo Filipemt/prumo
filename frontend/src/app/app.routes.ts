@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { AREAS } from './estrutura/areas';
+import { AREAS } from '@estrutura/areas';
 import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/guardas';
 
 const paginaProvisoria = () =>
-  import('./estrutura/pagina-provisoria/pagina-provisoria').then((m) => m.PaginaProvisoria);
+  import('@estrutura/pagina-provisoria/pagina-provisoria').then((m) => m.PaginaProvisoria);
 const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/telas/financas/financas').then((m) => m.Financas);
 
@@ -24,7 +24,7 @@ export const routes: Routes = [
     path: '',
     canActivate: [exigeSessao],
     canActivateChild: [revalidaSessao],
-    loadComponent: () => import('./estrutura/estrutura').then((m) => m.Estrutura),
+    loadComponent: () => import('@estrutura/estrutura').then((m) => m.Estrutura),
     // Cada área ganha o próprio componente, carregado sob demanda, na história dela.
     children: [
       ...Object.values(AREAS).map(({ caminho, titulo }) => ({

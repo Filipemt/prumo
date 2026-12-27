@@ -1,5 +1,5 @@
-import { Aplicacao } from '../../../../testes/montar';
-import { textoDe } from '../../../../testes/texto';
+import { Aplicacao } from '@testes/montar';
+import { textoDe } from '@testes/texto';
 import { EstadoDoPainel } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { Hoje } from './hoje';
 
