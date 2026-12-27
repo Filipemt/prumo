@@ -231,6 +231,7 @@ describe('Finanças: ajustar o saldo e o saldo investido', () => {
   for (const [caso, primeiro, segundo] of [
     ['com outro valor, igual ao atual', '10', '4.280,50'],
     ['com o mesmo valor, que já era o atual', '4.280,50', '4.280,50'],
+    ['com um valor que não é o do envio sem resposta', '10', '20'],
   ] as const) {
     it(`CA3: depois de um envio sem resposta, repetir ${caso} avisa que nada foi criado`, async () => {
       const f = await abrirAjuste('Ajustar saldo');
