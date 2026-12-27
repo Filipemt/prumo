@@ -1,4 +1,4 @@
-import { RELOGIO } from '../formato/relogio';
+import { RELOGIO } from '@nucleo/formato/relogio';
 import { abrirFinancas } from '../testes/financas';
 import { HOJE, abrirComLancamentos } from '../testes/formulario';
 import { RESUMO, URL_DO_RESUMO } from '../testes/resumo';

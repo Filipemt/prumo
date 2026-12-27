@@ -1,6 +1,6 @@
 import { Provider, signal } from '@angular/core';
 import type { Resumo } from '../financas/resumo';
-import { TELA_LARGA } from '../tela/tela-larga';
+import { TELA_LARGA } from '@nucleo/tela-larga';
 import { Aplicacao } from './montar';
 import { URL_DO_RESUMO } from './resumo';
 import { textoDe } from './texto';

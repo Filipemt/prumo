@@ -24,7 +24,7 @@ import { LinhaDeLancamento } from '../componentes/linha-de-lancamento';
 import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { AcaoDeAdicionar } from '../estrutura/acao-de-adicionar';
-import { diaPorExtenso, ehMes, nomeDoMes, tituloDoMes } from '../formato/datas';
+import { diaPorExtenso, ehMes, nomeDoMes, tituloDoMes } from '@nucleo/formato/datas';
 import { CarregandoLancamentos } from './carregando-lancamentos';
 import { EnviosFalhos } from './envios-falhos';
 import { FolhaDoLancamento } from './folha-do-lancamento';

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Sessao } from './sessao/sessao';
+import { Sessao } from '@nucleo/sessao/sessao';
 
 @Component({
   selector: 'app-root',

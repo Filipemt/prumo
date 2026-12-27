@@ -5,9 +5,9 @@ import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
 import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { ValorEmDinheiro } from '../componentes/valor-em-dinheiro';
-import { nomeDoMes } from '../formato/datas';
-import { emReais } from '../formato/dinheiro';
-import { TELA_LARGA } from '../tela/tela-larga';
+import { nomeDoMes } from '@nucleo/formato/datas';
+import { emReais } from '@nucleo/formato/dinheiro';
+import { TELA_LARGA } from '@nucleo/tela-larga';
 import { TipoDeAjuste } from './lancamentos-api';
 import { Resumo } from './resumo';
 

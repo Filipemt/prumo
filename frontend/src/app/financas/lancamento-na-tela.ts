@@ -1,6 +1,6 @@
 import { TipoDaLinha } from '../componentes/linha-de-lancamento';
-import { diaEMes } from '../formato/datas';
-import { comSinal } from '../formato/dinheiro';
+import { diaEMes } from '@nucleo/formato/datas';
+import { comSinal } from '@nucleo/formato/dinheiro';
 import { Lancamento, TipoDeLancamento } from './resumo';
 
 /** A variante da linha, o nome do tipo e o texto da etiqueta. */

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AREAS } from './estrutura/areas';
-import { exigeSessao, revalidaSessao, somenteSemSessao } from './sessao/guardas';
+import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/guardas';
 
 const paginaProvisoria = () =>
   import('./paginas/pagina-provisoria').then((m) => m.PaginaProvisoria);

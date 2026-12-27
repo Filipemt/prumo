@@ -4,7 +4,7 @@ import { Botao } from '../componentes/botao';
 import { CampoNumerico } from '../componentes/campo-numerico';
 import { FolhaInferior } from '../componentes/folha-inferior';
 import { ReservaNoTopo } from '../componentes/reserva-no-topo';
-import { emReais, lerValorReal } from '../formato/dinheiro';
+import { emReais, lerValorReal } from '@nucleo/formato/dinheiro';
 import { EnvioDaFolha } from './envio-da-folha';
 import { EnviosFalhos } from './envios-falhos';
 import { nomeDoTipo } from './lancamento-na-tela';

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Sessao } from '../sessao/sessao';
+import { Sessao } from '@nucleo/sessao/sessao';
 import { Aplicacao, USUARIO } from '../testes/montar';
 
 const RODAPE = 'app-menu-lateral app-menu-da-conta';

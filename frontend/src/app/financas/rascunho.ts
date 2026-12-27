@@ -1,4 +1,4 @@
-import { lerValor, paraCampo } from '../formato/dinheiro';
+import { lerValor, paraCampo } from '@nucleo/formato/dinheiro';
 import { PedidoDeLancamento, TipoEditavel } from './lancamentos-api';
 import { Lancamento } from './resumo';
 

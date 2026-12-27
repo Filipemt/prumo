@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { partesDoSaldo } from '../formato/dinheiro';
+import { partesDoSaldo } from '@nucleo/formato/dinheiro';
 import { larguraEmEm } from './largura-do-numero';
 
 /** Componente "Valor em dinheiro" do design. Variante é o "Tamanho". */

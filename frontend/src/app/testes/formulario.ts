@@ -1,4 +1,4 @@
-import { RELOGIO } from '../formato/relogio';
+import { RELOGIO } from '@nucleo/formato/relogio';
 import type { Categoria, Lancamento } from '../financas/resumo';
 import { abrirFinancas } from './financas';
 import { RESUMO } from './resumo';

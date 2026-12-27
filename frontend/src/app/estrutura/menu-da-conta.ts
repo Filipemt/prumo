@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { Botao } from '../componentes/botao';
 import { BotaoIcone } from '../componentes/botao-icone';
 import { Painel } from '../componentes/painel';
-import { descartarRotaPedida } from '../sessao/rota-pedida';
-import { Sessao } from '../sessao/sessao';
+import { descartarRotaPedida } from '@nucleo/sessao/rota-pedida';
+import { Sessao } from '@nucleo/sessao/sessao';
 
 /** Nome, e-mail e "Sair". Não foi desenhado: segue os componentes do design. */
 @Component({

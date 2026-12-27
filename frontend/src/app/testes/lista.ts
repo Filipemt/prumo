@@ -1,5 +1,5 @@
 import { Provider } from '@angular/core';
-import { RELOGIO } from '../formato/relogio';
+import { RELOGIO } from '@nucleo/formato/relogio';
 import type { Lancamento } from '../financas/resumo';
 import { AGORA, CATEGORIAS, URL_DAS_CATEGORIAS, URL_DOS_LANCAMENTOS } from './formulario';
 import { Aplicacao } from './montar';
