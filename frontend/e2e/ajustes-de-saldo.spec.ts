@@ -125,6 +125,15 @@ for (const largura of [900, 1100, 1200, 1280]) {
 
     await esperarTudoCabendo(page, 'app-financas', largura);
     await expect(ajustarInvestido(page)).toBeInViewport();
+    // Nada do cabeçalho passa da borda interna do próprio painel.
+    for (const botao of [ajustarSaldo(page), ajustarInvestido(page)]) {
+      const sobra = await botao.evaluate((no) => {
+        const painel = no.closest('section')!;
+        const respiro = parseFloat(getComputedStyle(painel).paddingRight);
+        return painel.getBoundingClientRect().right - respiro - no.getBoundingClientRect().right;
+      });
+      expect(sobra).toBeGreaterThanOrEqual(-1);
+    }
   });
 }
 

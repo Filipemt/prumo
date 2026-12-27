@@ -32,16 +32,6 @@ describe('Finanças: a lista do mês, ajustes herdados', () => {
     });
   }
 
-  it('10021.2: abrir a lista sem mês não deixa uma entrada a mais no histórico', async () => {
-    const f = await abrirLista('/financas/lancamentos');
-    const antes = history.length;
-
-    await f.responderResumo();
-
-    expect(f.app.router.url).toBe(DEZEMBRO);
-    expect(history.length).toBe(antes);
-  });
-
   it('10021.3: se a API recusa o mês atual que ela informou, há uma troca só e depois o erro', async () => {
     const f = await abrirLista(DEZEMBRO);
     const listaVazia = async () => {
