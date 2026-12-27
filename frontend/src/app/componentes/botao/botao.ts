@@ -8,47 +8,8 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   selector: 'button[appBotao]',
   imports: [Icone],
   host: { '[class]': 'variante()' },
-  template: `
-    @if (icone(); as nome) {
-      <app-icone [nome]="nome" />
-    }
-    <ng-content />
-  `,
-  styles: `
-    :host {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      justify-self: stretch;
-      min-height: var(--alvo-toque);
-      padding: 0 18px;
-      border: 0;
-      border-radius: var(--raio-botao);
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    app-icone {
-      width: 14px;
-      height: 14px;
-    }
-
-    :host([aria-disabled='true']) {
-      cursor: default;
-      opacity: 0.6;
-    }
-
-    :host(.primario) {
-      background: var(--cor-destaque);
-      color: var(--cor-sobre-destaque);
-    }
-
-    :host(.secundario) {
-      background: var(--cor-botao-secundario);
-      color: var(--cor-sobre-botao-secundario);
-    }
-  `,
+  templateUrl: './botao.html',
+  styleUrl: './botao.css',
 })
 export class Botao {
   readonly variante = input<'primario' | 'secundario'>('secundario');

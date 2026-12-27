@@ -1,0 +1,7 @@
+@if (icone() === 'inicio') {
+  <app-icone [nome]="nome()" />
+}
+<ng-content />
+@if (icone() === 'fim') {
+  <app-icone [nome]="nome()" />
+}

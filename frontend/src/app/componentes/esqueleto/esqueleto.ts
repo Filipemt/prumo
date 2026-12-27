@@ -4,13 +4,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-esqueleto',
   host: { 'aria-hidden': 'true' },
-  template: '',
-  styles: `
-    :host {
-      display: block;
-      border-radius: 8px;
-      background: var(--cor-esqueleto);
-    }
-  `,
+  templateUrl: './esqueleto.html',
+  styleUrl: './esqueleto.css',
 })
 export class Esqueleto {}

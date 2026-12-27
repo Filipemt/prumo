@@ -9,35 +9,8 @@ import { MolduraDoCampo } from '../moldura-do-campo/moldura-do-campo';
 @Component({
   selector: 'app-campo-numerico',
   imports: [MolduraDoCampo],
-  template: `
-    <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
-      <span class="unidade" aria-hidden="true">{{ unidade() }}</span>
-      <input
-        #controle
-        type="text"
-        [attr.inputmode]="teclado()"
-        autocomplete="off"
-        [id]="id"
-        [name]="nome()"
-        [attr.aria-invalid]="erro() ? 'true' : null"
-        [attr.aria-describedby]="idDoErro()"
-        [attr.data-foco-inicial]="focoInicial() || null"
-        (input)="digitar($event)"
-      />
-    </app-moldura-do-campo>
-  `,
-  styleUrl: '../campo/campo.css',
-  styles: `
-    .unidade {
-      color: var(--cor-apoio);
-      font-size: 12px;
-    }
-
-    input {
-      font-size: 16px;
-      font-weight: 500;
-    }
-  `,
+  templateUrl: './campo-numerico.html',
+  styleUrls: ['../campo/campo.css', './campo-numerico.css'],
 })
 export class CampoNumerico extends Campo {
   readonly unidade = input('');

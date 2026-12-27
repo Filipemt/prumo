@@ -3,15 +3,7 @@ import { Component, input } from '@angular/core';
 /** "Rótulo", "Caixa" e mensagem de erro, iguais em todos os campos. O controle vai dentro. */
 @Component({
   selector: 'app-moldura-do-campo',
-  template: `
-    <label class="rotulo" [for]="para()">{{ rotulo() }}</label>
-    <div class="caixa" [class.invalida]="erro()">
-      <ng-content />
-    </div>
-    @if (erro()) {
-      <p class="erro" [id]="para() + '-erro'">{{ erro() }}</p>
-    }
-  `,
+  templateUrl: './moldura-do-campo.html',
   styleUrl: './moldura-do-campo.css',
 })
 export class MolduraDoCampo {

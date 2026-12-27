@@ -11,79 +11,8 @@ import { Link } from '../link/link';
   selector: 'app-cabecalho-do-painel',
   imports: [Icone, Link, RouterLink],
   host: { '[class.acesso-do-celular]': 'acessoDoCelular()' },
-  template: `
-    <app-icone [nome]="icone()" />
-    <h2 [id]="idDoTitulo()">{{ titulo() }}</h2>
-    @if (direita() === 'link') {
-      <a appLink [routerLink]="rota()" [queryParams]="parametros()">{{ rotuloDoLink() }}</a>
-    } @else if (direita() === 'acao') {
-      <button
-        appLink
-        icone="inicio"
-        nome="lapis"
-        type="button"
-        [attr.aria-label]="nomeAcessivel()"
-        (click)="acionar.emit($any($event.currentTarget))"
-      >
-        {{ rotuloDoLink() }}
-      </button>
-    } @else if (direita() === 'texto') {
-      <p class="texto">{{ texto() }}</p>
-    }
-  `,
-  styles: `
-    :host {
-      display: flex;
-      /* Em coluna estreita a ação desce em vez de espremer o título. */
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      min-height: 20px;
-    }
-
-    app-icone {
-      color: var(--cor-destaque);
-    }
-
-    h2 {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    a,
-    button,
-    .texto {
-      margin-left: auto;
-    }
-
-    /* 44 px de toque sem mudar o desenho; posicionado para ficar acima do conteúdo vizinho. */
-    :host(:not(.acesso-do-celular)) a,
-    button {
-      display: inline-flex;
-      position: relative;
-      min-height: var(--alvo-toque);
-      margin-block: -12px;
-      white-space: nowrap;
-    }
-
-    .texto {
-      color: var(--cor-apoio);
-      font-size: 12px;
-    }
-
-    /* O link cobre o painel inteiro, que é quem dá a posição de referência. */
-    :host(.acesso-do-celular) a::after {
-      position: absolute;
-      inset: 0;
-      content: '';
-    }
-
-    @media (width >= 900px) {
-      :host(.acesso-do-celular) a {
-        display: none;
-      }
-    }
-  `,
+  templateUrl: './cabecalho-do-painel.html',
+  styleUrl: './cabecalho-do-painel.css',
 })
 export class CabecalhoDoPainel {
   readonly icone = input.required<NomeDoIcone>();

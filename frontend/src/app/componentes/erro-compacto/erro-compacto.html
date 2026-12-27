@@ -1,0 +1,9 @@
+<p>
+  <app-icone nome="erro" />
+  <!-- O design não repete o nome do painel; quem ouve o alerta precisa dele. -->
+  <span class="so-leitor">{{ contexto() }}:</span>
+  <span>Não foi possível carregar.</span>
+</p>
+<button appLink icone="inicio" nome="tentar-de-novo" type="button" (click)="tentarDeNovo.emit()">
+  Tentar de novo
+</button>

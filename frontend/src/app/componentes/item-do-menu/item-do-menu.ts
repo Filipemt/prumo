@@ -6,30 +6,8 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   selector: 'a[appItemDoMenu]',
   imports: [Icone],
   host: { '[class.ativo]': 'ativo()' },
-  template: `
-    <app-icone [nome]="icone()" />
-    <ng-content />
-  `,
-  styles: `
-    :host {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: var(--alvo-toque);
-      padding: 0 12px;
-      border-radius: var(--raio-item);
-      color: var(--cor-apoio);
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
-    }
-
-    :host(.ativo) {
-      background: var(--cor-destaque-suave);
-      color: var(--cor-destaque-texto);
-      font-weight: 600;
-    }
-  `,
+  templateUrl: './item-do-menu.html',
+  styleUrl: './item-do-menu.css',
 })
 export class ItemDoMenu {
   readonly icone = input.required<NomeDoIcone>();

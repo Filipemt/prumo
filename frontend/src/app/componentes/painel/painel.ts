@@ -10,28 +10,8 @@ import { Component, input } from '@angular/core';
     '[class.mobile]': "tamanho() === 'mobile'",
     '[class.da-tela]': "tamanho() === 'da-tela'",
   },
-  template: '<ng-content />',
-  styles: `
-    :host {
-      display: grid;
-      align-content: start;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio-painel);
-      background: var(--cor-superficie);
-    }
-
-    :host(.mobile),
-    :host(.da-tela) {
-      gap: 16px;
-      padding: 18px;
-    }
-
-    @media (width >= 900px) {
-      :host(.da-tela) {
-        padding: 24px;
-      }
-    }
-  `,
+  templateUrl: './painel.html',
+  styleUrl: './painel.css',
 })
 export class Painel {
   readonly tamanho = input<'mobile' | 'da-tela'>('mobile');

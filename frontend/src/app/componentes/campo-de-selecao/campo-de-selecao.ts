@@ -12,47 +12,8 @@ export interface Opcao {
 @Component({
   selector: 'app-campo-de-selecao',
   imports: [Icone, MolduraDoCampo],
-  template: `
-    <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
-      <select
-        [id]="id"
-        [name]="nome()"
-        [attr.aria-invalid]="erro() ? 'true' : null"
-        [attr.aria-describedby]="idDoErro()"
-        [attr.data-foco-inicial]="focoInicial() || null"
-        (change)="escolher($event)"
-      >
-        @if (semEscolha(); as texto) {
-          <option value="" [selected]="!valor()">{{ texto }}</option>
-        }
-        @for (opcao of opcoes(); track opcao.valor) {
-          <option [value]="opcao.valor" [selected]="opcao.valor === valor()">
-            {{ opcao.rotulo }}
-          </option>
-        }
-      </select>
-      <app-icone nome="chevron-baixo" />
-    </app-moldura-do-campo>
-  `,
-  styleUrl: '../campo/campo.css',
-  styles: `
-    /* A seta é desenhada por cima do fim do campo, que continua recebendo o toque. */
-    select {
-      appearance: none;
-      padding: 0 24px 0 0;
-    }
-
-    app-icone {
-      flex: none;
-      margin-left: -19px;
-      color: var(--cor-apoio);
-      pointer-events: none;
-    }
-
-    select option {
-      background: var(--cor-superficie);
-    }
-  `,
+  templateUrl: './campo-de-selecao.html',
+  styleUrls: ['../campo/campo.css', './campo-de-selecao.css'],
 })
 export class CampoDeSelecao extends Campo {
   readonly opcoes = input.required<Opcao[]>();

@@ -1,0 +1,16 @@
+<button
+  appBotaoIcone
+  type="button"
+  icone="chevron-esquerda"
+  aria-label="Mês anterior"
+  [desativado]="!podeVoltar()"
+  (click)="podeVoltar() && anterior.emit()"
+></button>
+<button
+  appBotaoIcone
+  type="button"
+  icone="chevron-direita"
+  aria-label="Próximo mês"
+  [desativado]="!podeAvancar()"
+  (click)="podeAvancar() && proximo.emit()"
+></button>

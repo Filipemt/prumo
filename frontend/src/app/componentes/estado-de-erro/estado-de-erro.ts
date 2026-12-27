@@ -8,13 +8,7 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   imports: [Icone],
   host: { role: 'alert' },
   templateUrl: '../estado/estado.html',
-  styleUrl: '../estado/estado.css',
-  styles: `
-    .selo {
-      background: var(--cor-perigo-suave);
-      color: var(--cor-perigo);
-    }
-  `,
+  styleUrls: ['../estado/estado.css', './estado-de-erro.css'],
 })
 export class EstadoDeErro extends Estado {
   readonly icone = signal<NomeDoIcone>('erro').asReadonly();

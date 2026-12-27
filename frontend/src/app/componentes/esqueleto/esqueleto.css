@@ -1,0 +1,5 @@
+:host {
+  display: block;
+  border-radius: 8px;
+  background: var(--cor-esqueleto);
+}

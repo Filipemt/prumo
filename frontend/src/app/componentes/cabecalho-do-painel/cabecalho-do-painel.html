@@ -1,0 +1,18 @@
+<app-icone [nome]="icone()" />
+<h2 [id]="idDoTitulo()">{{ titulo() }}</h2>
+@if (direita() === 'link') {
+  <a appLink [routerLink]="rota()" [queryParams]="parametros()">{{ rotuloDoLink() }}</a>
+} @else if (direita() === 'acao') {
+  <button
+    appLink
+    icone="inicio"
+    nome="lapis"
+    type="button"
+    [attr.aria-label]="nomeAcessivel()"
+    (click)="acionar.emit($any($event.currentTarget))"
+  >
+    {{ rotuloDoLink() }}
+  </button>
+} @else if (direita() === 'texto') {
+  <p class="texto">{{ texto() }}</p>
+}

@@ -7,13 +7,7 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   selector: 'app-estado-vazio',
   imports: [Icone],
   templateUrl: '../estado/estado.html',
-  styleUrl: '../estado/estado.css',
-  styles: `
-    .selo {
-      background: var(--cor-destaque-suave);
-      color: var(--cor-destaque);
-    }
-  `,
+  styleUrls: ['../estado/estado.css', './estado-vazio.css'],
 })
 export class EstadoVazio extends Estado {
   readonly icone = input.required<NomeDoIcone>();

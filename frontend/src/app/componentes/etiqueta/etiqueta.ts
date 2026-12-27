@@ -4,31 +4,8 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-etiqueta',
   host: { '[class]': 'tipo()' },
-  template: '{{ rotulo() }}',
-  styles: `
-    :host {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    :host(.ajuste) {
-      background: var(--cor-esqueleto);
-      color: var(--cor-apoio);
-    }
-
-    :host(.investimento) {
-      background: var(--cor-destaque-suave);
-      color: var(--cor-destaque-texto);
-    }
-
-    :host(.receita) {
-      background: var(--cor-sucesso-suave);
-      color: var(--cor-sucesso);
-    }
-  `,
+  templateUrl: './etiqueta.html',
+  styleUrl: './etiqueta.css',
 })
 export class Etiqueta {
   readonly tipo = input.required<'ajuste' | 'investimento' | 'receita'>();

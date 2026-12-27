@@ -4,41 +4,8 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'li[appLinhaDeDetalhe]',
   host: { '[class.divisoria]': 'divisoria()' },
-  template: `
-    <span class="rotulo-da-linha">{{ rotulo() }}</span>
-    <span class="valor" [class.gasto]="tom() === 'gasto'">{{ valor() }}</span>
-  `,
-  styles: `
-    :host {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-height: 38px;
-      padding-block: 8px;
-      font-size: 13px;
-      list-style: none;
-    }
-
-    :host(.divisoria) {
-      border-bottom: 1px solid var(--cor-borda);
-    }
-
-    .rotulo-da-linha {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    .valor {
-      flex: none;
-      color: var(--cor-apoio);
-      white-space: nowrap;
-    }
-
-    .gasto {
-      color: var(--cor-perigo);
-    }
-  `,
+  templateUrl: './linha-de-detalhe.html',
+  styleUrl: './linha-de-detalhe.css',
 })
 export class LinhaDeDetalhe {
   readonly rotulo = input.required<string>();

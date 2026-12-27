@@ -10,37 +10,7 @@ import { MolduraDoCampo } from '../moldura-do-campo/moldura-do-campo';
   selector: 'app-campo-de-texto',
   imports: [MolduraDoCampo],
   templateUrl: './campo-de-texto.html',
-  styleUrl: '../campo/campo.css',
-  styles: `
-    /* A cópia invisível do texto dá a altura; o campo ocupa a mesma célula. */
-    .cresce {
-      display: grid;
-      flex: 1;
-      min-width: 0;
-      padding-block: 12px;
-    }
-
-    .cresce::after,
-    textarea {
-      grid-area: 1 / 1;
-      font-size: 14px;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
-
-    .cresce::after {
-      content: attr(data-valor) ' ';
-      visibility: hidden;
-    }
-
-    textarea {
-      min-height: 0;
-      padding: 0;
-      overflow: hidden;
-      resize: none;
-    }
-  `,
+  styleUrls: ['../campo/campo.css', './campo-de-texto.css'],
 })
 export class CampoDeTexto extends Campo {
   readonly tipo = input<'text' | 'date'>('text');

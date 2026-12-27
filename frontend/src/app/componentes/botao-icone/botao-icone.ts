@@ -10,27 +10,8 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   selector: 'button[appBotaoIcone]',
   imports: [Icone],
   host: { '[attr.aria-disabled]': 'desativado() || null' },
-  template: '<app-icone [nome]="icone()" /><ng-content />',
-  styles: `
-    :host {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--alvo-toque);
-      min-height: var(--alvo-toque);
-      padding: 0;
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--raio-item);
-      background: var(--cor-superficie);
-      color: var(--cor-texto);
-    }
-
-    :host([aria-disabled]) {
-      color: var(--cor-fraca);
-      cursor: default;
-      opacity: 0.6;
-    }
-  `,
+  templateUrl: './botao-icone.html',
+  styleUrl: './botao-icone.css',
 })
 export class BotaoIcone {
   readonly icone = input.required<NomeDoIcone>();
