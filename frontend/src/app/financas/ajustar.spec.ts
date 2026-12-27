@@ -66,6 +66,7 @@ describe('Finanças: ajustar o saldo e o saldo investido', () => {
     f.ajustes()[0].flush(SEM_DIFERENCA);
     await f.app.assentar();
 
+    expect(f.dialogo()).not.toBeNull();
     expect(textoDe(f.dialogo()!.querySelector('h2'))).toBe('Nada a ajustar');
     expect(corrido(textoDe(f.dialogo()!.querySelector('#folha-texto')))).toBe(
       'O saldo já é R$ 4.280,50. Nenhum ajuste foi criado.',
