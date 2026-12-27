@@ -228,6 +228,26 @@ describe('Finanças: ajustar o saldo e o saldo investido', () => {
     expect(f.anuncio()).toBe('Saldo ajustado');
   });
 
+  for (const [caso, primeiro, segundo] of [
+    ['com outro valor, igual ao atual', '10', '4.280,50'],
+    ['com o mesmo valor, que já era o atual', '4.280,50', '4.280,50'],
+  ] as const) {
+    it(`CA3: depois de um envio sem resposta, repetir ${caso} avisa que nada foi criado`, async () => {
+      const f = await abrirAjuste('Ajustar saldo');
+      await f.preencher({ valorReal: primeiro });
+      await f.salvar();
+      f.ajustes()[0].flush(null, { status: 500, statusText: 'Falha' });
+      await f.app.assentar();
+      await f.preencher({ valorReal: segundo });
+      await f.salvar();
+
+      f.ajustes()[0].flush(SEM_DIFERENCA);
+      await f.app.assentar();
+
+      expect(textoDe(f.dialogo()!.querySelector('h2'))).toBe('Nada a ajustar');
+    });
+  }
+
   it('um segundo "Salvar" durante o envio não envia de novo', async () => {
     const f = await abrirAjuste('Ajustar saldo');
     await f.preencher({ valorReal: '10' });

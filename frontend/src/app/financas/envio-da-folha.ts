@@ -11,8 +11,8 @@ interface Envio<Resposta, Campo extends string> {
   qual: string;
   /** Os campos que podem receber a mensagem de uma recusa. */
   campos: readonly Campo[];
-  /** Só com o formulário ainda aberto. `haviaDuvida`: um envio anterior ficou sem resposta. */
-  gravado: (resposta: Resposta, haviaDuvida: boolean) => void;
+  /** Só com o formulário ainda aberto. `repetido`: este `qual` já tinha ficado sem resposta. */
+  gravado: (resposta: Resposta, repetido: boolean) => void;
   /** A API recusou campos: quem usa mostra as mensagens. */
   recusado: (erros: Partial<Record<Campo, string>>) => void;
 }
@@ -26,8 +26,8 @@ export class EnvioDaFolha {
   private readonly injetor = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   private aberta = true;
-  /** Algum envio desta folha pode ter sido gravado sem a resposta chegar. */
-  private incerto = false;
+  /** Os envios desta folha, por `qual`, que podem ter sido gravados sem a resposta chegar. */
+  private readonly incertos = new Set<string>();
 
   /** O pedido em curso, se houver: é ele que dá o texto do botão. */
   readonly enviando = signal<'salvar' | 'excluir' | null>(null);
@@ -38,7 +38,7 @@ export class EnvioDaFolha {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.aberta = false;
-      if (this.incerto) {
+      if (this.incertos.size) {
         this.api.atualizar();
       }
     });
@@ -55,11 +55,11 @@ export class EnvioDaFolha {
     escrita.subscribe({
       next: (resposta) => {
         // A tela já busca os valores depois de gravar.
-        const haviaDuvida = this.incerto;
-        this.incerto = false;
+        const repetido = this.incertos.has(envio.qual);
+        this.incertos.clear();
         if (this.aberta) {
           this.enviando.set(null);
-          envio.gravado(resposta, haviaDuvida);
+          envio.gravado(resposta, repetido);
         }
       },
       error: (erro: HttpErrorResponse) => this.falhar(erro, envio),
@@ -88,7 +88,9 @@ export class EnvioDaFolha {
       this.api.avisarFalha(`${qual}: ${houve} ${acao}.`);
       return;
     }
-    this.incerto ||= incerta;
+    if (incerta) {
+      this.incertos.add(qual);
+    }
     const falha = falhaDeGravacao(
       erro,
       incerta

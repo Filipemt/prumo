@@ -84,9 +84,10 @@ export class FolhaDoAjuste {
       acao: 'salvar',
       qual: `${nomeDoTipo(tipo)} para ${emReais(valor)}`,
       campos: ['valorReal'],
-      gravado: ({ lancamento }, haviaDuvida) => {
-        // Depois de um envio sem resposta, "nada a criar" é o ajuste que já tinha sido gravado.
-        if (!lancamento && !haviaDuvida) {
+      gravado: ({ lancamento }, repetido) => {
+        // "Nada a criar" ao repetir um envio sem resposta, com um valor que não era o atual, é o
+        // ajuste que já tinha sido gravado.
+        if (!lancamento && !(repetido && valor !== this.atual())) {
           this.semDiferenca.set(valor);
           this.envio.focar('.fechar');
           return;
