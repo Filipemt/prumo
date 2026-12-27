@@ -43,6 +43,6 @@ import { Icone, NomeDoIcone } from './icone';
   `,
 })
 export class Link {
-  readonly icone = input<'inicio' | 'fim'>('fim');
+  readonly icone = input<'inicio' | 'fim' | 'nenhum'>('fim');
   readonly nome = input<NomeDoIcone>('seta');
 }

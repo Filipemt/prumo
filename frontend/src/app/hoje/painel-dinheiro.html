@@ -5,11 +5,7 @@
   [direita]="resumo() ? 'texto' : 'nenhum'"
   [texto]="resumo() ? nomeDoMes(resumo()!.mes) : ''"
 />
-<app-conteudo-do-painel
-  [estado]="painel().estado()"
-  [titulo]="painel().titulo"
-  [icone]="painel().icone"
->
+<app-conteudo-do-painel [estado]="painel().estado()" [titulo]="painel().titulo">
   <div esqueleto class="esqueleto">
     <app-esqueleto class="rotulo-do-saldo" />
     <app-esqueleto class="valor-do-saldo" />

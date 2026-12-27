@@ -57,6 +57,28 @@ for (const tela of [CELULAR, { width: 900, height: 900 }, COMPUTADOR]) {
   });
 }
 
+for (const largura of [1100, 1150, 1200]) {
+  test(`em ${largura} px, o saldo que cabe fica no tamanho do design`, async ({ page }) => {
+    await abrirHoje(page, { width: largura, height: 900 });
+
+    const numero = painel(page).locator('app-valor-em-dinheiro .numero');
+
+    await expect(numero).toHaveCSS('font-size', '32px');
+  });
+}
+
+for (const saldo of [MAXIMO, -MAXIMO, 800_000_000_000.08]) {
+  test(`em 320 px, o saldo ${saldo} encolhe até caber numa linha`, async ({ page }) => {
+    await abrirHoje(page, { width: 320, height: 700 }, { ...RESUMO, saldo });
+    const linha = painel(page).locator('app-valor-em-dinheiro p');
+    await page.evaluate(() => document.fonts.ready);
+
+    const sobra = await linha.evaluate((p) => p.scrollWidth - p.clientWidth);
+
+    expect(sobra).toBeLessThanOrEqual(0);
+  });
+}
+
 test('o gasto fica na cor de gasto, que não é a do texto', async ({ page }) => {
   await abrirHoje(page);
 

@@ -9,6 +9,11 @@ import { Usuario } from '../sessao/usuario';
 
 export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
 
+/** O jsdom não tem `showModal`; o modal de verdade é conferido no Playwright. */
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+};
+
 /** A aplicação inteira, com as rotas reais; só o backend HTTP é simulado. */
 export class Aplicacao {
   readonly http: HttpTestingController;

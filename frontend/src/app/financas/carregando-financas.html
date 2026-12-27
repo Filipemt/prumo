@@ -1,0 +1,73 @@
+<div class="resumos">
+  @if (larga()) {
+    @for (resumo of resumos; track resumo.id) {
+      <div appPainel tamanho="da-tela">
+        <app-cabecalho-do-painel
+          [icone]="resumo.icone"
+          [titulo]="resumo.titulo"
+          [idDoTitulo]="'carregando-' + resumo.id"
+        />
+        <div class="valor">
+          <app-esqueleto class="grande" />
+          <app-esqueleto class="detalhe-grande" />
+        </div>
+      </div>
+    }
+  } @else {
+    <div appPainel tamanho="da-tela">
+      <app-cabecalho-do-painel icone="carteira" titulo="Saldo" idDoTitulo="carregando-saldo" />
+      <div class="valor">
+        <app-esqueleto class="grande" />
+        <app-esqueleto class="detalhe-grande" />
+      </div>
+      <hr />
+      <div class="colunas">
+        @for (rotulo of ['Saldo investido', 'Gasto do mês']; track rotulo) {
+          <div class="coluna">
+            <p class="rotulo">{{ rotulo }}</p>
+            <app-esqueleto class="medio" />
+            <app-esqueleto class="detalhe-medio" />
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+<div class="paineis">
+  <div appPainel tamanho="da-tela">
+    <app-cabecalho-do-painel
+      icone="categorias"
+      titulo="Gasto por categoria"
+      idDoTitulo="carregando-categorias"
+    />
+    <div class="categorias">
+      @for (largura of barras; track largura) {
+        <div class="categoria">
+          <div class="par">
+            <app-esqueleto class="nome" />
+            <app-esqueleto class="quantia" />
+          </div>
+          <app-esqueleto class="barra" [style.width.%]="largura" />
+        </div>
+      }
+    </div>
+  </div>
+  <div appPainel tamanho="da-tela">
+    <app-cabecalho-do-painel
+      icone="lista"
+      titulo="Últimos lançamentos"
+      idDoTitulo="carregando-lancamentos"
+    />
+    <div>
+      @for (largura of linhas; track largura) {
+        <div class="par linha">
+          <div class="textos">
+            <app-esqueleto class="nome" [style.width.px]="largura" />
+            <app-esqueleto class="detalhe-medio" />
+          </div>
+          <app-esqueleto class="numero" />
+        </div>
+      }
+    </div>
+  </div>
+</div>

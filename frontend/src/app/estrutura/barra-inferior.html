@@ -1,8 +1,14 @@
 <nav aria-label="Áreas">
   @for (grupo of grupos; track $index) {
     @if ($index === 1) {
-      <!-- A ação do botão é de outra história. -->
-      <button appBotaoAdicionar type="button" aria-label="Adicionar" aria-disabled="true"></button>
+      <!-- Fora das telas que registram uma ação, o botão é de outra história. -->
+      <button
+        appBotaoAdicionar
+        type="button"
+        aria-label="Adicionar"
+        [attr.aria-disabled]="adicionar() ? null : 'true'"
+        (click)="adicionar()?.($any($event.currentTarget))"
+      ></button>
     }
     @for (area of grupo; track area.caminho) {
       <a
@@ -10,7 +16,7 @@
         [routerLink]="'/' + area.caminho"
         routerLinkActive
         #rota="routerLinkActive"
-        [routerLinkActiveOptions]="{ exact: true }"
+        [routerLinkActiveOptions]="{ exact: area.caminho === '' }"
         ariaCurrentWhenActive="page"
         [ativo]="rota.isActive"
         [icone]="area.icone"

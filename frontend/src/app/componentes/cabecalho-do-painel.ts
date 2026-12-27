@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { Icone, NomeDoIcone } from './icone';
 import { Link } from './link';
 
@@ -15,7 +15,7 @@ import { Link } from './link';
     <app-icone [nome]="icone()" />
     <h2 [id]="idDoTitulo()">{{ titulo() }}</h2>
     @if (direita() === 'link') {
-      <a appLink [routerLink]="rota()">{{ rotuloDoLink() }}</a>
+      <a appLink [routerLink]="rota()" [queryParams]="parametros()">{{ rotuloDoLink() }}</a>
     } @else if (direita() === 'texto') {
       <p class="texto">{{ texto() }}</p>
     }
@@ -40,6 +40,15 @@ import { Link } from './link';
     a,
     .texto {
       margin-left: auto;
+    }
+
+    /* 44 px de toque sem mudar o desenho; posicionado para ficar acima do conteúdo vizinho. */
+    :host(:not(.acesso-do-celular)) a {
+      display: inline-flex;
+      position: relative;
+      min-height: var(--alvo-toque);
+      margin-block: -12px;
+      white-space: nowrap;
     }
 
     .texto {
@@ -68,6 +77,7 @@ export class CabecalhoDoPainel {
   readonly direita = input<'nenhum' | 'link' | 'texto'>('nenhum');
   readonly texto = input<string>();
   readonly rota = input<string>();
+  readonly parametros = input<Params>();
   readonly rotuloDoLink = input<string>();
   /** O link vale no painel inteiro e some no computador, onde o menu lateral já leva à área. */
   readonly acessoDoCelular = input(false);

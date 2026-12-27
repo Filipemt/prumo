@@ -70,18 +70,16 @@ describe('Hoje: estados de cada painel', () => {
     await mudar('treino', FALHA);
 
     expect(textoDe(painelDe('treino'))).not.toMatch(/Nada por aqui|nenhum/i);
-    expect(painelDe('treino').querySelector('app-estado-vazio, app-esqueleto')).toBeNull();
+    expect(painelDe('treino').querySelector('app-vazio-compacto, app-esqueleto')).toBeNull();
   });
 
-  it('sucesso vazio: mostra o Estado vazio e anuncia, sem erro', async () => {
+  it('sucesso vazio: mostra o Vazio compacto e anuncia, sem erro', async () => {
     const { painelDe, mudar, outros } = await abrirHoje();
 
     await mudar('treino', 'vazio');
 
     const painel = painelDe('treino');
-    expect(textoDe(painel.querySelector('app-estado-vazio'))).toBe(
-      'Nada por aqui Ainda não há o que mostrar neste painel.',
-    );
+    expect(textoDe(painel.querySelector('app-vazio-compacto'))).toBe('Nada por aqui');
     expect(textoDe(painel.querySelector('[role=status]'))).toBe('Treino de hoje: nada por aqui');
     expect(painel.querySelector('[role=alert], button')).toBeNull();
     expect(outros()).toEqual(INTACTOS);
@@ -132,8 +130,8 @@ describe('Hoje: estados de cada painel', () => {
 
       expect(painel.querySelector('[role=alert]') !== null).toBe(fim === 'erro');
       expect(botaoDeRepetir(painel) !== null).toBe(fim === 'erro');
-      expect(painel.querySelector('app-estado-vazio') !== null).toBe(fim === 'vazio');
-      expect(painel.querySelector('app-estado-vazio[role=alert]')).toBeNull();
+      expect(painel.querySelector('app-vazio-compacto') !== null).toBe(fim === 'vazio');
+      expect(painel.querySelector('app-vazio-compacto[role=alert]')).toBeNull();
       expect(painel.contains(document.activeElement)).toBe(true);
       expect(outros()).toEqual(INTACTOS);
     });

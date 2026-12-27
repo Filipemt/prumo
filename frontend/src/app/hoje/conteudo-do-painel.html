@@ -14,11 +14,7 @@
     </ng-content>
   }
   @case ('vazio') {
-    <app-estado-vazio
-      [icone]="icone()"
-      titulo="Nada por aqui"
-      texto="Ainda não há o que mostrar neste painel."
-    />
+    <app-vazio-compacto texto="Nada por aqui" />
   }
   @case ('conteudo') {
     <ng-content />

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AcaoDeAdicionar } from './acao-de-adicionar';
 import { AREAS, Area } from './areas';
 import { AbaDaBarra } from '../componentes/aba-da-barra';
 import { BotaoAdicionar } from '../componentes/botao-adicionar';
@@ -12,6 +13,8 @@ import { BotaoAdicionar } from '../componentes/botao-adicionar';
   styleUrl: './barra-inferior.css',
 })
 export class BarraInferior {
+  protected readonly adicionar = inject(AcaoDeAdicionar).acao;
+
   /** Os dois grupos ficam um de cada lado do botão Adicionar. */
   protected readonly grupos: Area[][] = [
     [AREAS.hoje, AREAS.financas],

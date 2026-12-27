@@ -1,0 +1,29 @@
+<app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
+  @if (multilinha()) {
+    <div class="cresce" [attr.data-valor]="valor()">
+      <textarea
+        #controle
+        rows="1"
+        [id]="id"
+        [name]="nome()"
+        [attr.aria-invalid]="erro() ? 'true' : null"
+        [attr.aria-describedby]="idDoErro()"
+        [attr.data-foco-inicial]="focoInicial() || null"
+        (input)="digitar($event)"
+        (keydown.enter)="enviar($event)"
+      ></textarea>
+    </div>
+  } @else {
+    <input
+      #controle
+      [type]="tipo()"
+      [id]="id"
+      [name]="nome()"
+      [attr.max]="ultimaData()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="idDoErro()"
+      [attr.data-foco-inicial]="focoInicial() || null"
+      (input)="digitar($event)"
+    />
+  }
+</app-moldura-do-campo>

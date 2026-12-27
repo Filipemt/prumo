@@ -8,7 +8,7 @@ export class ResumoApi {
   private readonly http = inject(HttpClient);
 
   /** Sem `mes`, quem decide qual é o mês atual é o backend. */
-  doMesAtual(): Observable<Resumo> {
-    return this.http.get<Resumo>('/api/financas/resumo');
+  doMes(mes?: string): Observable<Resumo> {
+    return this.http.get<Resumo>('/api/financas/resumo', { params: mes ? { mes } : {} });
   }
 }

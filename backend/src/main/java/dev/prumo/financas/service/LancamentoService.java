@@ -1,6 +1,7 @@
 package dev.prumo.financas.service;
 
 import dev.prumo.financas.model.Categoria;
+import dev.prumo.financas.model.Criacao;
 import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.Lancamento;
 import dev.prumo.financas.model.LancamentoComTotais;
@@ -17,6 +18,8 @@ import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,12 +46,33 @@ public class LancamentoService {
     return categorias.listar();
   }
 
+  /**
+   * Grava um lançamento. Com {@code chave}, repetir o pedido devolve o que já foi gravado, desde
+   * que o conteúdo seja o que está gravado agora; excluído o lançamento, a chave sai com ele. A
+   * trava vem antes da procura: dois pedidos simultâneos não passam juntos por ela.
+   *
+   * @param chave {@code null} quando o pedido não se identifica
+   */
   @Transactional
-  public LancamentoComTotais criar(long dono, DadosDoLancamento informado) {
+  public Criacao criar(long dono, DadosDoLancamento informado, UUID chave) {
     DadosDoLancamento dados = validar(informado, Calendario.hoje(clock));
     lancamentos.travarDono(dono);
-    long id = lancamentos.inserir(dono, dados);
-    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
+    Optional<Lancamento> gravado =
+        chave == null ? Optional.empty() : lancamentos.buscarPelaChave(dono, chave);
+    if (gravado.isPresent()) {
+      return repetida(dono, gravado.get(), dados);
+    }
+    long id = lancamentos.inserir(dono, dados, chave);
+    return new Criacao(
+        new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data())), true);
+  }
+
+  private Criacao repetida(long dono, Lancamento gravado, DadosDoLancamento dados) {
+    if (!gravado.temOConteudoDe(dados)) {
+      throw new LancamentoJaGravadoException();
+    }
+    return new Criacao(
+        new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data())), false);
   }
 
   @Transactional
@@ -86,7 +110,8 @@ public class LancamentoService {
       throw new CamposInvalidosException(
           Map.of("valorReal", "A diferença para o valor atual passa do limite de um lançamento."));
     }
-    long id = lancamentos.inserir(dono, new DadosDoLancamento(tipo, diferenca, null, "", hoje));
+    long id =
+        lancamentos.inserir(dono, new DadosDoLancamento(tipo, diferenca, null, "", hoje), null);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, hoje));
   }
 

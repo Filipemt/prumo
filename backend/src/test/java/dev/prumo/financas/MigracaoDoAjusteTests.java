@@ -35,7 +35,8 @@ class MigracaoDoAjusteTests {
     lancar("RESGATE", "40.00", "null");
     String antes = retrato();
 
-    migrar("latest");
+    // Até a V4, a do ajuste: as migrações seguintes têm os próprios testes.
+    migrar("4");
 
     assertThat(retrato()).isEqualTo(antes);
     lancar("AJUSTE_SALDO", "-50.00", "null");

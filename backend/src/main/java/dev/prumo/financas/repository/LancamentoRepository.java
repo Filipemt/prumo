@@ -15,6 +15,7 @@ import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -46,11 +47,11 @@ public class LancamentoRepository {
         .singleRow();
   }
 
-  public long inserir(long dono, DadosDoLancamento dados) {
+  public long inserir(long dono, DadosDoLancamento dados, UUID chave) {
     return jdbc.sql(
             """
-            insert into lancamento (usuario_id, tipo, valor, categoria_id, descricao, data)
-            values (?, ?, ?, ?, ?, ?)
+            insert into lancamento (usuario_id, tipo, valor, categoria_id, descricao, data, chave)
+            values (?, ?, ?, ?, ?, ?, ?)
             returning id
             """)
         .params(
@@ -59,7 +60,8 @@ public class LancamentoRepository {
             dados.valor(),
             dados.categoriaId(),
             dados.descricao(),
-            dados.data())
+            dados.data(),
+            chave)
         .query(Long.class)
         .single();
   }
@@ -89,6 +91,13 @@ public class LancamentoRepository {
   public Optional<Lancamento> buscar(long dono, long id) {
     return jdbc.sql(SELECAO + "where l.usuario_id = ? and l.id = ?")
         .params(dono, id)
+        .query((row, n) -> lancamento(row))
+        .optional();
+  }
+
+  public Optional<Lancamento> buscarPelaChave(long dono, UUID chave) {
+    return jdbc.sql(SELECAO + "where l.usuario_id = ? and l.chave = ?")
+        .params(dono, chave)
         .query((row, n) -> lancamento(row))
         .optional();
   }

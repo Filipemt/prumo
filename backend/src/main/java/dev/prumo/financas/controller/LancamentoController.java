@@ -10,6 +10,7 @@ import dev.prumo.financas.dto.PaginaResponse;
 import dev.prumo.financas.dto.ResumoRequest;
 import dev.prumo.financas.dto.ResumoResponse;
 import dev.prumo.financas.dto.TotaisResponse;
+import dev.prumo.financas.model.Criacao;
 import dev.prumo.financas.model.LancamentoComTotais;
 import dev.prumo.financas.service.LancamentoService;
 import dev.prumo.financas.service.ResumoService;
@@ -24,8 +25,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** O dono vem sempre da sessão: o nome do usuário autenticado é o identificador dele. */
@@ -51,11 +52,15 @@ class LancamentoController {
     return service.categorias().stream().map(CategoriaResponse::de).toList();
   }
 
+  /** A chave é opcional; repetida, a resposta é 200 com o que já estava gravado. */
   @PostMapping("/lancamentos")
-  @ResponseStatus(HttpStatus.CREATED)
-  LancamentoComTotaisResponse criar(
-      Principal usuario, @Valid @RequestBody LancamentoRequest pedido) {
-    return LancamentoComTotaisResponse.de(service.criar(dono(usuario), pedido.dados()));
+  ResponseEntity<LancamentoComTotaisResponse> criar(
+      Principal usuario,
+      @RequestHeader(name = ChaveDoPedido.CABECALHO, required = false) String chave,
+      @Valid @RequestBody LancamentoRequest pedido) {
+    Criacao criacao = service.criar(dono(usuario), pedido.dados(), ChaveDoPedido.ler(chave));
+    HttpStatus status = criacao.novo() ? HttpStatus.CREATED : HttpStatus.OK;
+    return ResponseEntity.status(status).body(LancamentoComTotaisResponse.de(criacao.resultado()));
   }
 
   @PostMapping("/ajustes")
