@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { BarraDeCategoria } from '../componentes/barra-de-categoria';
@@ -178,6 +178,10 @@ export class Financas {
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.folha.abrir(null, origem));
     fixarMesAoAbrirALista(() => this.resumo()?.mes);
+    // O valor atual é o de hoje: a resposta de outro mês não pode tomar o lugar dele (CA5).
+    toObservable(this.mesPedido)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.folha.fecharAjuste());
   }
 
   protected valorAtual(ajuste: TipoDeAjuste): number {

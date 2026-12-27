@@ -52,6 +52,13 @@ export class FolhaDoLancamento {
     this.estado.set(aberta);
   }
 
+  /** A folha de informar o valor real não vale quando a tela muda de mês. */
+  fecharAjuste(): void {
+    if (this.estado()?.ajuste) {
+      this.fechar();
+    }
+  }
+
   fechar(): void {
     const origem = this.estado()?.origem;
     if (!origem) {

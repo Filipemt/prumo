@@ -160,6 +160,23 @@ describe('Finanças: ajustar o saldo e o saldo investido', () => {
     expect(f.texto()).not.toContain('Ajustar');
   });
 
+  for (const telaLarga of [true, false]) {
+    const em = telaLarga ? 'no computador' : 'no celular';
+    it(`CA5: ${em}, mudar o mês com a folha do ajuste aberta a fecha`, async () => {
+      const f = await abrirAjuste('Ajustar saldo', { telaLarga });
+
+      f.app.abrir('/financas?mes=2026-11');
+      await f.app.assentar();
+
+      // Antes mesmo da resposta: o "valor atual" nunca chega a ser o de outro mês.
+      expect(f.dialogo()).toBeNull();
+      (await f.app.chamada(`${URL_DO_RESUMO}?mes=2026-11`)).flush(MES_PASSADO);
+      await f.app.assentar();
+      expect(f.dialogo()).toBeNull();
+      expect(document.activeElement).toBe(f.tela().querySelector('h1'));
+    });
+  }
+
   it('sem nenhum lançamento, o vazio também leva ao ajuste do saldo', async () => {
     const f = await abrirFinancas();
     await f.responder({

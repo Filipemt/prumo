@@ -158,3 +158,20 @@ test('CA7: a exclusão recusada mostra a mensagem da API e a linha fica', async 
   await page.keyboard.press('Escape');
   await expect(page.locator('li[appLinhaDeLancamento]')).toHaveCount(1);
 });
+
+test('CA5: voltar do navegador com a folha do ajuste aberta a fecha, sem valor de outro mês', async ({
+  page,
+}) => {
+  await abrir(page, { tela: CELULAR });
+  await page.getByRole('button', { name: 'Mês anterior' }).click();
+  await expect(page).toHaveURL(/mes=2026-11/);
+  await page.getByRole('button', { name: 'Próximo mês' }).click();
+  await ajustarSaldo(page).click();
+  await expect(dialogo(page)).toBeVisible();
+
+  await page.goBack();
+
+  await expect(page).toHaveURL(/mes=2026-11/);
+  await expect(dialogo(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
