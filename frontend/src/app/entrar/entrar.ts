@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { EstadoDeErro } from '../componentes/estado-de-erro';
-import { Halo } from '../componentes/halo';
-import { Icone } from '../componentes/icone';
+import { EstadoDeErro } from '@componentes/estados/estado-de-erro';
+import { Halo } from '@componentes/paineis/halo';
+import { Icone } from '@componentes/botoes/icone';
 import { URL_DO_LOGIN } from '@nucleo/sessao/auth-api';
 import { mensagemDeLogin } from './mensagens-de-login';
 import { Previa } from './previa';

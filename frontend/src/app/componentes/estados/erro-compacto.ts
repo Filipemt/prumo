@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import { Icone } from './icone';
-import { Link } from './link';
+import { Icone } from '../botoes/icone';
+import { Link } from '../botoes/link';
 
 /** Componente "Erro compacto" do design: a falha dentro de um painel. */
 @Component({

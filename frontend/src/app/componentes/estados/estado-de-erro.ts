@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { Estado } from './estado';
-import { Icone, NomeDoIcone } from './icone';
+import { Icone, NomeDoIcone } from '../botoes/icone';
 
 /** Componente "Estado de erro" do design. É o único que se anuncia como alerta. */
 @Component({

@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AREAS } from './areas';
-import { ItemDoMenu } from '../componentes/item-do-menu';
-import { Marca } from '../componentes/marca';
+import { ItemDoMenu } from '@componentes/navegacao/item-do-menu';
+import { Marca } from '@componentes/navegacao/marca';
 import { MenuDaConta } from './menu-da-conta';
 
 /** Navegação do computador, com a conta no rodapé. */

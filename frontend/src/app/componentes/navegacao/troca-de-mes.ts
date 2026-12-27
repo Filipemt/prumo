@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { BotaoIcone } from './botao-icone';
+import { BotaoIcone } from '../botoes/botao-icone';
 
 /** Componente "Troca de mês" do design: os dois "Botão ícone" de voltar e avançar. */
 @Component({

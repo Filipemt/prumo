@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, inject, input } from '@angular/core';
-import { Esqueleto } from '../componentes/esqueleto';
-import { ErroCompacto } from '../componentes/erro-compacto';
-import { VazioCompacto } from '../componentes/vazio-compacto';
+import { Esqueleto } from '@componentes/estados/esqueleto';
+import { ErroCompacto } from '@componentes/estados/erro-compacto';
+import { VazioCompacto } from '@componentes/estados/vazio-compacto';
 
 /** A falha só existe com a ação que a repete, para não haver "Tentar de novo" sem efeito. */
 export interface FalhaDoPainel {

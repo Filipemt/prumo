@@ -1,8 +1,8 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Botao } from '../componentes/botao';
-import { BotaoIcone } from '../componentes/botao-icone';
-import { Painel } from '../componentes/painel';
+import { Botao } from '@componentes/botoes/botao';
+import { BotaoIcone } from '@componentes/botoes/botao-icone';
+import { Painel } from '@componentes/paineis/painel';
 import { descartarRotaPedida } from '@nucleo/sessao/rota-pedida';
 import { Sessao } from '@nucleo/sessao/sessao';
 

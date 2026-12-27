@@ -1,5 +1,5 @@
 import { Directive, input } from '@angular/core';
-import { NomeDoIcone } from './icone';
+import { NomeDoIcone } from '../botoes/icone';
 
 /**
  * O que "Estado de erro" e "Estado vazio" têm em comum: ícone no selo, título, texto e, se houver,

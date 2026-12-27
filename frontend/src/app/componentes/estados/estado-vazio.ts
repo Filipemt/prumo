@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Estado } from './estado';
-import { Icone, NomeDoIcone } from './icone';
+import { Icone, NomeDoIcone } from '../botoes/icone';
 
 /** Componente "Estado vazio" do design. A dica entra quando uma tela precisar dela. */
 @Component({

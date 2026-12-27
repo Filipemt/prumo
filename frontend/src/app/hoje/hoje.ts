@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
-import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
-import { Painel } from '../componentes/painel';
+import { CabecalhoDeTela } from '@componentes/navegacao/cabecalho-de-tela';
+import { CabecalhoDoPainel } from '@componentes/paineis/cabecalho-do-painel';
+import { Painel } from '@componentes/paineis/painel';
 import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 import { dataPorExtenso, saudacao } from './data-e-saudacao';
 import { PainelDinheiro } from './painel-dinheiro';

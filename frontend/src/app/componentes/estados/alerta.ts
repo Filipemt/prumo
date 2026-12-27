@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { Icone } from './icone';
+import { Icone } from '../botoes/icone';
 
 /** O que aconteceu e, se houver, o que fazer. */
 export interface Aviso {

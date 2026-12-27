@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
-import { Esqueleto } from '../componentes/esqueleto';
-import { Painel } from '../componentes/painel';
+import { CabecalhoDoPainel } from '@componentes/paineis/cabecalho-do-painel';
+import { Esqueleto } from '@componentes/estados/esqueleto';
+import { Painel } from '@componentes/paineis/painel';
 
 /** O painel da lista com esqueletos no lugar das linhas, como o de "Finanças · Carregando". */
 @Component({

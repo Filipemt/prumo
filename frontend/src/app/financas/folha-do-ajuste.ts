@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { Alerta } from '../componentes/alerta';
-import { Botao } from '../componentes/botao';
-import { CampoNumerico } from '../componentes/campo-numerico';
-import { FolhaInferior } from '../componentes/folha-inferior';
-import { ReservaNoTopo } from '../componentes/reserva-no-topo';
+import { Alerta } from '@componentes/estados/alerta';
+import { Botao } from '@componentes/botoes/botao';
+import { CampoNumerico } from '@componentes/campos/campo-numerico';
+import { FolhaInferior } from '@componentes/paineis/folha-inferior';
+import { ReservaNoTopo } from '@componentes/paineis/reserva-no-topo';
 import { emReais, lerValorReal } from '@nucleo/formato/dinheiro';
 import { EnvioDaFolha } from './envio-da-folha';
 import { EnviosFalhos } from './envios-falhos';

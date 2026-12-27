@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Icone, NomeDoIcone } from './icone';
+import { Icone, NomeDoIcone } from '../botoes/icone';
 
 /** Componente "Aba da barra" do design, sobre o próprio link. */
 @Component({

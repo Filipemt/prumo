@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
-import { Icone, NomeDoIcone } from './icone';
-import { Link } from './link';
+import { Icone, NomeDoIcone } from '../botoes/icone';
+import { Link } from '../botoes/link';
 
 /**
  * Componente "Cabeçalho do painel" do design: ícone e título à esquerda; à direita, um link, uma

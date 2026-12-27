@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Aviso } from '../componentes/alerta';
+import { Aviso } from '@componentes/estados/alerta';
 import { falhaDeGravacao, semCerteza } from './falha-de-gravacao';
 import { LancamentosApi } from './lancamentos-api';
 

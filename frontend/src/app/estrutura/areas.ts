@@ -1,4 +1,4 @@
-import { NomeDoIcone } from '../componentes/icone';
+import { NomeDoIcone } from '@componentes/botoes/icone';
 
 export interface Area {
   caminho: string;

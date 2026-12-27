@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Campo } from './campo';
-import { Icone } from './icone';
+import { Icone } from '../botoes/icone';
 import { MolduraDoCampo } from './moldura-do-campo';
 
 export interface Opcao {
