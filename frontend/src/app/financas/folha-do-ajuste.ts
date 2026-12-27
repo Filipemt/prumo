@@ -36,6 +36,9 @@ export class FolhaDoAjuste {
   private readonly api = inject(LancamentosApi);
   private readonly envio = new EnvioDaFolha();
 
+  /** Por valor informado, o atual que a folha mostrava na primeira vez que ele foi enviado. */
+  private readonly atualNoPrimeiroEnvio = new Map<number, number>();
+
   protected readonly falhas = this.api.falhasTardias;
   protected readonly aviso = this.envio.aviso;
   protected readonly enviando = this.envio.enviando;
@@ -80,6 +83,9 @@ export class FolhaDoAjuste {
       this.apontar('O saldo investido não pode ser negativo.');
       return;
     }
+    // O resumo pode ser lido de novo entre um envio e outro, já com o que o primeiro gravou.
+    const antes = this.atualNoPrimeiroEnvio.get(valor) ?? this.atual();
+    this.atualNoPrimeiroEnvio.set(valor, antes);
     this.envio.enviar(this.api.ajustar({ tipo, valorReal: valor }), {
       acao: 'salvar',
       qual: `${nomeDoTipo(tipo)} para ${emReais(valor)}`,
@@ -87,7 +93,7 @@ export class FolhaDoAjuste {
       gravado: ({ lancamento }, repetido) => {
         // "Nada a criar" ao repetir um envio sem resposta, com um valor que não era o atual, é o
         // ajuste que já tinha sido gravado.
-        if (!lancamento && !(repetido && valor !== this.atual())) {
+        if (!lancamento && !(repetido && valor !== antes)) {
           this.semDiferenca.set(valor);
           this.envio.focar('.fechar');
           return;

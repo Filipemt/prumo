@@ -1,5 +1,5 @@
 import { textoDe } from '../testes/texto';
-import { abrirAjuste } from '../testes/ajuste';
+import { abrirAjuste, URL_DOS_AJUSTES } from '../testes/ajuste';
 import { abrirComLancamentos } from '../testes/formulario';
 import { MES_PASSADO, MES_SEM_LANCAMENTOS, RESUMO, URL_DO_RESUMO } from '../testes/resumo';
 import { abrirFinancas } from '../testes/financas';
@@ -248,6 +248,37 @@ describe('Finanças: ajustar o saldo e o saldo investido', () => {
       expect(textoDe(f.dialogo()!.querySelector('h2'))).toBe('Nada a ajustar');
     });
   }
+
+  it('CA8: o resumo recarregado depois do envio sem resposta não desfaz o "ajustado"', async () => {
+    const f = await abrirComLancamentos();
+    // Um lançamento fechado durante o envio, cuja resposta chega com a folha do ajuste aberta.
+    await f.lancar();
+    await f.preencher({ valor: '10', categoriaId: '1' });
+    await f.salvar();
+    const [anterior] = f.escritas();
+    await f.acionar(f.botaoDe('Cancelar'));
+    await f.acionar(
+      [...f.tela().querySelectorAll<HTMLElement>('app-resumo-do-mes button')].find(
+        (botao) => textoDe(botao) === 'Ajustar saldo',
+      )!,
+    );
+    const ajustes = () => f.app.http.match((pedido) => pedido.url === URL_DOS_AJUSTES);
+    await f.preencher({ valorReal: '10' });
+    await f.salvar();
+    ajustes()[0].flush(null, { status: 500, statusText: 'Falha' });
+    await f.app.assentar();
+
+    anterior.flush({});
+    await f.app.assentar();
+    (await f.app.chamada(URL_DO_RESUMO)).flush({ ...RESUMO, saldo: 10 });
+    await f.app.assentar();
+    await f.salvar();
+    ajustes()[0].flush(SEM_DIFERENCA);
+    await f.app.assentar();
+
+    expect(f.dialogo()).toBeNull();
+    expect(f.anuncio()).toBe('Saldo ajustado');
+  });
 
   it('um segundo "Salvar" durante o envio não envia de novo', async () => {
     const f = await abrirAjuste('Ajustar saldo');
