@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { Etiqueta } from './etiqueta';
 
@@ -6,14 +5,14 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
 
 /**
  * Componente "Linha de lançamento" do design. Variante é o "Tipo", que dá a cor do valor e a da
- * etiqueta; o gasto não tem etiqueta. Com `acionavel`, a linha inteira é um botão.
+ * etiqueta; o gasto não tem etiqueta. A linha inteira é um botão.
  */
 @Component({
   selector: 'li[appLinhaDeLancamento]',
-  imports: [Etiqueta, NgTemplateOutlet],
+  imports: [Etiqueta],
   host: { '[class]': 'tipo()' },
   template: `
-    <ng-template #conteudo>
+    <button type="button" class="conteudo" (click)="acionar.emit($any($event.currentTarget))">
       <span class="texto">
         <span class="descricao" [title]="descricao()">{{ descricao() }}</span>
         @if (etiqueta() || detalhes()) {
@@ -26,16 +25,7 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
         }
       </span>
       <span class="valor">{{ valor() }}</span>
-    </ng-template>
-    @if (acionavel()) {
-      <button type="button" class="conteudo" (click)="acionar.emit($any($event.currentTarget))">
-        <ng-container [ngTemplateOutlet]="conteudo" />
-      </button>
-    } @else {
-      <div class="conteudo">
-        <ng-container [ngTemplateOutlet]="conteudo" />
-      </div>
-    }
+    </button>
   `,
   styles: `
     :host {
@@ -51,9 +41,6 @@ export type TipoDaLinha = 'gasto' | 'receita' | 'investimento' | 'ajuste';
       /* Sem a segunda linha, só o respiro não chega à área de toque. */
       min-height: var(--alvo-toque);
       padding: 12px 0;
-    }
-
-    button {
       border: 0;
       background: none;
       color: inherit;
@@ -115,7 +102,6 @@ export class LinhaDeLancamento {
   readonly detalhes = input.required<string>();
   readonly valor = input.required<string>();
   readonly rotuloDaEtiqueta = input('');
-  readonly acionavel = input(false);
   /** Leva o botão, para o foco voltar a ele. */
   readonly acionar = output<HTMLElement>();
 

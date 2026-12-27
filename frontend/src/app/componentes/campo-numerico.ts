@@ -15,7 +15,7 @@ import { MolduraDoCampo } from './moldura-do-campo';
       <input
         #controle
         type="text"
-        inputmode="decimal"
+        [attr.inputmode]="teclado()"
         autocomplete="off"
         [id]="id"
         [name]="nome()"
@@ -41,6 +41,8 @@ import { MolduraDoCampo } from './moldura-do-campo';
 })
 export class CampoNumerico extends Campo {
   readonly unidade = input('');
+  /** O numérico não tem o sinal de menos em todo aparelho. */
+  readonly teclado = input<'decimal' | 'text'>('decimal');
 
   protected digitar(evento: Event): void {
     this.valor.set((evento.target as HTMLInputElement).value);

@@ -1,10 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import type { Aviso } from '../componentes/alerta';
-import { CAMPOS, ErrosDoRascunho } from './rascunho';
 
-export interface FalhaDeGravacao {
+export interface FalhaDeGravacao<Campo extends string> {
   /** Mensagens a mostrar junto dos campos. */
-  erros: ErrosDoRascunho;
+  erros: Partial<Record<Campo, string>>;
   /** Mensagem geral; `null` quando tudo coube nos campos. */
   aviso: Aviso | null;
   /** O lançamento não existe mais: não adianta repetir. */
@@ -20,11 +19,15 @@ export function semCerteza({ status }: HttpErrorResponse): boolean {
 }
 
 /** Traduz o `problem+json` da API. Falha de conexão ou do servidor leva o aviso `generico`. */
-export function falhaDeGravacao(erro: HttpErrorResponse, generico: Aviso): FalhaDeGravacao {
+export function falhaDeGravacao<Campo extends string>(
+  erro: HttpErrorResponse,
+  generico: Aviso,
+  campos: readonly Campo[],
+): FalhaDeGravacao<Campo> {
   const corpo = erro.error as { detail?: string; erros?: Record<string, string> } | null;
-  const falha: FalhaDeGravacao = { erros: {}, aviso: generico, sumiu: erro.status === 404 };
+  const falha: FalhaDeGravacao<Campo> = { erros: {}, aviso: generico, sumiu: erro.status === 404 };
   if (erro.status === 400) {
-    for (const campo of CAMPOS) {
+    for (const campo of campos) {
       const mensagem = corpo?.erros?.[campo];
       if (mensagem) {
         falha.erros[campo] = mensagem;

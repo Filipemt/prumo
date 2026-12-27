@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { BarraDeCategoria } from '../componentes/barra-de-categoria';
 import { Botao } from '../componentes/botao';
@@ -10,6 +10,7 @@ import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
 import { EstadoDeErro } from '../componentes/estado-de-erro';
 import { EstadoVazio } from '../componentes/estado-vazio';
 import { LinhaDeLancamento } from '../componentes/linha-de-lancamento';
+import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { TrocaDeMes } from '../componentes/troca-de-mes';
 import { VazioCompacto } from '../componentes/vazio-compacto';
@@ -20,10 +21,11 @@ import { TELA_LARGA } from '../tela/tela-larga';
 import { CarregandoFinancas } from './carregando-financas';
 import { EnviosFalhos } from './envios-falhos';
 import { fixarMesAoAbrirALista } from './fixar-mes';
+import { FolhaDoAjuste } from './folha-do-ajuste';
 import { FolhaDoLancamento } from './folha-do-lancamento';
 import { FormularioDoLancamento } from './formulario-do-lancamento';
 import { naTela } from './lancamento-na-tela';
-import { LancamentosApi } from './lancamentos-api';
+import { LancamentosApi, TipoDeAjuste } from './lancamentos-api';
 import { Resumo } from './resumo';
 import { ResumoApi } from './resumo-api';
 import { ResumoDoMes } from './resumo-do-mes';
@@ -45,10 +47,13 @@ interface Pedido {
     EnviosFalhos,
     EstadoDeErro,
     EstadoVazio,
+    FolhaDoAjuste,
     FormularioDoLancamento,
     LinhaDeLancamento,
+    Link,
     Painel,
     ResumoDoMes,
+    RouterLink,
     TrocaDeMes,
     VazioCompacto,
   ],
@@ -122,6 +127,11 @@ export class Financas {
     return atual ? (atual.resumo ? 'conteudo' : 'erro') : 'carregando';
   });
   protected readonly resumo = computed(() => this.atual()?.resumo ?? null);
+  /** A folha do ajuste continua com o valor atual se uma nova consulta falhar por baixo dela. */
+  private readonly ultimoResumo = linkedSignal<Resumo | null, Resumo | null>({
+    source: this.resumo,
+    computation: (resumo, anterior) => resumo ?? anterior?.value ?? null,
+  });
 
   private readonly mesExibido = computed(
     () => this.mesPedido() ?? this.resumo()?.mes ?? this.limites()?.mesAtual,
@@ -168,6 +178,15 @@ export class Financas {
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.folha.abrir(null, origem));
     fixarMesAoAbrirALista(() => this.resumo()?.mes);
+    // O valor atual é o de hoje: a resposta de outro mês não pode tomar o lugar dele (CA5).
+    toObservable(this.mesPedido)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.folha.fecharAjuste());
+  }
+
+  protected valorAtual(ajuste: TipoDeAjuste): number {
+    const resumo = this.ultimoResumo()!;
+    return ajuste === 'AJUSTE_SALDO' ? resumo.saldo : resumo.saldoInvestido;
   }
 
   protected focarTitulo(): void {

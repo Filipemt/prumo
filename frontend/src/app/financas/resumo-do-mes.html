@@ -13,10 +13,21 @@
   }
 </ng-template>
 
+<ng-template #cabecalhoDoSaldo>
+  <app-cabecalho-do-painel
+    icone="carteira"
+    titulo="Saldo"
+    idDoTitulo="financas-saldo"
+    [direita]="ajustavel() ? 'acao' : 'nenhum'"
+    rotuloDoLink="Ajustar saldo"
+    (acionar)="ajustar.emit({ tipo: 'AJUSTE_SALDO', origem: $event })"
+  />
+</ng-template>
+
 <div class="resumos">
   @if (larga()) {
     <section appPainel tamanho="da-tela" aria-labelledby="financas-saldo">
-      <app-cabecalho-do-painel icone="carteira" titulo="Saldo" idDoTitulo="financas-saldo" />
+      <ng-container [ngTemplateOutlet]="cabecalhoDoSaldo" />
       <div class="valor"><ng-container [ngTemplateOutlet]="doSaldo" /></div>
     </section>
     <section appPainel tamanho="da-tela" aria-labelledby="financas-investido">
@@ -24,6 +35,10 @@
         icone="investimento"
         titulo="Saldo investido"
         idDoTitulo="financas-investido"
+        [direita]="ajustavel() ? 'acao' : 'nenhum'"
+        rotuloDoLink="Ajustar"
+        nomeAcessivel="Ajustar saldo investido"
+        (acionar)="ajustar.emit({ tipo: 'AJUSTE_INVESTIDO', origem: $event })"
       />
       <div class="valor"><ng-container [ngTemplateOutlet]="doInvestido" /></div>
     </section>
@@ -39,13 +54,28 @@
     </section>
   } @else {
     <section appPainel tamanho="da-tela" aria-labelledby="financas-saldo">
-      <app-cabecalho-do-painel icone="carteira" titulo="Saldo" idDoTitulo="financas-saldo" />
+      <ng-container [ngTemplateOutlet]="cabecalhoDoSaldo" />
       <div class="valor"><ng-container [ngTemplateOutlet]="doSaldo" /></div>
       <hr />
       <div class="colunas">
         <div class="coluna">
           <h3 class="rotulo">Saldo investido</h3>
           <ng-container [ngTemplateOutlet]="doInvestido" />
+          @if (ajustavel()) {
+            <button
+              appLink
+              icone="inicio"
+              nome="lapis"
+              type="button"
+              class="ajustar"
+              aria-label="Ajustar saldo investido"
+              (click)="
+                ajustar.emit({ tipo: 'AJUSTE_INVESTIDO', origem: $any($event.currentTarget) })
+              "
+            >
+              Ajustar
+            </button>
+          }
         </div>
         <div class="coluna">
           <h3 class="rotulo">Gasto do mês</h3>

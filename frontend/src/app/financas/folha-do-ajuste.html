@@ -1,0 +1,42 @@
+<app-folha-inferior [titulo]="titulo()" [texto]="texto()" (fechar)="fechado.emit()">
+  @if (aviso() || falhas().length) {
+    <div class="avisos" appReservaNoTopo>
+      @if (aviso(); as aviso) {
+        <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+      }
+      <app-envios-falhos (dispensado)="focarNaFolha()" />
+    </div>
+  }
+  @if (nada()) {
+    <div class="acoes">
+      <button appBotao type="button" class="fechar" (click)="fechado.emit()">Fechar</button>
+    </div>
+  } @else {
+    <form novalidate (submit)="salvar($event)">
+      <fieldset [disabled]="!!enviando()">
+        <app-campo-numerico
+          rotulo="Valor real"
+          nome="valorReal"
+          unidade="R$"
+          [teclado]="tipo() === 'AJUSTE_SALDO' ? 'text' : 'decimal'"
+          [valor]="valor()"
+          [erro]="erro()"
+          [focoInicial]="true"
+          (valorChange)="mudar($event)"
+        />
+      </fieldset>
+      <div class="acoes">
+        <button appBotao type="button" (click)="fechado.emit()">Cancelar</button>
+        <button
+          appBotao
+          type="submit"
+          variante="primario"
+          class="principal"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+        >
+          {{ enviando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</app-folha-inferior>

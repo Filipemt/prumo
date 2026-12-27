@@ -1,4 +1,4 @@
-import { lerValor, paraCampo } from './dinheiro';
+import { lerValor, lerValorReal, paraCampo } from './dinheiro';
 
 describe('lerValor: o que se digita em reais', () => {
   for (const [texto, valor] of [
@@ -40,4 +40,36 @@ describe('lerValor: o que se digita em reais', () => {
     }
     expect(paraCampo(1234.5)).toBe('1.234,50');
   });
+});
+
+describe('lerValorReal: o valor real de um saldo', () => {
+  for (const [texto, valor] of [
+    ['1.234,56', 1234.56],
+    ['-1.234,56', -1234.56],
+    ['−0,07', -0.07],
+    ['R$ -2,5', -2.5],
+    ['-R$ 2,5', -2.5],
+    ['-999.999.999.999,99', -999999999999.99],
+    ['0', 0],
+    ['-0,00', 0],
+  ] as const) {
+    it(`lê "${texto}"`, () => {
+      const lido = lerValorReal(texto);
+      expect(lido).toEqual({ valor });
+      // O menos zero não vai à API como negativo.
+      expect(Object.is((lido as { valor: number }).valor, -0)).toBe(false);
+    });
+  }
+
+  for (const [texto, erro] of [
+    ['', 'Informe o valor.'],
+    ['-', 'Valor inválido. Digite como 1.234,56.'],
+    ['--1', 'Valor inválido. Digite como 1.234,56.'],
+    ['-R$ -1', 'Valor inválido. Digite como 1.234,56.'],
+    ['1,999', 'Use até 12 dígitos inteiros e 2 casas decimais.'],
+  ] as const) {
+    it(`recusa "${texto}" com "${erro}"`, () => {
+      expect(lerValorReal(texto)).toEqual({ erro });
+    });
+  }
 });

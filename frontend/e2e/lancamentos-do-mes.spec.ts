@@ -56,8 +56,8 @@ for (const tela of [ESTREITA, CELULAR, COMPUTADOR]) {
         expect(caixa.x).toBeGreaterThanOrEqual(0);
         expect(caixa.x + caixa.width).toBeLessThanOrEqual(tela.width);
       }
-      // Os dois ajustes não são botões.
-      await expect(linhas(page).locator('button')).toHaveCount(4);
+      // Toda linha abre, inclusive as de ajuste.
+      await expect(linhas(page).locator('button')).toHaveCount(6);
     });
   }
 

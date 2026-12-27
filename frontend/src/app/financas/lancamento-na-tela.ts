@@ -1,7 +1,6 @@
 import { TipoDaLinha } from '../componentes/linha-de-lancamento';
 import { diaEMes } from '../formato/datas';
 import { comSinal } from '../formato/dinheiro';
-import { ehEditavel } from './rascunho';
 import { Lancamento, TipoDeLancamento } from './resumo';
 
 /** A variante da linha, o nome do tipo e o texto da etiqueta. */
@@ -14,6 +13,10 @@ const POR_TIPO: Record<TipoDeLancamento, [TipoDaLinha, string, string]> = {
   AJUSTE_SALDO: ['ajuste', 'Ajuste de saldo', 'Ajuste'],
   AJUSTE_INVESTIDO: ['ajuste', 'Ajuste do saldo investido', 'Ajuste'],
 };
+
+export function nomeDoTipo(tipo: TipoDeLancamento): string {
+  return POR_TIPO[tipo][1];
+}
 
 /** Com `semData`, para listas em que o dia já está no título do grupo. */
 export function naTela(lancamento: Lancamento, { semData = false } = {}) {
@@ -28,7 +31,6 @@ export function naTela(lancamento: Lancamento, { semData = false } = {}) {
   return {
     id: lancamento.id,
     lancamento,
-    editavel: ehEditavel(lancamento),
     tipo: variante,
     descricao: titulo,
     etiqueta,

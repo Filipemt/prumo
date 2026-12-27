@@ -15,6 +15,19 @@ export interface PedidoDeLancamento {
   data: string;
 }
 
+export type TipoDeAjuste = Exclude<TipoDeLancamento, TipoEditavel>;
+
+/** Quanto há de verdade agora; a diferença e a data são do backend (contrato da PRUMO-15). */
+export interface PedidoDeAjuste {
+  tipo: TipoDeAjuste;
+  valorReal: number;
+}
+
+export interface RespostaDoAjuste {
+  /** `null` quando o valor já era o informado: nada foi criado. */
+  lancamento: Lancamento | null;
+}
+
 export interface PaginaDeLancamentos {
   itens: Lancamento[];
   totalItens: number;
@@ -61,6 +74,11 @@ export class LancamentosApi {
     return this.gravando(this.http.put(`${URL}/${id}`, pedido));
   }
 
+  /** Sem chave: repetir o mesmo valor real não cria outro ajuste. */
+  ajustar(pedido: PedidoDeAjuste): Observable<RespostaDoAjuste> {
+    return this.gravando(this.http.post<RespostaDoAjuste>('/api/financas/ajustes', pedido));
+  }
+
   excluir(id: number): Observable<unknown> {
     return this.gravando(this.http.delete(`${URL}/${id}`));
   }
@@ -79,7 +97,7 @@ export class LancamentosApi {
     this.versaoAtual.update((versao) => versao + 1);
   }
 
-  private gravando(escrita: Observable<unknown>): Observable<unknown> {
+  private gravando<Resposta>(escrita: Observable<Resposta>): Observable<Resposta> {
     return escrita.pipe(
       tap({
         next: () => this.atualizar(),

@@ -1,4 +1,5 @@
 import { abrirComLancamentos } from '../testes/formulario';
+import { lancamento } from '../testes/resumo';
 
 async function falharDepoisDeFechado(
   f: Awaited<ReturnType<typeof abrirComLancamentos>>,
@@ -78,5 +79,17 @@ describe('Finanças: falha de envio já fechado', () => {
     );
 
     expect(f.tela().querySelector('app-alerta')).toBeNull();
+  });
+
+  it('"Dispensar" com um ajuste aberto deixa o foco no "Fechar" da folha', async () => {
+    const ajuste = lancamento(51, 'AJUSTE_SALDO', -12.5, -12.5, '', '2026-12-15');
+    const f = await abrirComLancamentos({ ultimos: [ajuste] });
+    await falharDepoisDeFechado(f, ['10']);
+    await f.acionar(f.tela().querySelector<HTMLElement>('li[appLinhaDeLancamento] button')!);
+
+    await f.acionar(f.botaoDe('Dispensar'));
+
+    expect(f.dialogo()!.querySelector('app-alerta')).toBeNull();
+    expect(document.activeElement).toBe(f.botaoDe('Fechar'));
   });
 });

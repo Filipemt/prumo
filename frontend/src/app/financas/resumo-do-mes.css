@@ -30,6 +30,13 @@ section,
   font-weight: 400;
 }
 
+/* 44 px de toque sem afastar o que vem depois. */
+.ajustar {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  margin-block: -8px -12px;
+}
+
 hr {
   border: 0;
   border-top: 1px solid var(--cor-fio);

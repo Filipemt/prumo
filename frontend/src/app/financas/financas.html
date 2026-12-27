@@ -36,7 +36,11 @@
     </button>
   </app-estado-de-erro>
 } @else if (resumo(); as resumo) {
-  <app-resumo-do-mes [resumo]="resumo" (lancar)="folha.abrir(null, $event)" />
+  <app-resumo-do-mes
+    [resumo]="resumo"
+    (lancar)="folha.abrir(null, $event)"
+    (ajustar)="folha.ajustar($event.tipo, $event.origem)"
+  />
 
   @if (resumo.ultimosLancamentos.length === 0) {
     <app-estado-vazio
@@ -55,6 +59,19 @@
         >
           Fazer o primeiro lançamento
         </button>
+        @if (resumo.mes === resumo.mesAtual) {
+          <p class="dica">
+            Já tem dinheiro na conta?
+            <button
+              appLink
+              icone="nenhum"
+              type="button"
+              (click)="folha.ajustar('AJUSTE_SALDO', $any($event.currentTarget))"
+            >
+              Ajustar saldo
+            </button>
+          </p>
+        }
       }
     </app-estado-vazio>
   } @else {
@@ -93,10 +110,8 @@
           icone="lista"
           titulo="Últimos lançamentos"
           idDoTitulo="financas-lancamentos"
-          direita="link"
-          rota="/financas/lancamentos"
-          rotuloDoLink="Ver todos"
-          [parametros]="mesDaLista()"
+          direita="texto"
+          [texto]="nomeDoMes()"
         />
         <ul>
           @for (item of lancamentos(); track item.id) {
@@ -107,20 +122,36 @@
               [detalhes]="item.detalhes"
               [rotuloDaEtiqueta]="item.etiqueta"
               [valor]="item.valor"
-              [acionavel]="item.editavel"
               (acionar)="folha.abrir(item.lancamento, $event)"
             ></li>
           }
         </ul>
+        <a
+          appLink
+          class="ver-todos"
+          routerLink="/financas/lancamentos"
+          [queryParams]="mesDaLista()"
+        >
+          Ver todos
+        </a>
       </section>
     </div>
   }
 }
 
 @if (folha.aberto(); as aberto) {
-  <app-formulario-do-lancamento
-    [lancamento]="aberto.lancamento"
-    (gravado)="folha.gravacao = $event"
-    (fechado)="folha.fechar()"
-  />
+  @if (aberto.ajuste; as tipo) {
+    <app-folha-do-ajuste
+      [tipo]="tipo"
+      [atual]="valorAtual(tipo)"
+      (gravado)="folha.gravacao = $event"
+      (fechado)="folha.fechar()"
+    />
+  } @else {
+    <app-formulario-do-lancamento
+      [lancamento]="aberto.lancamento"
+      (gravado)="folha.gravacao = $event"
+      (fechado)="folha.fechar()"
+    />
+  }
 }

@@ -92,8 +92,8 @@ describe('Finanças: a lista do mês, página por página', () => {
   for (const [caso, ajustes, total, esperado] of [
     ['3 ajustes na primeira página', [1, 2, 3], 150, 'Compra 101'],
     ['15 ajustes e 110 lançamentos', Array.from({ length: 15 }, (_, n) => n), 110, 'Compra 101'],
-    ['um ajuste no começo da segunda', [100], 150, 'Compra 102'],
-    ['só ajustes depois da primeira', [100, 101], 102, 'Compra 100'],
+    ['um ajuste no começo da segunda', [100], 150, 'Ajuste de saldo'],
+    ['só ajustes depois da primeira', [100, 101], 102, 'Ajuste de saldo'],
   ] as const) {
     it(`com ${caso}, o foco vai à primeira linha nova que se pode tocar`, async () => {
       const todos = muitos(total).map((item, n) =>

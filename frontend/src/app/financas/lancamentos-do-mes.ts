@@ -13,7 +13,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { EMPTY, Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
 import { Alerta } from '../componentes/alerta';
 import { Botao } from '../componentes/botao';
 import { CabecalhoDeTela } from '../componentes/cabecalho-de-tela';
@@ -162,6 +162,9 @@ export class LancamentosDoMes {
   private linha = -1;
   protected readonly folha = new FolhaDoLancamento(this.mesDaTela, () => this.focarLinha());
 
+  /** Uma troca de mês recusado por abertura: se a API recusar o que ela mesma informa, é erro. */
+  private trocouOMes = false;
+
   constructor() {
     inject(AcaoDeAdicionar).usar((origem) => this.abrir(null, origem));
 
@@ -222,7 +225,14 @@ export class LancamentosDoMes {
       );
     }
     return lerPaginas(this.api, mes, paginas).pipe(
-      switchMap((trecho) => (trecho.itens.length ? of(trecho) : this.confirmarMes(mes, trecho))),
+      switchMap((trecho) => {
+        if (trecho.itens.length) {
+          return of(trecho);
+        }
+        // A linha do último excluído não espera o resumo para sair.
+        this.lista.set(null);
+        return this.confirmarMes(mes, trecho);
+      }),
     );
   }
 
@@ -234,6 +244,10 @@ export class LancamentosDoMes {
         if (erro.status !== 400) {
           return of(vazio);
         }
+        if (this.trocouOMes) {
+          return throwError(() => erro);
+        }
+        this.trocouOMes = true;
         this.irPara(undefined);
         return EMPTY;
       }),
@@ -290,7 +304,7 @@ export class LancamentosDoMes {
   private focarPrimeiraNova(indice: number): void {
     const botao = this.elemento.nativeElement.querySelector('.mais button');
     if (botao && botao === document.activeElement) {
-      this.depoisDeDesenhar(() => this.focarAPartirDe(indice));
+      this.depoisDeDesenhar(() => this.focarLinha(indice));
     }
   }
 
@@ -298,14 +312,7 @@ export class LancamentosDoMes {
     afterNextRender(acao, { injector: this.injetor });
   }
 
-  /** `indice` conta todas as linhas; a de ajuste não recebe foco. Sem outra depois, a anterior. */
-  private focarAPartirDe(indice: number): void {
-    const todas = [...this.elemento.nativeElement.querySelectorAll('li[appLinhaDeLancamento]')];
-    const antes = todas.slice(0, indice).filter((linha) => linha.querySelector('button')).length;
-    this.focarLinha(antes);
-  }
-
-  /** `indice` é a posição entre as linhas que se podem tocar. */
+  /** Sem linha na posição, a anterior; sem nenhuma, o título. */
   private focarLinha(indice = this.linha): void {
     const linhas = this.elemento.nativeElement.querySelectorAll<HTMLElement>(LINHAS);
     const linha = indice < 0 ? undefined : linhas[Math.min(indice, linhas.length - 1)];
