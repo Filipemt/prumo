@@ -15,7 +15,8 @@
     "module": "preserve",
     "paths": {
       "@nucleo/*": ["./src/app/nucleo/*"],
-      "@componentes/*": ["./src/app/componentes/*"]
+      "@componentes/*": ["./src/app/componentes/*"],
+      "@areas/*": ["./src/app/areas/*"]
     }
   },
   "angularCompilerOptions": {

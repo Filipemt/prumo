@@ -1,6 +1,6 @@
-import { Aplicacao } from '../testes/montar';
-import { textoDe } from '../testes/texto';
-import { EstadoDoPainel } from './conteudo-do-painel';
+import { Aplicacao } from '../../testes/montar';
+import { textoDe } from '../../testes/texto';
+import { EstadoDoPainel } from './paineis/conteudo-do-painel';
 import { Hoje } from './hoje';
 
 /*
