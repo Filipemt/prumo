@@ -17,7 +17,7 @@ import { VazioCompacto } from '@componentes/estados/vazio-compacto';
 import { ehMes, mesVizinho, nomeDoMes, tituloDoMes } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
 import { AcaoDeAdicionar } from '../../estrutura/acao-de-adicionar';
-import { TELA_LARGA } from '@nucleo/tela-larga';
+import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
 import { CarregandoFinancas } from './carregando/carregando-financas';
 import { EnviosFalhos } from './envios/envios-falhos';
 import { fixarMesAoAbrirALista } from './fixar-mes';

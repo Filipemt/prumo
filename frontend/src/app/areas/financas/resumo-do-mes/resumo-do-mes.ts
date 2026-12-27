@@ -7,7 +7,7 @@ import { Painel } from '@componentes/paineis/painel';
 import { ValorEmDinheiro } from '@componentes/valores/valor-em-dinheiro';
 import { nomeDoMes } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
-import { TELA_LARGA } from '@nucleo/tela-larga';
+import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
 import { TipoDeAjuste } from '../dados/lancamentos-api';
 import { Resumo } from '../dados/resumo';
 
