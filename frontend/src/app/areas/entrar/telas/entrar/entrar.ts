@@ -4,7 +4,7 @@ import { Halo } from '@componentes/halo/halo';
 import { Icone } from '@componentes/icone/icone';
 import { URL_DO_LOGIN } from '@nucleo/sessao/auth-api';
 import { mensagemDeLogin } from './mensagens-de-login';
-import { Previa } from './previa';
+import { Previa } from '../../componentes/previa/previa';
 
 @Component({
   selector: 'app-entrar',

@@ -1,7 +1,7 @@
 import type { Resumo } from '@areas/financas/dados/resumo';
-import { Aplicacao } from '../../../testes/montar';
+import { Aplicacao } from '../../../../testes/montar';
 import { RESUMO, SEM_GASTO_HOJE, URL_DO_RESUMO, gasto } from '@areas/financas/dados/testes/resumo';
-import { textoDe } from '../../../testes/texto';
+import { textoDe } from '../../../../testes/texto';
 
 const NAO_AUTORIZADO = { status: 401, statusText: 'Unauthorized' };
 const INDISPONIVEL = { status: 500, statusText: 'Internal Server Error' };

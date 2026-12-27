@@ -2,10 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
 import { Painel } from '@componentes/painel/painel';
-import { ConteudoDoPainel, EstadoDoPainel } from './paineis/conteudo-do-painel';
+import {
+  ConteudoDoPainel,
+  EstadoDoPainel,
+} from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { dataPorExtenso, saudacao } from './data-e-saudacao';
-import { PainelDinheiro } from './paineis/painel-dinheiro';
-import { PAINEIS, PainelNaTela } from './paineis/paineis';
+import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheiro';
+import { PAINEIS, PainelNaTela } from '../../dados/paineis';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */

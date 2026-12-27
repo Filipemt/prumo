@@ -1,7 +1,7 @@
 import { WritableSignal } from '@angular/core';
 import { NomeDoIcone } from '@componentes/icone/icone';
 import { AREAS } from '../../../estrutura/areas';
-import type { EstadoDoPainel } from './conteudo-do-painel';
+import type { EstadoDoPainel } from '../componentes/conteudo-do-painel/conteudo-do-painel';
 
 export interface PainelDeHoje {
   area: 'agenda' | 'tarefas' | 'treino' | 'dinheiro';

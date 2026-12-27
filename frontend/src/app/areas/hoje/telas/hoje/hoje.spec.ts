@@ -1,6 +1,6 @@
-import { Aplicacao } from '../../testes/montar';
+import { Aplicacao } from '../../../../testes/montar';
 import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
-import { textoDe } from '../../testes/texto';
+import { textoDe } from '../../../../testes/texto';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
 /** 22/12/2026, terça, às 9h em São Paulo. */

@@ -4,7 +4,7 @@ import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/gu
 
 const paginaProvisoria = () =>
   import('./estrutura/pagina-provisoria/pagina-provisoria').then((m) => m.PaginaProvisoria);
-const hoje = () => import('@areas/hoje/hoje').then((m) => m.Hoje);
+const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/financas').then((m) => m.Financas);
 
 /** Áreas já construídas; as outras mostram a página provisória. */
@@ -18,7 +18,7 @@ export const routes: Routes = [
     path: 'entrar',
     title: 'Prumo',
     canActivate: [somenteSemSessao],
-    loadComponent: () => import('@areas/entrar/entrar').then((m) => m.Entrar),
+    loadComponent: () => import('@areas/entrar/telas/entrar/entrar').then((m) => m.Entrar),
   },
   {
     path: '',
