@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import type { Aviso } from '@componentes/estados/alerta';
+import type { Aviso } from '@componentes/alerta/alerta';
 
 export interface FalhaDeGravacao<Campo extends string> {
   /** Mensagens a mostrar junto dos campos. */

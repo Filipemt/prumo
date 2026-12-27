@@ -1,4 +1,4 @@
-import { TrocaDeMes } from '@componentes/navegacao/troca-de-mes';
+import { TrocaDeMes } from '@componentes/troca-de-mes/troca-de-mes';
 import { abrirFinancas } from './testes/financas';
 import { MES_PASSADO, RESUMO } from './dados/testes/resumo';
 

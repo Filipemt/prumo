@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Icone } from '@componentes/botoes/icone';
+import { Icone } from '@componentes/icone/icone';
 import { textoDe } from '../../../testes/texto';
 import { ConteudoDoPainel, EstadoDoPainel } from './conteudo-do-painel';
 

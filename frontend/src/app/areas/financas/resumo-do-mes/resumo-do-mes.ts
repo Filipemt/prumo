@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
-import { Botao } from '@componentes/botoes/botao';
-import { CabecalhoDoPainel } from '@componentes/paineis/cabecalho-do-painel';
-import { Link } from '@componentes/botoes/link';
-import { Painel } from '@componentes/paineis/painel';
-import { ValorEmDinheiro } from '@componentes/valores/valor-em-dinheiro';
+import { Botao } from '@componentes/botao/botao';
+import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
+import { Link } from '@componentes/link/link';
+import { Painel } from '@componentes/painel/painel';
+import { ValorEmDinheiro } from '@componentes/valor-em-dinheiro/valor-em-dinheiro';
 import { nomeDoMes } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';

@@ -1,6 +1,6 @@
 import { Component, inject, output } from '@angular/core';
-import { Alerta } from '@componentes/estados/alerta';
-import { Link } from '@componentes/botoes/link';
+import { Alerta } from '@componentes/alerta/alerta';
+import { Link } from '@componentes/link/link';
 import { LancamentosApi } from '../dados/lancamentos-api';
 
 /**

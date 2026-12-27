@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { CabecalhoDoPainel } from '@componentes/paineis/cabecalho-do-painel';
-import { Esqueleto } from '@componentes/estados/esqueleto';
-import { Painel } from '@componentes/paineis/painel';
+import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
+import { Esqueleto } from '@componentes/esqueleto/esqueleto';
+import { Painel } from '@componentes/painel/painel';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
 
 /** O board "Finanças · Carregando": os painéis com os títulos e esqueletos no lugar dos dados. */

@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AcaoDeAdicionar } from './acao-de-adicionar';
 import { AREAS, Area } from './areas';
-import { AbaDaBarra } from '@componentes/navegacao/aba-da-barra';
-import { BotaoAdicionar } from '@componentes/botoes/botao-adicionar';
+import { AbaDaBarra } from '@componentes/aba-da-barra/aba-da-barra';
+import { BotaoAdicionar } from '@componentes/botao-adicionar/botao-adicionar';
 
 /** Navegação do celular. Tarefas fica fora: é acessada por Hoje (decisão do dono). */
 @Component({

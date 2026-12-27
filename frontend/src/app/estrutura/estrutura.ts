@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { Botao } from '@componentes/botoes/botao';
-import { EstadoDeErro } from '@componentes/estados/estado-de-erro';
-import { Halo } from '@componentes/paineis/halo';
+import { Botao } from '@componentes/botao/botao';
+import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
+import { Halo } from '@componentes/halo/halo';
 import { guardarRotaPedida, retomarRotaPedida } from '@nucleo/sessao/rota-pedida';
 import { Sessao } from '@nucleo/sessao/sessao';
 import { BarraInferior } from './barra-inferior';
