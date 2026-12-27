@@ -59,6 +59,13 @@ section.lancamentos {
   gap: 4px;
 }
 
+/* No fim do painel, como no board, com 44 px de toque sem mudar o desenho. */
+.ver-todos {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  margin-block: -2px -14px;
+}
+
 .barras {
   display: grid;
   gap: 14px;

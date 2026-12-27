@@ -61,7 +61,7 @@ describe('Finanças: o resumo do mês', () => {
     ]);
   });
 
-  it('CA1: mostra os últimos lançamentos na ordem recebida, com "Ver todos" e sem "Ajustar"', async () => {
+  it('CA1: mostra os últimos lançamentos na ordem recebida, com o "Ver todos" no fim e sem "Ajustar"', async () => {
     const { responder, textoDos, tela, texto } = await abrirFinancas();
 
     await responder(RESUMO);
@@ -79,6 +79,11 @@ describe('Finanças: o resumo do mês', () => {
     expect(botoes).toHaveLength(7);
     // O único link é o da lista completa, no painel dela.
     expect([...tela().querySelectorAll('a')].map(textoDe)).toEqual(['Ver todos']);
+    // 10021.5: como no board, o link fica no fim do painel e o cabeçalho traz o mês.
+    const painel = tela().querySelector('section.lancamentos')!;
+    expect(painel.lastElementChild!.textContent!.trim()).toBe('Ver todos');
+    expect(painel.querySelector('app-cabecalho-do-painel a')).toBeNull();
+    expect(textoDos('section.lancamentos app-cabecalho-do-painel .texto')).toEqual(['dezembro']);
     // O mês exibido vai sempre no link: a lista não o adivinha.
     expect(tela().querySelector('.lancamentos a')!.getAttribute('href')).toBe(
       '/financas/lancamentos?mes=2026-12',

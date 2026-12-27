@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { BarraDeCategoria } from '../componentes/barra-de-categoria';
 import { Botao } from '../componentes/botao';
@@ -10,6 +10,7 @@ import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
 import { EstadoDeErro } from '../componentes/estado-de-erro';
 import { EstadoVazio } from '../componentes/estado-vazio';
 import { LinhaDeLancamento } from '../componentes/linha-de-lancamento';
+import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { TrocaDeMes } from '../componentes/troca-de-mes';
 import { VazioCompacto } from '../componentes/vazio-compacto';
@@ -47,8 +48,10 @@ interface Pedido {
     EstadoVazio,
     FormularioDoLancamento,
     LinhaDeLancamento,
+    Link,
     Painel,
     ResumoDoMes,
+    RouterLink,
     TrocaDeMes,
     VazioCompacto,
   ],

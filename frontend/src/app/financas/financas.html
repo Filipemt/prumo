@@ -93,10 +93,8 @@
           icone="lista"
           titulo="Últimos lançamentos"
           idDoTitulo="financas-lancamentos"
-          direita="link"
-          rota="/financas/lancamentos"
-          rotuloDoLink="Ver todos"
-          [parametros]="mesDaLista()"
+          direita="texto"
+          [texto]="nomeDoMes()"
         />
         <ul>
           @for (item of lancamentos(); track item.id) {
@@ -112,6 +110,14 @@
             ></li>
           }
         </ul>
+        <a
+          appLink
+          class="ver-todos"
+          routerLink="/financas/lancamentos"
+          [queryParams]="mesDaLista()"
+        >
+          Ver todos
+        </a>
       </section>
     </div>
   }
