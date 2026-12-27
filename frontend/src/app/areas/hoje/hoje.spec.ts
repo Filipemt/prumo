@@ -1,5 +1,5 @@
 import { Aplicacao } from '../../testes/montar';
-import { URL_DO_RESUMO } from '../../testes/resumo';
+import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { textoDe } from '../../testes/texto';
 import { RELOGIO } from '@nucleo/formato/relogio';
 

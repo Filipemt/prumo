@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { RESUMO, URL_DO_RESUMO } from '../src/app/testes/resumo';
+import { RESUMO, URL_DO_RESUMO } from '../src/app/areas/financas/dados/testes/resumo';
 import { Usuario } from '../src/app/nucleo/sessao/usuario';
 
 export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };

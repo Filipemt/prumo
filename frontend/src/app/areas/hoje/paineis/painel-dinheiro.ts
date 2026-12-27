@@ -10,8 +10,8 @@ import { VazioCompacto } from '@componentes/estados/vazio-compacto';
 import { AREAS } from '../../../estrutura/areas';
 import { nomeDoMes } from '@nucleo/formato/datas';
 import { comoGasto, emReais } from '@nucleo/formato/dinheiro';
-import { Resumo } from '../../../financas/resumo';
-import { ResumoApi } from '../../../financas/resumo-api';
+import { Resumo } from '@areas/financas/dados/resumo';
+import { ResumoApi } from '@areas/financas/dados/resumo-api';
 import { ConteudoDoPainel } from './conteudo-do-painel';
 import { PainelNaTela } from './paineis';
 

@@ -1,6 +1,6 @@
 import { Page, Request, Route } from '@playwright/test';
-import type { Lancamento, Resumo } from '../src/app/financas/resumo';
-import { RESUMO, URL_DO_RESUMO } from '../src/app/testes/resumo';
+import type { Lancamento, Resumo } from '../src/app/areas/financas/dados/resumo';
+import { RESUMO, URL_DO_RESUMO } from '../src/app/areas/financas/dados/testes/resumo';
 import { simularSessao } from './sessao-simulada';
 
 export const CELULAR = { width: 390, height: 844 };

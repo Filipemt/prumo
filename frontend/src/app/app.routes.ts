@@ -5,7 +5,7 @@ import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/gu
 const paginaProvisoria = () =>
   import('./estrutura/pagina-provisoria').then((m) => m.PaginaProvisoria);
 const hoje = () => import('@areas/hoje/hoje').then((m) => m.Hoje);
-const financas = () => import('./financas/financas').then((m) => m.Financas);
+const financas = () => import('@areas/financas/financas').then((m) => m.Financas);
 
 /** Áreas já construídas; as outras mostram a página provisória. */
 const TELAS: Record<string, typeof hoje | typeof financas> = {
@@ -38,7 +38,7 @@ export const routes: Routes = [
         path: `${AREAS.financas.caminho}/lancamentos`,
         title: `${AREAS.financas.titulo} · Prumo`,
         loadComponent: () =>
-          import('./financas/lancamentos-do-mes').then((m) => m.LancamentosDoMes),
+          import('@areas/financas/lancamentos-do-mes').then((m) => m.LancamentosDoMes),
       },
     ],
   },
