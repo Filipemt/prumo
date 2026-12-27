@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { Categoria, TipoDeLancamento } from './resumo';
+import { Categoria, Lancamento, TipoDeLancamento } from './resumo';
 
 export type TipoEditavel = Exclude<TipoDeLancamento, 'AJUSTE_SALDO' | 'AJUSTE_INVESTIDO'>;
 
@@ -15,10 +15,16 @@ export interface PedidoDeLancamento {
   data: string;
 }
 
+export interface PaginaDeLancamentos {
+  itens: Lancamento[];
+  totalItens: number;
+  totalPaginas: number;
+}
+
 const URL = '/api/financas/lancamentos';
 
 /**
- * Categorias e escrita de lançamentos. O cabeçalho CSRF é posto pelo `HttpClient`. As respostas
+ * Listagem, categorias e escrita de lançamentos. O cabeçalho CSRF é posto pelo `HttpClient`. As respostas
  * de escrita trazem totais que a tela não usa: ela busca o resumo do mês aberto de novo.
  */
 @Injectable({ providedIn: 'root' })
@@ -35,6 +41,11 @@ export class LancamentosApi {
    * tela ou gravar outro lançamento não.
    */
   readonly falhasTardias = this.falhas.asReadonly();
+
+  /** Uma página dos lançamentos do mês, do mais recente para o mais antigo. */
+  pagina(mes: string, pagina: number, tamanho: number): Observable<PaginaDeLancamentos> {
+    return this.http.get<PaginaDeLancamentos>(URL, { params: { mes, pagina, tamanho } });
+  }
 
   categorias(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>('/api/financas/categorias');

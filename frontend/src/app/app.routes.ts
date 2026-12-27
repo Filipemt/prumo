@@ -26,13 +26,21 @@ export const routes: Routes = [
     canActivateChild: [revalidaSessao],
     loadComponent: () => import('./estrutura/estrutura').then((m) => m.Estrutura),
     // Cada área ganha o próprio componente, carregado sob demanda, na história dela.
-    children: Object.values(AREAS).map(({ caminho, titulo }) => ({
-      path: caminho,
-      pathMatch: 'full',
-      title: `${titulo} · Prumo`,
-      data: { titulo },
-      loadComponent: TELAS[caminho] ?? paginaProvisoria,
-    })),
+    children: [
+      ...Object.values(AREAS).map(({ caminho, titulo }) => ({
+        path: caminho,
+        pathMatch: 'full' as const,
+        title: `${titulo} · Prumo`,
+        data: { titulo },
+        loadComponent: TELAS[caminho] ?? paginaProvisoria,
+      })),
+      {
+        path: `${AREAS.financas.caminho}/lancamentos`,
+        title: `${AREAS.financas.titulo} · Prumo`,
+        loadComponent: () =>
+          import('./financas/lancamentos-do-mes').then((m) => m.LancamentosDoMes),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

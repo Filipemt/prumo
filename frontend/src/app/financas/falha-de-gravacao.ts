@@ -12,11 +12,11 @@ export interface FalhaDeGravacao {
 }
 
 /**
- * Rede, tempo esgotado ou erro do servidor: o pedido pode ter sido gravado. Uma recusa (400, 409)
- * garante que não foi.
+ * Rede, tempo esgotado, erro do servidor ou sucesso com o corpo ilegível: o pedido pode ter sido
+ * gravado. Uma recusa (400, 409) garante que não foi.
  */
 export function semCerteza({ status }: HttpErrorResponse): boolean {
-  return status === 0 || status === 408 || status >= 500;
+  return status === 0 || status === 408 || status >= 500 || (status >= 200 && status < 300);
 }
 
 /** Traduz o `problem+json` da API. Falha de conexão ou do servidor leva o aviso `generico`. */

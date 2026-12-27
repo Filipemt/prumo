@@ -13,6 +13,7 @@ export type NomeDoIcone =
   | 'tentar-de-novo'
   | 'chevron-esquerda'
   | 'chevron-direita'
+  | 'chevron-baixo'
   | 'carteira'
   | 'investimento'
   | 'gasto'
@@ -67,6 +68,9 @@ export type NomeDoIcone =
         }
         @case ('chevron-direita') {
           <path d="M6 3.5 10.5 8 6 12.5" />
+        }
+        @case ('chevron-baixo') {
+          <path d="M3.5 6 8 10.5 12.5 6" />
         }
         @case ('carteira') {
           <rect x="2" y="4" width="12" height="9" rx="2" />

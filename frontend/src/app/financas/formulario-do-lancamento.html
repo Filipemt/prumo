@@ -1,6 +1,6 @@
 <app-folha-inferior [titulo]="titulo()" [texto]="texto()" (fechar)="sair()">
   @if (aviso() || falhas().length) {
-    <div class="avisos">
+    <div class="avisos" appReservaNoTopo>
       @if (aviso(); as aviso) {
         <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
       }

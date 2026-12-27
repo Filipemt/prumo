@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Campo } from './campo';
+import { Icone } from './icone';
 import { MolduraDoCampo } from './moldura-do-campo';
 
 export interface Opcao {
@@ -10,7 +11,7 @@ export interface Opcao {
 /** Componente "Campo de seleção" do design, sobre o `select` nativo. */
 @Component({
   selector: 'app-campo-de-selecao',
-  imports: [MolduraDoCampo],
+  imports: [Icone, MolduraDoCampo],
   template: `
     <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
       <select
@@ -30,10 +31,24 @@ export interface Opcao {
           </option>
         }
       </select>
+      <app-icone nome="chevron-baixo" />
     </app-moldura-do-campo>
   `,
   styleUrl: './campo.css',
   styles: `
+    /* A seta é desenhada por cima do fim do campo, que continua recebendo o toque. */
+    select {
+      appearance: none;
+      padding: 0 24px 0 0;
+    }
+
+    app-icone {
+      flex: none;
+      margin-left: -19px;
+      color: var(--cor-apoio);
+      pointer-events: none;
+    }
+
     select option {
       background: var(--cor-superficie);
     }

@@ -15,12 +15,16 @@ const POR_TIPO: Record<TipoDeLancamento, [TipoDaLinha, string, string]> = {
   AJUSTE_INVESTIDO: ['ajuste', 'Ajuste do saldo investido', 'Ajuste'],
 };
 
-export function naTela(lancamento: Lancamento) {
+/** Com `semData`, para listas em que o dia já está no título do grupo. */
+export function naTela(lancamento: Lancamento, { semData = false } = {}) {
   const { tipo, valor, categoria, descricao, data, efeitoNoSaldo } = lancamento;
   const [variante, nome, etiqueta] = POR_TIPO[tipo];
   const titulo = descricao || categoria?.nome || nome;
   // A categoria não se repete quando já é o título.
-  const detalhes = [categoria?.nome === titulo ? '' : categoria?.nome, diaEMes(data)];
+  const detalhes = [
+    categoria?.nome === titulo ? '' : categoria?.nome,
+    semData ? '' : diaEMes(data),
+  ];
   return {
     id: lancamento.id,
     lancamento,

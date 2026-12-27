@@ -33,6 +33,11 @@ export function diaEMes(data: string): string {
   return `${data.slice(8, 10)} ${MES_CURTO.format(primeiroDia(data.slice(0, 7))).replace('.', '')}`;
 }
 
+/** `2026-12-05` vira "05 de dezembro". */
+export function diaPorExtenso(data: string): string {
+  return `${data.slice(8, 10)} de ${nomeDoMes(data.slice(0, 7))}`;
+}
+
 /** O mês `passos` depois (ou antes, se negativo) de `mes`. */
 export function mesVizinho(mes: string, passos: number): string {
   const data = primeiroDia(mes);
