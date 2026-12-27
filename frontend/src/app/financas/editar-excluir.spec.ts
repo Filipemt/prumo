@@ -27,15 +27,6 @@ describe('Finanças: editar e excluir', () => {
     });
   }
 
-  it('CA8: a linha de ajuste não é acionável', async () => {
-    const f = await abrirComLancamentos({
-      ultimos: [lancamento(1, 'AJUSTE_SALDO', -12, -12), lancamento(2, 'AJUSTE_INVESTIDO', 30, 0)],
-    });
-
-    expect(f.tela().querySelectorAll('li[appLinhaDeLancamento]')).toHaveLength(2);
-    expect(f.tela().querySelector('li[appLinhaDeLancamento] button')).toBeNull();
-  });
-
   it('CA8: dá para mudar tudo, inclusive o tipo, e o PUT leva a data', async () => {
     const f = await abrirComLancamentos({ ultimos: ULTIMOS });
     await f.editar(1);

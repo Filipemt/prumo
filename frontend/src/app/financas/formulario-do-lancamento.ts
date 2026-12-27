@@ -6,6 +6,7 @@ import { CampoDeSelecao } from '../componentes/campo-de-selecao';
 import { CampoDeTexto } from '../componentes/campo-de-texto';
 import { CampoNumerico } from '../componentes/campo-numerico';
 import { FolhaInferior } from '../componentes/folha-inferior';
+import { LinhaDeDetalhe } from '../componentes/linha-de-detalhe';
 import { Link } from '../componentes/link';
 import { ReservaNoTopo } from '../componentes/reserva-no-topo';
 import { diaEMes, hojeEmSaoPaulo } from '../formato/datas';
@@ -13,18 +14,27 @@ import { emReais } from '../formato/dinheiro';
 import { RELOGIO } from '../formato/relogio';
 import { EnvioDaFolha } from './envio-da-folha';
 import { EnviosFalhos } from './envios-falhos';
+import { nomeDoTipo } from './lancamento-na-tela';
 import { LancamentosApi } from './lancamentos-api';
-import { CAMPOS, ErrosDoRascunho, Rascunho, TIPOS, conferir, rascunhoDe } from './rascunho';
+import {
+  CAMPOS,
+  ErrosDoRascunho,
+  Rascunho,
+  TIPOS,
+  conferir,
+  ehEditavel,
+  rascunhoDe,
+} from './rascunho';
 import { Categoria, Lancamento } from './resumo';
 
 function nomeDoEnvio({ tipo, valor, data }: Pick<Lancamento, 'tipo' | 'valor' | 'data'>): string {
-  const rotulo = TIPOS.find((opcao) => opcao.valor === tipo)?.rotulo;
-  return `${rotulo} de ${emReais(valor)} em ${diaEMes(data)}`;
+  return `${nomeDoTipo(tipo)} de ${emReais(valor)} em ${diaEMes(data)}`;
 }
 
 /**
- * Lançar, editar e excluir, numa folha inferior. Quem o usa o cria para abrir e o remove quando
- * ele avisa `fechado`; depois de gravar, `LancamentosApi.versao` diz para buscar os valores.
+ * Lançar, editar e excluir, numa folha inferior; o ajuste só é visto e excluído. Quem o usa o cria
+ * para abrir e o remove quando ele avisa `fechado`; depois de gravar, `LancamentosApi.versao` diz
+ * para buscar os valores.
  */
 @Component({
   selector: 'app-formulario-do-lancamento',
@@ -36,6 +46,7 @@ function nomeDoEnvio({ tipo, valor, data }: Pick<Lancamento, 'tipo' | 'valor' | 
     CampoNumerico,
     EnviosFalhos,
     FolhaInferior,
+    LinhaDeDetalhe,
     Link,
     ReservaNoTopo,
   ],
@@ -75,11 +86,29 @@ export class FormularioDoLancamento implements OnInit {
     return categorias.map(({ id, nome }) => ({ valor: String(id), rotulo: nome }));
   });
 
+  /** O ajuste gravado, que não se edita: a folha mostra os dados dele. */
+  protected readonly ajuste = computed(() => {
+    const gravado = this.lancamento();
+    if (!gravado || ehEditavel(gravado)) {
+      return null;
+    }
+    const { tipo, valor, data } = gravado;
+    const sinal = valor < 0 ? '−' : '+';
+    return {
+      nome: nomeDoTipo(tipo),
+      diferenca: `${sinal} ${emReais(Math.abs(valor))}`,
+      data: diaEMes(data),
+    };
+  });
+
   protected readonly titulo = computed(() => {
     if (this.confirmando()) {
       return 'Excluir lançamento?';
     }
-    return this.lancamento() ? 'Editar lançamento' : 'Novo lançamento';
+    if (!this.lancamento()) {
+      return 'Novo lançamento';
+    }
+    return this.ajuste()?.nome ?? 'Editar lançamento';
   });
   /** O que será excluído, como está gravado. */
   protected readonly texto = computed(() => {
@@ -87,16 +116,15 @@ export class FormularioDoLancamento implements OnInit {
     if (!this.confirmando() || !gravado) {
       return '';
     }
-    const nome =
-      gravado.descricao ||
-      gravado.categoria?.nome ||
-      TIPOS.find(({ valor }) => valor === gravado.tipo)?.rotulo;
+    const nome = gravado.descricao || gravado.categoria?.nome || nomeDoTipo(gravado.tipo);
     return `${nome} · ${emReais(gravado.valor)} · ${diaEMes(gravado.data)}. Não dá para desfazer.`;
   });
 
   ngOnInit(): void {
     this.rascunho.set(rascunhoDe(this.lancamento(), this.hoje()));
-    this.carregarCategorias();
+    if (!this.ajuste()) {
+      this.carregarCategorias();
+    }
   }
 
   protected carregarCategorias(): void {

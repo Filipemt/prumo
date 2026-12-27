@@ -145,15 +145,6 @@ describe('Finanças: todos os lançamentos do mês', () => {
     expect(f.tela().querySelector('app-estado-de-erro')).not.toBeNull();
   });
 
-  it('a linha de ajuste não abre nada', async () => {
-    const f = await abrirLista();
-
-    await f.responder([lancamento(1, 'AJUSTE_SALDO', -12, -12), gasto(2, 5, 'Café')]);
-
-    expect(f.linhas()[0].querySelector('button')).toBeNull();
-    expect(f.linhas()[1].querySelector('button')).not.toBeNull();
-  });
-
   it('o "+" da barra abre o formulário também nesta tela', async () => {
     const f = await abrirLista();
     await f.responder(DOIS_DIAS);

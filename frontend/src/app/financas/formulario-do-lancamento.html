@@ -34,6 +34,17 @@
         {{ enviando() ? 'Excluindo…' : 'Excluir' }}
       </button>
     </div>
+  } @else if (ajuste(); as ajuste) {
+    <ul>
+      <li appLinhaDeDetalhe rotulo="Diferença" [valor]="ajuste.diferenca"></li>
+      <li appLinhaDeDetalhe rotulo="Data" [valor]="ajuste.data" [divisoria]="false"></li>
+    </ul>
+    <div class="acoes">
+      <button appBotao type="button" data-foco-inicial (click)="fechado.emit()">Fechar</button>
+    </div>
+    <button appLink icone="nenhum" type="button" class="excluir" (click)="pedirExclusao()">
+      Excluir lançamento
+    </button>
   } @else {
     <form novalidate (submit)="salvar($event)">
       <fieldset [disabled]="!!enviando()" (focusin)="atualizarHoje()">

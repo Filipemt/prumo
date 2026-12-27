@@ -174,15 +174,16 @@ test('CA2/CA4: a categoria é só do gasto, e o campo inválido não envia', asy
   expect(api.escritas).toHaveLength(0);
 });
 
-test('a linha de ajuste não abre nada', async ({ page }) => {
+test('a linha de ajuste abre os dados, sem formulário', async ({ page }) => {
   await abrirFinancas(page, {
     resumo: comLancamentos([lancamento(1, 'AJUSTE_SALDO', -12, -12), gasto(2, 5, 'Café')]),
   });
 
   await page.getByText('Ajuste de saldo').click();
 
-  await expect(dialogo(page)).toHaveCount(0);
-  await expect(page.locator('li[appLinhaDeLancamento] button')).toHaveCount(1);
+  await expect(dialogo(page).getByRole('heading')).toHaveText('Ajuste de saldo');
+  await expect(dialogo(page).locator('input, select, textarea')).toHaveCount(0);
+  await expect(page.locator('li[appLinhaDeLancamento] button')).toHaveCount(2);
 });
 
 test('em 390 px, o "Lançar" do painel do saldo também abre', async ({ page }) => {
