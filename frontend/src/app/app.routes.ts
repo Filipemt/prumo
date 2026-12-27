@@ -3,7 +3,7 @@ import { AREAS } from './estrutura/areas';
 import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/guardas';
 
 const paginaProvisoria = () =>
-  import('./estrutura/pagina-provisoria').then((m) => m.PaginaProvisoria);
+  import('./estrutura/pagina-provisoria/pagina-provisoria').then((m) => m.PaginaProvisoria);
 const hoje = () => import('@areas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/financas').then((m) => m.Financas);
 

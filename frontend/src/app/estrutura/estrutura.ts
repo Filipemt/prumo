@@ -5,9 +5,9 @@ import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { Halo } from '@componentes/halo/halo';
 import { guardarRotaPedida, retomarRotaPedida } from '@nucleo/sessao/rota-pedida';
 import { Sessao } from '@nucleo/sessao/sessao';
-import { BarraInferior } from './barra-inferior';
-import { MenuDaConta } from './menu-da-conta';
-import { MenuLateral } from './menu-lateral';
+import { BarraInferior } from './barra-inferior/barra-inferior';
+import { MenuDaConta } from './menu-da-conta/menu-da-conta';
+import { MenuLateral } from './menu-lateral/menu-lateral';
 
 /** Moldura das telas internas: navegação, conta e o estado da consulta da sessão. */
 @Component({

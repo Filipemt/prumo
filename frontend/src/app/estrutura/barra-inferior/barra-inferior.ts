@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AcaoDeAdicionar } from './acao-de-adicionar';
-import { AREAS, Area } from './areas';
+import { AcaoDeAdicionar } from '../acao-de-adicionar';
+import { AREAS, Area } from '../areas';
 import { AbaDaBarra } from '@componentes/aba-da-barra/aba-da-barra';
 import { BotaoAdicionar } from '@componentes/botao-adicionar/botao-adicionar';
 
