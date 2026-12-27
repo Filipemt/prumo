@@ -51,14 +51,13 @@ const LONGO = 'Use até 12 dígitos inteiros e 2 casas decimais.';
 
 /**
  * Lê o texto do campo sem fazer conta: o número sai direto dos dígitos, então não há sobra de
- * ponto flutuante. Os limites e as mensagens são os da API.
+ * ponto flutuante. Os limites e as mensagens são os da API. O sinal fica para quem chama.
  */
-export function lerValor(texto: string): ValorLido {
-  const limpo = texto.trim();
-  if (!limpo) {
+function ler(texto: string): { valor: number; negativo: boolean } | { erro: string } {
+  if (!texto) {
     return { erro: 'Informe o valor.' };
   }
-  const partes = separar(limpo);
+  const partes = separar(texto);
   if (!partes) {
     return { erro: INVALIDO };
   }
@@ -66,8 +65,17 @@ export function lerValor(texto: string): ValorLido {
   if (inteiro.length > 12 || centavos.length > 2) {
     return { erro: LONGO };
   }
-  const valor = Number(`${inteiro}.${centavos || '0'}`);
-  return sinal || valor === 0 ? { erro: 'O valor deve ser maior que zero.' } : { valor };
+  return { valor: Number(`${inteiro}.${centavos || '0'}`), negativo: !!sinal };
+}
+
+/** O valor de um lançamento: maior que zero. */
+export function lerValor(texto: string): ValorLido {
+  const lido = ler(texto.trim());
+  if ('erro' in lido) {
+    return lido;
+  }
+  const { valor, negativo } = lido;
+  return negativo || valor === 0 ? { erro: 'O valor deve ser maior que zero.' } : { valor };
 }
 
 /**
@@ -75,21 +83,15 @@ export function lerValor(texto: string): ValorLido {
  * tela o mostra ("−" ou "-R$ 2,50").
  */
 export function lerValorReal(texto: string): ValorLido {
-  const limpo = texto
-    .trim()
-    .replace(/−/g, '-')
-    .replace(/^-\s*R\$\s*/, 'R$ -');
-  if (!limpo) {
-    return { erro: 'Informe o valor.' };
+  const lido = ler(
+    texto
+      .trim()
+      .replace(/−/g, '-')
+      .replace(/^-\s*R\$\s*/, 'R$ -'),
+  );
+  if ('erro' in lido) {
+    return lido;
   }
-  const partes = separar(limpo);
-  if (!partes) {
-    return { erro: INVALIDO };
-  }
-  const { sinal, inteiro, centavos } = partes;
-  if (inteiro.length > 12 || centavos.length > 2) {
-    return { erro: LONGO };
-  }
-  const valor = Number(`${inteiro}.${centavos || '0'}`);
-  return { valor: sinal && valor ? -valor : valor };
+  const { valor, negativo } = lido;
+  return { valor: negativo && valor ? -valor : valor };
 }
