@@ -35,6 +35,20 @@ const DIGITADO = /^(?:R\$\s*)?(-?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/;
 
 export type ValorLido = { valor: number } | { erro: string };
 
+/** `null` se o texto não é um valor em reais. Zeros à esquerda não contam dígitos. */
+function separar(texto: string) {
+  const partes = DIGITADO.exec(texto);
+  if (!partes) {
+    return null;
+  }
+  const [, sinal, milhares, centavos = ''] = partes;
+  const inteiro = milhares.replace(/\./g, '').replace(/^0+(?=\d)/, '');
+  return { sinal, inteiro, centavos };
+}
+
+const INVALIDO = 'Valor inválido. Digite como 1.234,56.';
+const LONGO = 'Use até 12 dígitos inteiros e 2 casas decimais.';
+
 /**
  * Lê o texto do campo sem fazer conta: o número sai direto dos dígitos, então não há sobra de
  * ponto flutuante. Os limites e as mensagens são os da API.
@@ -44,15 +58,38 @@ export function lerValor(texto: string): ValorLido {
   if (!limpo) {
     return { erro: 'Informe o valor.' };
   }
-  const partes = DIGITADO.exec(limpo);
+  const partes = separar(limpo);
   if (!partes) {
-    return { erro: 'Valor inválido. Digite como 1.234,56.' };
+    return { erro: INVALIDO };
   }
-  const [, sinal, milhares, centavos = ''] = partes;
-  const inteiro = milhares.replace(/\./g, '').replace(/^0+(?=\d)/, '');
+  const { sinal, inteiro, centavos } = partes;
   if (inteiro.length > 12 || centavos.length > 2) {
-    return { erro: 'Use até 12 dígitos inteiros e 2 casas decimais.' };
+    return { erro: LONGO };
   }
   const valor = Number(`${inteiro}.${centavos || '0'}`);
   return sinal || valor === 0 ? { erro: 'O valor deve ser maior que zero.' } : { valor };
+}
+
+/**
+ * Como `lerValor`, para o quanto há de verdade: aceita zero e negativo. O menos pode vir como a
+ * tela o mostra ("−" ou "-R$ 2,50").
+ */
+export function lerValorReal(texto: string): ValorLido {
+  const limpo = texto
+    .trim()
+    .replace(/−/g, '-')
+    .replace(/^-\s*R\$\s*/, 'R$ -');
+  if (!limpo) {
+    return { erro: 'Informe o valor.' };
+  }
+  const partes = separar(limpo);
+  if (!partes) {
+    return { erro: INVALIDO };
+  }
+  const { sinal, inteiro, centavos } = partes;
+  if (inteiro.length > 12 || centavos.length > 2) {
+    return { erro: LONGO };
+  }
+  const valor = Number(`${inteiro}.${centavos || '0'}`);
+  return { valor: sinal && valor ? -valor : valor };
 }

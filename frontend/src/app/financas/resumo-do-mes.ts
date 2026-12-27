@@ -2,17 +2,19 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Botao } from '../componentes/botao';
 import { CabecalhoDoPainel } from '../componentes/cabecalho-do-painel';
+import { Link } from '../componentes/link';
 import { Painel } from '../componentes/painel';
 import { ValorEmDinheiro } from '../componentes/valor-em-dinheiro';
 import { nomeDoMes } from '../formato/datas';
 import { emReais } from '../formato/dinheiro';
 import { TELA_LARGA } from '../tela/tela-larga';
+import { TipoDeAjuste } from './lancamentos-api';
 import { Resumo } from './resumo';
 
 /** Saldo, saldo investido e gasto do mês: três painéis no computador, um só no celular. */
 @Component({
   selector: 'app-resumo-do-mes',
-  imports: [Botao, CabecalhoDoPainel, NgTemplateOutlet, Painel, ValorEmDinheiro],
+  imports: [Botao, CabecalhoDoPainel, Link, NgTemplateOutlet, Painel, ValorEmDinheiro],
   templateUrl: './resumo-do-mes.html',
   styleUrl: './resumo-do-mes.css',
 })
@@ -20,7 +22,11 @@ export class ResumoDoMes {
   readonly resumo = input.required<Resumo>();
   /** Leva o botão tocado, para o foco voltar a ele. */
   readonly lancar = output<HTMLElement>();
+  readonly ajustar = output<{ tipo: TipoDeAjuste; origem: HTMLElement }>();
   protected readonly larga = inject(TELA_LARGA);
+
+  /** O ajuste vale para hoje: só no mês atual. */
+  protected readonly ajustavel = computed(() => this.resumo().mes === this.resumo().mesAtual);
 
   protected readonly mes = computed(() => nomeDoMes(this.resumo().mes));
 

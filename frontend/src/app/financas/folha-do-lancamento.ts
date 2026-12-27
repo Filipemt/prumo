@@ -1,5 +1,13 @@
 import { Injector, Signal, afterNextRender, computed, inject, signal } from '@angular/core';
+import { TipoDeAjuste } from './lancamentos-api';
 import { Lancamento } from './resumo';
+
+interface Aberta {
+  lancamento: Lancamento | null;
+  /** Presente quando a folha é a de informar o valor real de um saldo. */
+  ajuste?: TipoDeAjuste;
+  origem: HTMLElement;
+}
 
 /**
  * O formulário de uma tela: o que está aberto, o anúncio do que foi gravado e o foco depois que a
@@ -8,9 +16,7 @@ import { Lancamento } from './resumo';
 export class FolhaDoLancamento {
   private readonly injetor = inject(Injector);
 
-  private readonly estado = signal<{ lancamento: Lancamento | null; origem: HTMLElement } | null>(
-    null,
-  );
+  private readonly estado = signal<Aberta | null>(null);
   /** O formulário aberto e o botão que o abriu. */
   readonly aberto = this.estado.asReadonly();
 
@@ -33,9 +39,17 @@ export class FolhaDoLancamento {
   ) {}
 
   abrir(lancamento: Lancamento | null, origem: HTMLElement): void {
+    this.mostrar({ lancamento, origem });
+  }
+
+  ajustar(ajuste: TipoDeAjuste, origem: HTMLElement): void {
+    this.mostrar({ lancamento: null, ajuste, origem });
+  }
+
+  private mostrar(aberta: Aberta): void {
     this.gravacao = '';
     this.anunciado.set(null);
-    this.estado.set({ lancamento, origem });
+    this.estado.set(aberta);
   }
 
   fechar(): void {

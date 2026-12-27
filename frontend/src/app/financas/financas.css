@@ -66,6 +66,17 @@ section.lancamentos {
   margin-block: -2px -14px;
 }
 
+.dica {
+  color: var(--cor-apoio);
+  font-size: 13px;
+}
+
+.dica button {
+  min-height: var(--alvo-toque);
+  margin-block: -12px;
+  font-size: inherit;
+}
+
 .barras {
   display: grid;
   gap: 14px;

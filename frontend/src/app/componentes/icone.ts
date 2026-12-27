@@ -19,7 +19,8 @@ export type NomeDoIcone =
   | 'gasto'
   | 'categorias'
   | 'lista'
-  | 'recibo';
+  | 'recibo'
+  | 'lapis';
 
 /**
  * Traçados do Penpot (caixa de 16 px, traço 1,5). `conta` e `erro` seguem o mesmo estilo: o
@@ -90,6 +91,9 @@ export type NomeDoIcone =
         }
         @case ('recibo') {
           <path d="M4 2h8v12l-2-1.25L8 14l-2-1.25L4 14zM6 5.5h4M6 8.5h4" />
+        }
+        @case ('lapis') {
+          <path d="M10.5 3 13 5.5l-7 7H3.5V10z" />
         }
         @case ('erro') {
           <circle cx="8" cy="8" r="6.2" />
