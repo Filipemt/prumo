@@ -1,6 +1,6 @@
 import { Injector, Signal, afterNextRender, computed, inject, signal } from '@angular/core';
-import { TipoDeAjuste } from '../dados/lancamentos-api';
-import { Lancamento } from '../dados/resumo';
+import { TipoDeAjuste } from '../../dados/lancamentos-api';
+import { Lancamento } from '../../dados/resumo';
 
 interface Aberta {
   lancamento: Lancamento | null;

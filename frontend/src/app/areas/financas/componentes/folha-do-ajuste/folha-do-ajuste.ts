@@ -5,10 +5,10 @@ import { CampoNumerico } from '@componentes/campo-numerico/campo-numerico';
 import { FolhaInferior } from '@componentes/folha-inferior/folha-inferior';
 import { ReservaNoTopo } from '@componentes/reserva-no-topo/reserva-no-topo';
 import { emReais, lerValorReal } from '@nucleo/formato/dinheiro';
-import { EnvioDaFolha } from '../envios/envio-da-folha';
-import { EnviosFalhos } from '../envios/envios-falhos';
-import { nomeDoTipo } from '../lancamento-na-tela';
-import { LancamentosApi, TipoDeAjuste } from '../dados/lancamentos-api';
+import { EnvioDaFolha } from '../../envios/envio-da-folha';
+import { EnviosFalhos } from '../envios-falhos/envios-falhos';
+import { nomeDoTipo } from '../../dados/lancamento-na-tela';
+import { LancamentosApi, TipoDeAjuste } from '../../dados/lancamentos-api';
 
 const TEXTOS = {
   AJUSTE_SALDO: { saldo: 'saldo', ajustado: 'Saldo ajustado' },
@@ -23,7 +23,7 @@ const TEXTOS = {
   selector: 'app-folha-do-ajuste',
   imports: [Alerta, Botao, CampoNumerico, EnviosFalhos, FolhaInferior, ReservaNoTopo],
   templateUrl: './folha-do-ajuste.html',
-  styleUrl: './formulario-do-lancamento.css',
+  styleUrl: '../formulario-do-lancamento/formulario-do-lancamento.css',
 })
 export class FolhaDoAjuste {
   readonly tipo = input.required<TipoDeAjuste>();

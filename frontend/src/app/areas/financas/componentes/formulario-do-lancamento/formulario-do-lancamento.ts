@@ -12,10 +12,10 @@ import { ReservaNoTopo } from '@componentes/reserva-no-topo/reserva-no-topo';
 import { diaEMes, hojeEmSaoPaulo } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
 import { RELOGIO } from '@nucleo/formato/relogio';
-import { EnvioDaFolha } from '../envios/envio-da-folha';
-import { EnviosFalhos } from '../envios/envios-falhos';
-import { nomeDoTipo } from '../lancamento-na-tela';
-import { LancamentosApi } from '../dados/lancamentos-api';
+import { EnvioDaFolha } from '../../envios/envio-da-folha';
+import { EnviosFalhos } from '../envios-falhos/envios-falhos';
+import { nomeDoTipo } from '../../dados/lancamento-na-tela';
+import { LancamentosApi } from '../../dados/lancamentos-api';
 import {
   CAMPOS,
   ErrosDoRascunho,
@@ -25,7 +25,7 @@ import {
   ehEditavel,
   rascunhoDe,
 } from './rascunho';
-import { Categoria, Lancamento } from '../dados/resumo';
+import { Categoria, Lancamento } from '../../dados/resumo';
 
 function nomeDoEnvio({ tipo, valor, data }: Pick<Lancamento, 'tipo' | 'valor' | 'data'>): string {
   return `${nomeDoTipo(tipo)} de ${emReais(valor)} em ${diaEMes(data)}`;

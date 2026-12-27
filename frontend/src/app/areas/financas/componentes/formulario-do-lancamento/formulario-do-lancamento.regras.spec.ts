@@ -1,7 +1,7 @@
 import { RELOGIO } from '@nucleo/formato/relogio';
-import { abrirFinancas } from './testes/financas';
-import { HOJE, abrirComLancamentos } from './testes/formulario';
-import { RESUMO, URL_DO_RESUMO } from './dados/testes/resumo';
+import { abrirFinancas } from '../../testes/financas';
+import { HOJE, abrirComLancamentos } from '../../testes/formulario';
+import { RESUMO, URL_DO_RESUMO } from '../../dados/testes/resumo';
 
 describe('Finanças: datas, envio e leitor de tela', () => {
   afterEach(() => sessionStorage.clear());

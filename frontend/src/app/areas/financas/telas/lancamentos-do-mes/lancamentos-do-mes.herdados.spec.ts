@@ -1,6 +1,6 @@
-import { abrirLista, DEZEMBRO } from './testes/lista';
-import { gasto, URL_DO_RESUMO } from './dados/testes/resumo';
-import { textoDe } from '../../testes/texto';
+import { abrirLista, DEZEMBRO } from '../../testes/lista';
+import { gasto, URL_DO_RESUMO } from '../../dados/testes/resumo';
+import { textoDe } from '../../../../testes/texto';
 
 const FALHA = { status: 500, statusText: 'Internal Server Error' };
 const RECUSA = { status: 400, statusText: 'Bad Request' };

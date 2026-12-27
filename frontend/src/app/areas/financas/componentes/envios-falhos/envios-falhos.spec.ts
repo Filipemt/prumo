@@ -1,5 +1,5 @@
-import { abrirComLancamentos } from './testes/formulario';
-import { lancamento } from './dados/testes/resumo';
+import { abrirComLancamentos } from '../../testes/formulario';
+import { lancamento } from '../../dados/testes/resumo';
 
 async function falharDepoisDeFechado(
   f: Awaited<ReturnType<typeof abrirComLancamentos>>,

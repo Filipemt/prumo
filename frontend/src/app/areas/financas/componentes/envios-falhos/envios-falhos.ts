@@ -1,7 +1,7 @@
 import { Component, inject, output } from '@angular/core';
 import { Alerta } from '@componentes/alerta/alerta';
 import { Link } from '@componentes/link/link';
-import { LancamentosApi } from '../dados/lancamentos-api';
+import { LancamentosApi } from '../../dados/lancamentos-api';
 
 /**
  * Os envios que falharam depois de o formulário fechar. Ficam até "Dispensar", em um aviso só,

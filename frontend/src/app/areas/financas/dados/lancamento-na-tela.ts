@@ -1,7 +1,7 @@
 import { TipoDaLinha } from '@componentes/linha-de-lancamento/linha-de-lancamento';
 import { diaEMes } from '@nucleo/formato/datas';
 import { comSinal } from '@nucleo/formato/dinheiro';
-import { Lancamento, TipoDeLancamento } from './dados/resumo';
+import { Lancamento, TipoDeLancamento } from './resumo';
 
 /** A variante da linha, o nome do tipo e o texto da etiqueta. */
 const POR_TIPO: Record<TipoDeLancamento, [TipoDaLinha, string, string]> = {

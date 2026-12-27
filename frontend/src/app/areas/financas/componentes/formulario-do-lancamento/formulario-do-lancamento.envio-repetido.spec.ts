@@ -1,5 +1,5 @@
-import { abrirComLancamentos } from './testes/formulario';
-import { URL_DO_RESUMO } from './dados/testes/resumo';
+import { abrirComLancamentos } from '../../testes/formulario';
+import { URL_DO_RESUMO } from '../../dados/testes/resumo';
 
 const REDE = { status: 0, statusText: 'Unknown Error' };
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

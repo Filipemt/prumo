@@ -1,10 +1,10 @@
-import { RESUMO, URL_DO_RESUMO } from './dados/testes/resumo';
+import { RESUMO, URL_DO_RESUMO } from '../../dados/testes/resumo';
 import {
   HOJE,
   URL_DAS_CATEGORIAS,
   URL_DOS_LANCAMENTOS,
   abrirComLancamentos,
-} from './testes/formulario';
+} from '../../testes/formulario';
 
 describe('Finanças: lançar', () => {
   afterEach(() => sessionStorage.clear());

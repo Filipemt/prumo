@@ -1,5 +1,5 @@
-import { RESUMO, URL_DO_RESUMO, gasto, lancamento } from './dados/testes/resumo';
-import { URL_DOS_LANCAMENTOS, abrirComLancamentos } from './testes/formulario';
+import { RESUMO, URL_DO_RESUMO, gasto, lancamento } from '../../dados/testes/resumo';
+import { URL_DOS_LANCAMENTOS, abrirComLancamentos } from '../../testes/formulario';
 
 const FEIRA = gasto(41, 1234.5, 'Feira de exemplo', 'Mercado');
 const APLICACAO = lancamento(39, 'INVESTIMENTO', 500, -500, 'Aplicação', '2026-12-19');

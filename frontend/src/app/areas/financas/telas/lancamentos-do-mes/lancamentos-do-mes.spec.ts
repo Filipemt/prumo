@@ -1,7 +1,7 @@
-import { URL_DOS_LANCAMENTOS } from './testes/formulario';
-import { DOIS_DIAS, abrirLista } from './testes/lista';
-import { gasto, lancamento } from './dados/testes/resumo';
-import { textoDe } from '../../testes/texto';
+import { URL_DOS_LANCAMENTOS } from '../../testes/formulario';
+import { DOIS_DIAS, abrirLista } from '../../testes/lista';
+import { gasto, lancamento } from '../../dados/testes/resumo';
+import { textoDe } from '../../../../testes/texto';
 
 describe('Finanças: todos os lançamentos do mês', () => {
   afterEach(() => sessionStorage.clear());

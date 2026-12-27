@@ -1,6 +1,6 @@
 import { lerValor, paraCampo } from '@nucleo/formato/dinheiro';
-import { PedidoDeLancamento, TipoEditavel } from '../dados/lancamentos-api';
-import { Lancamento } from '../dados/resumo';
+import { PedidoDeLancamento, TipoEditavel } from '../../dados/lancamentos-api';
+import { Lancamento } from '../../dados/resumo';
 
 /** O que está nos campos, ainda como texto. */
 export interface Rascunho {

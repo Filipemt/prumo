@@ -1,6 +1,6 @@
 import { TrocaDeMes } from '@componentes/troca-de-mes/troca-de-mes';
-import { abrirFinancas } from './testes/financas';
-import { MES_PASSADO, RESUMO } from './dados/testes/resumo';
+import { abrirFinancas } from '../../testes/financas';
+import { MES_PASSADO, RESUMO } from '../../dados/testes/resumo';
 
 describe('Finanças: troca de mês', () => {
   afterEach(() => sessionStorage.clear());

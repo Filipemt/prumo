@@ -8,8 +8,8 @@ import { ValorEmDinheiro } from '@componentes/valor-em-dinheiro/valor-em-dinheir
 import { nomeDoMes } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
-import { TipoDeAjuste } from '../dados/lancamentos-api';
-import { Resumo } from '../dados/resumo';
+import { TipoDeAjuste } from '../../dados/lancamentos-api';
+import { Resumo } from '../../dados/resumo';
 
 /** Saldo, saldo investido e gasto do mês: três painéis no computador, um só no celular. */
 @Component({

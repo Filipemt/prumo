@@ -1,4 +1,4 @@
-import { abrirFinancas } from './testes/financas';
+import { abrirFinancas } from '../../testes/financas';
 import {
   MES_PASSADO,
   MES_SEM_LANCAMENTOS,
@@ -6,8 +6,8 @@ import {
   URL_DO_RESUMO,
   gasto,
   lancamento,
-} from './dados/testes/resumo';
-import { textoDe } from '../../testes/texto';
+} from '../../dados/testes/resumo';
+import { textoDe } from '../../../../testes/texto';
 
 describe('Finanças: o resumo do mês', () => {
   afterEach(() => sessionStorage.clear());

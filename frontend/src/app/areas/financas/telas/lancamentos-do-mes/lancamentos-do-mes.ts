@@ -23,16 +23,16 @@ import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
 import { LinhaDeLancamento } from '@componentes/linha-de-lancamento/linha-de-lancamento';
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
-import { AcaoDeAdicionar } from '../../estrutura/acao-de-adicionar';
+import { AcaoDeAdicionar } from '../../../../estrutura/acao-de-adicionar';
 import { diaPorExtenso, ehMes, nomeDoMes, tituloDoMes } from '@nucleo/formato/datas';
-import { CarregandoLancamentos } from './carregando/carregando-lancamentos';
-import { EnviosFalhos } from './envios/envios-falhos';
-import { FolhaDoLancamento } from './formulario/folha-do-lancamento';
-import { FormularioDoLancamento } from './formulario/formulario-do-lancamento';
-import { naTela } from './lancamento-na-tela';
-import { LancamentosApi } from './dados/lancamentos-api';
-import { TrechoDoMes, lerPaginas } from './dados/paginas-do-mes';
-import { ResumoApi } from './dados/resumo-api';
+import { CarregandoLancamentos } from '../../componentes/carregando-lancamentos/carregando-lancamentos';
+import { EnviosFalhos } from '../../componentes/envios-falhos/envios-falhos';
+import { FolhaDoLancamento } from '../../componentes/formulario-do-lancamento/folha-do-lancamento';
+import { FormularioDoLancamento } from '../../componentes/formulario-do-lancamento/formulario-do-lancamento';
+import { naTela } from '../../dados/lancamento-na-tela';
+import { LancamentosApi } from '../../dados/lancamentos-api';
+import { TrechoDoMes, lerPaginas } from '../../dados/paginas-do-mes';
+import { ResumoApi } from '../../dados/resumo-api';
 
 interface Consulta {
   /** Ausente quando o endereço não diz o mês. */

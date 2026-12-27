@@ -1,6 +1,6 @@
-import { DEZEMBRO, DOIS_DIAS, abrirLista } from './testes/lista';
-import { URL_DO_RESUMO } from './dados/testes/resumo';
-import { textoDe } from '../../testes/texto';
+import { DEZEMBRO, DOIS_DIAS, abrirLista } from '../../testes/lista';
+import { URL_DO_RESUMO } from '../../dados/testes/resumo';
+import { textoDe } from '../../../../testes/texto';
 
 describe('Finanças: o mês da lista', () => {
   afterEach(() => sessionStorage.clear());
