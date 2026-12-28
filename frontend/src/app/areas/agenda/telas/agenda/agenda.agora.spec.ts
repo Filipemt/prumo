@@ -46,6 +46,84 @@ describe('Agenda: o agora', () => {
     expect(lista(app)).toEqual(['Plantão', 'Café', '10:40', 'Tarde']);
   });
 
+  it('a linha do agora separa só os com horário de hoje que ainda vão começar', async () => {
+    // Fora de ordem de propósito. Agora são 10:40 de 20/12.
+    const app = await noMesDoCelular([
+      horario('Começa depois', '2026-12-20T15:00', '2026-12-20T16:00'),
+      horario('Começa agora', '2026-12-20T10:40', '2026-12-20T11:00'),
+      horario('Começou hoje e termina depois', '2026-12-20T09:00', '2026-12-20T12:00'),
+      horario('Começou ontem e termina hoje', '2026-12-19T22:00', '2026-12-20T02:00'),
+      horario('Começou ontem e termina depois', '2026-12-19T23:00', '2026-12-20T13:00'),
+      horario('24 h desde ontem', '2026-12-19T11:00', '2026-12-20T11:00'),
+      horario('24 h a partir de hoje cedo', '2026-12-20T06:00', '2026-12-21T06:00'),
+      horario('24 h a partir de hoje mais tarde', '2026-12-20T11:00', '2026-12-21T11:00'),
+      horario('Mais de 24 h a partir de hoje à noite', '2026-12-20T18:00', '2026-12-22T20:00'),
+      evento({
+        id: 'Dia inteiro',
+        titulo: 'Dia inteiro',
+        diaInteiro: true,
+        inicio: '2026-12-20',
+        fim: '2026-12-20',
+      }),
+    ]);
+
+    expect(lista(app)).toEqual([
+      // A faixa fica no topo, sem contar para a linha, mesmo quando começa mais tarde.
+      '24 h desde ontem',
+      '24 h a partir de hoje cedo',
+      '24 h a partir de hoje mais tarde',
+      'Mais de 24 h a partir de hoje à noite',
+      'Dia inteiro',
+      'Começou ontem e termina hoje',
+      'Começou ontem e termina depois',
+      'Começou hoje e termina depois',
+      'Começa agora',
+      '10:40',
+      'Começa depois',
+    ]);
+  });
+
+  for (const inicio of ['21:45', '21:55']) {
+    it(`CA4: o evento curto das ${inicio} às 22:00 não passa do fim da grade`, async () => {
+      const curto = [horario('Curto', `2026-12-20T${inicio}`, '2026-12-20T22:00')];
+      const app = await abrirComEventos({}, curto);
+
+      const { top, height } = app.elemento('app-grade-de-horas li')!.style;
+
+      expect(parseFloat(top) + parseFloat(height)).toBeLessThanOrEqual(100.001);
+    });
+  }
+
+  for (const vazio of ['', '   ']) {
+    it(`CA4: o evento de título "${vazio}" aparece como "(Sem título)" em toda forma`, async () => {
+      const semTitulo = [
+        { ...horario('a', '2026-12-20T09:00', '2026-12-20T10:00'), titulo: vazio },
+        evento({
+          id: 'b',
+          titulo: vazio,
+          diaInteiro: true,
+          inicio: '2026-12-20',
+          fim: '2026-12-20',
+        }),
+      ];
+      const titulos = (app: Awaited<ReturnType<typeof abrirAgenda>>) => eventosNaTela(app);
+
+      const app = await abrirComEventos({ computador: false }, semTitulo);
+      // Barra e bloco da semana.
+      expect(titulos(app)).toEqual(['(Sem título)', '(Sem título)']);
+      await escolherVisao(app, 'Mês');
+      await responderEventos(app, DO_MES, semTitulo);
+      // Cartão da lista do dia.
+      expect(titulos(app)).toEqual(['(Sem título)', '(Sem título)']);
+
+      const computador = await abrirComEventos({}, semTitulo);
+      await escolherVisao(computador, 'Mês');
+      await responderEventos(computador, DO_MES, semTitulo);
+      // Barra e linha do mês; o texto é o que o leitor de tela lê.
+      expect(titulos(computador)).toEqual(['(Sem título)', '(Sem título)']);
+    });
+  }
+
   it('na lista de outro dia não há linha do agora', async () => {
     const app = await noMesDoCelular([horario('Aula', '2026-12-21T15:00', '2026-12-21T16:00')]);
 
