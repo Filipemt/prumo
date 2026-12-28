@@ -17,12 +17,14 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * As rotas de leitura da API do Google Agenda usadas pelo Prumo: {@code events.list} e {@code
- * events.get} do calendário principal. Repetidos são informados já expandidos: o mestre com a regra
- * e cada ocorrência à parte.
+ * As rotas da API do Google Agenda usadas pelo Prumo no calendário principal: {@code events.list},
+ * {@code get}, {@code instances}, {@code insert}, {@code patch} e {@code delete}. Repetidos são
+ * informados já expandidos: o mestre com a regra e cada ocorrência à parte; a escrita não expande.
  */
 final class CalendarioSimulado {
 
@@ -39,7 +41,7 @@ final class CalendarioSimulado {
 
   final List<Map<String, Object>> mestres = new CopyOnWriteArrayList<>();
 
-  /** Os pedidos recebidos: caminho e parâmetros já decodificados. */
+  /** Os pedidos recebidos: caminho e parâmetros já decodificados, e o corpo da escrita. */
   final List<Pedido> pedidos = new CopyOnWriteArrayList<>();
 
   volatile int tamanhoDaPagina;
@@ -49,7 +51,17 @@ final class CalendarioSimulado {
   volatile boolean ignorarPeriodo;
   volatile boolean omitirMestresDaLista;
 
-  record Pedido(String caminho, Map<String, String> parametros, String token) {}
+  /** Faz falhar só o pedido deste método, com este status. */
+  volatile String metodoQueFalha;
+
+  volatile int statusDaFalha;
+
+  record Pedido(
+      String metodo,
+      String caminho,
+      Map<String, String> parametros,
+      Map<String, Object> corpo,
+      String token) {}
 
   private CalendarioSimulado() {
     try {
@@ -82,33 +94,104 @@ final class CalendarioSimulado {
     atrasoEmMillis = 0;
     ignorarPeriodo = false;
     omitirMestresDaLista = false;
+    metodoQueFalha = null;
+    statusDaFalha = 0;
+  }
+
+  /** Os pedidos que mudam a agenda. */
+  List<Pedido> escritas() {
+    return pedidos.stream().filter(p -> !"GET".equals(p.metodo())).toList();
   }
 
   private void atender(HttpExchange exchange) throws IOException {
     String caminho = exchange.getRequestURI().getPath();
     Map<String, String> parametros = parametros(exchange.getRequestURI().getRawQuery());
     String autorizacao = exchange.getRequestHeaders().getFirst("Authorization");
-    pedidos.add(new Pedido(caminho, parametros, autorizacao.replace("Bearer ", "")));
+    String metodo = exchange.getRequestMethod();
+    byte[] recebido = exchange.getRequestBody().readAllBytes();
+    Map<String, Object> corpo =
+        recebido.length == 0 ? null : json.readValue(recebido, new TypeReference<>() {});
+    pedidos.add(new Pedido(metodo, caminho, parametros, corpo, autorizacao.replace("Bearer ", "")));
     esperar();
     if (recusas > 0) {
       recusas--;
       responder(exchange, 401, Map.of("error", Map.of("code", 401)));
     } else if (falha != 0) {
-      responder(exchange, falha, Map.of("error", Map.of("code", falha, "message", "segredo")));
+      recusar(exchange, falha);
+    } else if (metodo.equals(metodoQueFalha)) {
+      recusar(exchange, statusDaFalha);
     } else if (caminho.equals(EVENTOS)) {
-      responder(exchange, 200, pagina(parametros));
+      if (metodo.equals("POST")) {
+        inserir(exchange, corpo);
+      } else {
+        responder(exchange, 200, pagina(parametros));
+      }
+    } else if (caminho.endsWith("/instances")) {
+      String serie = caminho.substring(EVENTOS.length() + 1, caminho.lastIndexOf('/'));
+      var itens = eventos.stream().filter(e -> serie.equals(e.get("recurringEventId"))).toList();
+      responder(exchange, 200, paginar(itens, parametros));
     } else {
-      buscar(exchange, caminho.substring(EVENTOS.length() + 1));
+      um(exchange, metodo, caminho.substring(EVENTOS.length() + 1), corpo);
     }
   }
 
-  private void buscar(HttpExchange exchange, String id) throws IOException {
-    var mestre = mestres.stream().filter(m -> id.equals(m.get("id"))).findFirst();
-    if (mestre.isPresent()) {
-      responder(exchange, 200, mestre.get());
+  private void inserir(HttpExchange exchange, Map<String, Object> corpo) throws IOException {
+    Map<String, Object> evento = new LinkedHashMap<>();
+    evento.put("id", "novo" + (pedidos.stream().filter(p -> "POST".equals(p.metodo())).count()));
+    evento.put("status", "confirmed");
+    evento.put("organizer", Map.of("email", "dona@example.com", "self", true));
+    mesclar(evento, corpo);
+    (evento.containsKey("recurrence") ? mestres : eventos).add(evento);
+    responder(exchange, 200, evento);
+  }
+
+  private void um(HttpExchange exchange, String metodo, String id, Map<String, Object> corpo)
+      throws IOException {
+    var achado = achar(id);
+    if (achado == null) {
+      recusar(exchange, 404);
+    } else if (metodo.equals("GET")) {
+      responder(exchange, 200, achado);
+    } else if ("cancelled".equals(achado.get("status"))) {
+      recusar(exchange, 410);
+    } else if (metodo.equals("PATCH")) {
+      mesclar(achado, corpo);
+      responder(exchange, 200, achado);
     } else {
-      responder(exchange, 404, Map.of("error", Map.of("code", 404)));
+      achado.put("status", "cancelled");
+      exchange.sendResponseHeaders(204, -1);
+      exchange.close();
     }
+  }
+
+  Map<String, Object> achar(String id) {
+    return Stream.concat(mestres.stream(), eventos.stream())
+        .filter(e -> id.equals(e.get("id")))
+        .findFirst()
+        .orElse(null);
+  }
+
+  /** Como o {@code patch} do Google: objetos são mesclados, listas trocadas e nulo apaga. */
+  @SuppressWarnings("unchecked")
+  private static void mesclar(Map<String, Object> alvo, Map<String, Object> mudanca) {
+    mudanca.forEach((campo, valor) -> {
+      if (valor == null) {
+        alvo.remove(campo);
+      } else if (valor instanceof Map<?, ?> objeto) {
+        Map<String, Object> junto =
+            alvo.get(campo) instanceof Map<?, ?> antes
+                ? new LinkedHashMap<>((Map<String, Object>) antes)
+                : new LinkedHashMap<>();
+        mesclar(junto, (Map<String, Object>) objeto);
+        alvo.put(campo, junto);
+      } else {
+        alvo.put(campo, valor);
+      }
+    });
+  }
+
+  private void recusar(HttpExchange exchange, int status) throws IOException {
+    responder(exchange, status, Map.of("error", Map.of("code", status, "message", "segredo")));
   }
 
   /** {@code timeMin} limita o fim e {@code timeMax} o início, os dois sem incluir o limite. */
@@ -129,6 +212,11 @@ final class CalendarioSimulado {
           .filter(m -> !omitirMestresDaLista && series.contains(m.get("id")))
           .forEach(itens::add);
     }
+    return paginar(itens, parametros);
+  }
+
+  private Map<String, Object> paginar(
+      List<Map<String, Object>> itens, Map<String, String> parametros) {
     int inicio = Integer.parseInt(parametros.getOrDefault("pageToken", "p/0+").split("[/+]")[1]);
     int fim = Math.min(inicio + tamanhoDaPagina, itens.size());
     Map<String, Object> pagina = new LinkedHashMap<>();
