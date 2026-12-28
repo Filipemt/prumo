@@ -20,6 +20,7 @@ import { Painel } from '@componentes/painel/painel';
 import { SeletorDeVisao } from '@componentes/seletor-de-visao/seletor-de-visao';
 import { TrocaDeMes } from '@componentes/troca-de-mes/troca-de-mes';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
+import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
 import { AREAS } from '@estrutura/areas';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { TELA_DE_COMPUTADOR } from '@nucleo/tela-larga/tela-larga';
@@ -27,6 +28,7 @@ import { CarregandoAgenda } from '../../componentes/carregando-agenda/carregando
 import { ConectarAgenda } from '../../componentes/conectar-agenda/conectar-agenda';
 import { DetalheDoEvento } from '../../componentes/detalhe-do-evento/detalhe-do-evento';
 import { FaixaDaSemana } from '../../componentes/faixa-da-semana/faixa-da-semana';
+import { FormularioDoEvento } from '../../componentes/formulario-do-evento/formulario-do-evento';
 import { GradeDeHoras } from '../../componentes/grade-de-horas/grade-de-horas';
 import { ListaDoDia } from '../../componentes/lista-do-dia/lista-do-dia';
 import { MesCompacto } from '../../componentes/mes-compacto/mes-compacto';
@@ -57,7 +59,7 @@ const VAZIOS = {
   mes: 'Nenhum evento neste mês',
 };
 
-/** Conectar o Google Agenda, ver os eventos por dia, semana e mês, e abrir e excluir. */
+/** Conectar o Google Agenda, ver os eventos por dia, semana e mês, e abrir, criar e mudar. */
 @Component({
   selector: 'app-agenda',
   imports: [
@@ -69,6 +71,7 @@ const VAZIOS = {
     DetalheDoEvento,
     EstadoDeErro,
     FaixaDaSemana,
+    FormularioDoEvento,
     GradeDeHoras,
     ListaDoDia,
     MesCompacto,
@@ -139,6 +142,7 @@ export class Agenda implements OnInit {
   constructor() {
     const relogio = setInterval(() => this.instante.set(momento(this.relogio())), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(relogio));
+    inject(AcaoDeAdicionar).usar((origem) => this.novo(origem), this.agenda.conectada);
     effect(() => {
       this.agenda.eventos();
       this.agenda.estado();
@@ -160,6 +164,11 @@ export class Agenda implements OnInit {
       void this.router.navigateByUrl(`/${AREAS.agenda.caminho}`, { replaceUrl: true });
     }
     this.agenda.abrir(periodoDaVisao(this.visao(), this.dia()));
+  }
+
+  protected novo(origem: HTMLElement): void {
+    this.confirmacao.set('');
+    this.folha.novo(origem);
   }
 
   protected fechar({ mensagem, recarregar }: Desfecho): void {

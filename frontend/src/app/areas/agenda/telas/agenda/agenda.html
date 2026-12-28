@@ -20,6 +20,17 @@
         </button>
       }
       <app-seletor-de-visao [valor]="visao()" (valorChange)="ir($event, dia())" />
+      @if (computador()) {
+        <button
+          appBotao
+          type="button"
+          variante="primario"
+          icone="adicionar"
+          (click)="novo($any($event.currentTarget))"
+        >
+          Novo evento
+        </button>
+      }
     </div>
   }
 </div>
@@ -105,7 +116,14 @@
   }
 }
 @if (folha.aberto(); as aberto) {
-  @if (!aberto.editando) {
+  @if (aberto.editando) {
+    <app-formulario-do-evento
+      [evento]="aberto.evento"
+      [dia]="dia()"
+      [agora]="agora()"
+      (fechado)="fechar($event)"
+    />
+  } @else {
     <app-detalhe-do-evento
       [evento]="aberto.evento!"
       (editar)="folha.editar()"
