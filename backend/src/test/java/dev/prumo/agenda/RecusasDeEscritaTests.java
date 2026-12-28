@@ -90,7 +90,9 @@ class RecusasDeEscritaTests extends TesteDeEventos {
         .containsEntry("attendees", convidados)
         .containsEntry("conferenceData", Map.of("conferenceId", "sala-ficticia"))
         .containsEntry("reminders", Map.of("useDefault", false))
-        .doesNotContainKeys("id", "organizer", "status", "originalStartTime");
+        .doesNotContainKeys("organizer", "status", "originalStartTime");
+    // Id escolhido pelo Prumo, não o da série antiga, no alfabeto que o Google aceita.
+    assertThat((String) nova.corpo().get("id")).matches("[0-9a-f]{32}");
   }
 
   @Test

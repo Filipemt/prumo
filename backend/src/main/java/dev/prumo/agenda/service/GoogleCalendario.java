@@ -55,15 +55,21 @@ class GoogleCalendario {
   }
 
   /** As ocorrências de uma série, inclusive as excluídas. */
-  List<EventoDoGoogle> ocorrencias(String token, String serieId) {
+  List<EventoDoGoogle> ocorrencias(String token, String serieId, ZonedDateTime ate) {
     return todas(proxima ->
         http.get()
             .uri(
                 EVENTOS
-                    + "/{id}/instances?showDeleted=true&maxResults="
+                    + "/{id}/instances?showDeleted=true&timeMax={ate}&maxResults="
                     + POR_PAGINA
                     + (proxima == null ? "" : "&pageToken={pagina}"),
-                Map.of("id", serieId, "pagina", proxima == null ? "" : proxima))
+                Map.of(
+                    "id",
+                    serieId,
+                    "ate",
+                    DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ate),
+                    "pagina",
+                    proxima == null ? "" : proxima))
             .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
             .retrieve()
             .body(Pagina.class));

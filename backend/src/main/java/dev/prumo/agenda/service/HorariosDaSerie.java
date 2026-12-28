@@ -12,6 +12,14 @@ final class HorariosDaSerie {
 
   private HorariosDaSerie() {}
 
+  static Horario de(EventoDoGoogle evento) {
+    return TraducaoDeEventos.horario(evento.start(), evento.end());
+  }
+
+  static Horario lugar(EventoDoGoogle serie, EventoDoGoogle ocorrencia) {
+    return lugar(de(serie), ocorrencia.originalStartTime());
+  }
+
   /** O lugar que a ocorrência ocupa na série, mesmo que ela tenha sido movida. */
   static Horario lugar(Horario serie, EventoDoGoogle.Ponta original) {
     return switch (serie) {

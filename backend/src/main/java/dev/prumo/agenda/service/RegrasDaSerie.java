@@ -14,9 +14,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -59,8 +60,25 @@ final class RegrasDaSerie {
         });
   }
 
-  static boolean contada(List<String> linhas) {
-    return linhas.stream().anyMatch(linha -> linha.startsWith(REGRA) && linha.contains("COUNT="));
+  static boolean excluiDatas(String linha) {
+    return linha.startsWith(EXCLUIDAS);
+  }
+
+  /** Acrescenta como datas excluídas os lugares das ocorrências que o dono tinha apagado. */
+  static List<String> excluindo(List<String> linhas, List<Horario> lugares) {
+    if (lugares.isEmpty()) {
+      return linhas;
+    }
+    boolean dia = lugares.getFirst() instanceof Horario.DiaInteiro;
+    String datas =
+        lugares.stream()
+            .map(lugar -> (dia ? DIA : HORA).format(lugar.comeco().toLocalDateTime()))
+            .collect(Collectors.joining(","));
+    return Stream.concat(linhas.stream(), Stream.of(cabecaDeExclusao(dia) + datas)).toList();
+  }
+
+  private static String cabecaDeExclusao(boolean dia) {
+    return EXCLUIDAS + (dia ? ";VALUE=DATE:" : ";TZID=" + Calendario.FUSO.getId() + ":");
   }
 
   /**
@@ -86,14 +104,17 @@ final class RegrasDaSerie {
                       : parte);
               return partes;
             });
-    return porExclusao(comRestantes, lugar, data -> !data.isBefore(corte), Duration.ZERO);
+    return porExclusao(
+        comRestantes, lugar, corte.toLocalTime(), data -> data.isBefore(corte) ? null : data);
   }
 
   /**
-   * Acompanha a mudança do começo: o fim e as datas excluídas andam junto. Numa frequência simples,
-   * o dia que a regra repetia sai, porque o novo começo já o diz. A personalizada fica como está.
+   * Acompanha a mudança do começo: o fim anda o mesmo tanto, e cada data excluída fica no período
+   * dela. Numa frequência simples, o dia que a regra repetia sai, porque o novo começo já o diz. A
+   * personalizada fica como está.
    */
-  static List<String> movida(List<String> linhas, Horario antes, Horario depois, boolean simples) {
+  static List<String> movida(
+      List<String> linhas, Horario antes, Horario depois, Repeticao repeticao) {
     boolean mesmoTipo = antes.getClass() == depois.getClass();
     if (mesmoTipo && antes.comeco().isEqual(depois.comeco())) {
       return linhas;
@@ -105,7 +126,7 @@ final class RegrasDaSerie {
         porRegra(
             linhas,
             partes -> {
-              if (simples) {
+              if (repeticao != Repeticao.PERSONALIZADA) {
                 partes.removeIf(parte -> parte.startsWith("BY"));
               }
               partes.replaceAll(parte ->
@@ -115,7 +136,15 @@ final class RegrasDaSerie {
                       : parte);
               return partes;
             });
-    return porExclusao(regras, depois, data -> true, salto);
+    // Regra que fixa os dias continua neles: a data excluída muda só de horário.
+    boolean diasFixos =
+        regras.stream().anyMatch(linha -> linha.startsWith(REGRA) && linha.contains("BY"));
+    UnaryOperator<LocalDate> dia =
+        DiaDaExcluida.de(
+            repeticao, antes.comeco().toLocalDate(), depois.comeco().toLocalDate(), diasFixos);
+    LocalTime novaHora = depois.comeco().toLocalTime();
+    return porExclusao(
+        regras, depois, hora, data -> dia.apply(data.toLocalDate()).atTime(novaHora));
   }
 
   private static String fim(LocalDateTime local, Horario tipo) {
@@ -141,24 +170,25 @@ final class RegrasDaSerie {
         .toList();
   }
 
-  /** Reescreve as linhas de datas excluídas, no formato que o tipo do evento pede. */
+  /**
+   * Reescreve as linhas de datas excluídas, no formato que o tipo do evento pede. Data que vem sem
+   * horário vale em {@code hora}; {@code nova} dá o lugar dela ou a descarta, com nulo.
+   */
   private static List<String> porExclusao(
-      List<String> linhas, Horario tipo, Predicate<LocalDateTime> fica, Duration salto) {
-    LocalTime hora = tipo.comeco().toLocalDateTime().minus(salto).toLocalTime();
+      List<String> linhas, Horario tipo, LocalTime hora, UnaryOperator<LocalDateTime> nova) {
+    boolean dia = tipo instanceof Horario.DiaInteiro;
     return linhas.stream()
         .map(linha -> {
           if (!linha.startsWith(EXCLUIDAS)) {
             return Optional.of(linha);
           }
-          boolean dia = tipo instanceof Horario.DiaInteiro;
           String valores =
               datas(linha, hora)
-                  .filter(fica)
-                  .map(data -> (dia ? DIA : HORA).format(data.plus(salto)))
+                  .map(nova)
+                  .filter(Objects::nonNull)
+                  .map(data -> (dia ? DIA : HORA).format(data))
                   .collect(Collectors.joining(","));
-          String cabeca =
-              EXCLUIDAS + (dia ? ";VALUE=DATE:" : ";TZID=" + Calendario.FUSO.getId() + ":");
-          return Optional.of(valores).filter(v -> !v.isEmpty()).map(v -> cabeca + v);
+          return Optional.of(valores).filter(v -> !v.isEmpty()).map(v -> cabecaDeExclusao(dia) + v);
         })
         .flatMap(Optional::stream)
         .toList();

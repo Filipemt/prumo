@@ -33,6 +33,11 @@ class AlcanceDaSerieTests extends TesteDeEventos {
     }
   }
 
+  /** O id que o Prumo escolheu para a série nova. */
+  private String idEnviado() {
+    return (String) calendario.escritas().getFirst().corpo().get("id");
+  }
+
   private static Map<String, Object> doDia6(Object... campos) {
     var pedido = pedido("inicio", "2027-01-06T09:00", "fim", "2027-01-06T10:00");
     for (int i = 0; i < campos.length; i += 2) {
@@ -149,7 +154,7 @@ class AlcanceDaSerieTests extends TesteDeEventos {
     assertThat(calendario.escritas().getLast().corpo())
         .containsOnly(Map.entry("recurrence", List.of("RRULE:FREQ=DAILY;UNTIL=20270106T115959Z")));
     assertThat(serie).containsEntry("summary", "Evento s");
-    assertThat(ler(resposta.body()).get("id").asString()).isEqualTo("novo1");
+    assertThat(ler(resposta.body()).get("id").asString()).isEqualTo(idEnviado());
     assertThat(ler(resposta.body()).get("repeticao").asString()).isEqualTo("DIARIA");
   }
 
@@ -192,7 +197,7 @@ class AlcanceDaSerieTests extends TesteDeEventos {
     assertThat(calendario.escritas())
         .extracting("metodo")
         .containsExactly("POST", "PATCH", "DELETE");
-    assertThat(calendario.escritas().getLast().caminho()).isEqualTo(EVENTOS + "novo1");
+    assertThat(calendario.escritas().getLast().caminho()).isEqualTo(EVENTOS + idEnviado());
   }
 
   @Test

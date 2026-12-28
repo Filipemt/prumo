@@ -1,6 +1,7 @@
 package dev.prumo.agenda.service;
 
 import dev.prumo.conta.service.AcessoGoogleAgenda;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,8 +34,9 @@ final class AgendaDoUsuario {
     return chamar(token -> google.buscarCompleto(token, id));
   }
 
-  List<EventoDoGoogle> ocorrencias(String serieId) {
-    return chamar(token -> google.ocorrencias(token, serieId));
+  /** As que começam antes de {@code ate}, inclusive as excluídas. */
+  List<EventoDoGoogle> ocorrencias(String serieId, ZonedDateTime ate) {
+    return chamar(token -> google.ocorrencias(token, serieId, ate));
   }
 
   EventoDoGoogle inserir(CorpoDoEvento corpo) {
