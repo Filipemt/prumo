@@ -1,0 +1,159 @@
+:host,
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.topo app-cabecalho-de-tela {
+  flex: 1;
+  min-width: 0;
+}
+
+section,
+div[appPainel],
+.falha,
+app-estado-de-erro {
+  margin-inline: -4px;
+}
+
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+
+dd {
+  color: var(--cor-apoio);
+  text-align: right;
+}
+
+.separado {
+  padding-top: 8px;
+  border-top: 1px solid var(--cor-fio);
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.acoes > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* O "Botão" de contorno do design, aqui num link, porque leva a outra tela. */
+.cancelar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-toque);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-botao);
+  color: var(--cor-texto);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.excluir {
+  align-self: center;
+  min-height: var(--alvo-toque);
+  color: var(--cor-perigo);
+  font-size: 13px;
+}
+
+.esqueleto {
+  height: 40px;
+  border-radius: var(--raio-item);
+}
+
+@media (width >= 900px) {
+  :host,
+  form {
+    gap: 28px;
+  }
+
+  .topo {
+    margin-top: 0;
+  }
+
+  section,
+  div[appPainel],
+  .falha,
+  app-estado-de-erro {
+    margin-inline: 0;
+  }
+
+  app-estado-de-erro {
+    width: 100%;
+  }
+}
+
+/* Como no design do computador: as ações no topo e a ficha à direita dos exercícios. */
+@media (width >= 1100px) {
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 628fr) minmax(0, 400fr);
+    grid-template-areas:
+      'topo acoes'
+      'falha falha'
+      'exercicios ficha';
+    align-items: start;
+    column-gap: 20px;
+    row-gap: 28px;
+  }
+
+  form > .so-leitor {
+    position: absolute;
+  }
+
+  .topo {
+    grid-area: topo;
+  }
+
+  .acoes {
+    grid-area: acoes;
+    align-self: end;
+    justify-content: flex-end;
+  }
+
+  .acoes > * {
+    flex: 0 1 140px;
+  }
+
+  .falha {
+    grid-area: falha;
+  }
+
+  .exercicios {
+    grid-area: exercicios;
+  }
+
+  .ficha {
+    grid-area: ficha;
+  }
+
+  form > app-estado-de-erro {
+    grid-column: 1 / -1;
+  }
+
+  .excluir {
+    align-self: start;
+  }
+}

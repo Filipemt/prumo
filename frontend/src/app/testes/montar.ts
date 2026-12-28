@@ -52,7 +52,7 @@ export class Aplicacao {
   }
 
   /** Espera a chamada sair e a devolve, para o teste responder. */
-  async chamada(url: string) {
+  async chamada(url: Parameters<HttpTestingController['match']>[0]) {
     for (let tentativa = 0; tentativa < 100; tentativa++) {
       const [pedido] = this.http.match(url);
       if (pedido) {
@@ -60,7 +60,7 @@ export class Aplicacao {
       }
       await new Promise((resolver) => setTimeout(resolver, 5));
     }
-    throw new Error(`Nenhuma chamada a ${url}`);
+    throw new Error(`Nenhuma chamada a ${String(url)}`);
   }
 
   async comSessao(): Promise<void> {
