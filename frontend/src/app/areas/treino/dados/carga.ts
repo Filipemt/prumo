@@ -19,6 +19,28 @@ export function textoDaCarga(carga: number | null): string {
   return carga === null ? '' : NUMERO.format(carga);
 }
 
+/** A linha de "Cargas de hoje": "62,5 kg · +2,5 kg", "22 kg · igual" ou o motivo de não ter. */
+export function resumoDaCarga(exercicio: {
+  pesoDoCorpo: boolean;
+  feito: boolean;
+  cargaGravada: number | null;
+  ultimaCarga: number | null;
+}): { valor: string; tom: 'texto' | 'apoio' } {
+  const { pesoDoCorpo, feito, cargaGravada: carga, ultimaCarga } = exercicio;
+  if (!feito || pesoDoCorpo || carga === null) {
+    const valor = !feito ? 'Não feito' : pesoDoCorpo ? 'Peso do corpo' : 'Sem carga';
+    return { valor, tom: 'apoio' };
+  }
+  const partes = [`${textoDaCarga(carga)} kg`];
+  const rumo = compararCarga(carga, ultimaCarga);
+  if (rumo) {
+    const sinal = rumo === 'subiu' ? '+' : '−';
+    const diferenca = `${sinal}${textoDaCarga(Math.abs(carga - ultimaCarga!))} kg`;
+    partes.push(rumo === 'igual' ? 'igual' : diferenca);
+  }
+  return { valor: partes.join(' · '), tom: 'texto' };
+}
+
 export function compararCarga(
   carga: number | null,
   ultima: number | null,

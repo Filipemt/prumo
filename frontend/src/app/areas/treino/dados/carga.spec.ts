@@ -1,4 +1,4 @@
-import { compararCarga, lerCarga, textoDaCarga } from './carga';
+import { compararCarga, lerCarga, resumoDaCarga, textoDaCarga } from './carga';
 
 describe('carga', () => {
   it('aceita vírgula ou ponto, até 2 casas, de 0 a 9999,99; vazio apaga', () => {
@@ -17,6 +17,19 @@ describe('carga', () => {
     expect(textoDaCarga(82.5)).toBe('82,5');
     expect(textoDaCarga(1500)).toBe('1500');
     expect(textoDaCarga(null)).toBe('');
+  });
+
+  it.each([
+    [{ cargaGravada: 62.5, ultimaCarga: 60 }, '62,5 kg · +2,5 kg'],
+    [{ cargaGravada: 22, ultimaCarga: 22 }, '22 kg · igual'],
+    [{ cargaGravada: 14.7, ultimaCarga: 15 }, '14,7 kg · −0,3 kg'],
+    [{ cargaGravada: 14, ultimaCarga: null }, '14 kg'],
+    [{ cargaGravada: null, ultimaCarga: 60 }, 'Sem carga'],
+    [{ feito: false, cargaGravada: 60 }, 'Não feito'],
+    [{ pesoDoCorpo: true }, 'Peso do corpo'],
+  ])('CA5: a linha do resumo de %o é "%s"', (mudanca, valor) => {
+    const base = { pesoDoCorpo: false, feito: true, cargaGravada: null, ultimaCarga: null };
+    expect(resumoDaCarga({ ...base, ...mudanca }).valor).toBe(valor);
   });
 
   it('CA5: compara a carga à última vez; sem uma das duas, não compara', () => {

@@ -1,6 +1,6 @@
 import { montarTreino } from './testes/montar-treino';
 import { CONCLUIDO, URL_DAS_SESSOES, URL_DE_HOJE, hoje, treino } from './testes/sessao';
-import { FICHAS, URL_DAS_FICHAS } from './testes/treino';
+import { SEMANA, URL_DAS_FICHAS, URL_DA_SEMANA } from './testes/treino';
 
 const ultimaCarga = (exercicioId: number) => `/api/treino/exercicios/${exercicioId}/ultima-carga`;
 
@@ -14,6 +14,8 @@ describe('TreinoDoDia: leitura', () => {
     t.responder('GET', URL_DE_HOJE, hoje({ ficha: null }));
     expect(t.estado.situacao()).toBeNull();
     t.responder('GET', URL_DAS_FICHAS, { fichas: [] });
+    expect(t.estado.situacao()).toBeNull();
+    t.responder('GET', URL_DA_SEMANA, SEMANA);
     expect(t.estado.situacao()).toBe('sem-fichas');
   });
 
@@ -21,6 +23,7 @@ describe('TreinoDoDia: leitura', () => {
     const t = montarTreino();
     t.estado.carregar();
     t.um('GET', URL_DAS_FICHAS);
+    t.um('GET', URL_DA_SEMANA);
     t.falhar('GET', URL_DE_HOJE);
 
     expect(t.estado.estado()).toBe('erro');
@@ -35,8 +38,8 @@ describe('TreinoDoDia: leitura', () => {
     t.abrir();
 
     expect(t.estado.situacao()).toBe('antes');
-    expect(t.estado.previa()?.ficha.nome).toBe('Treino A');
-    expect(t.estado.previa()?.ficha.exercicios.map((e) => e.ultimaCarga)).toEqual([80, null, null]);
+    expect(t.estado.previa()?.nome).toBe('Treino A');
+    expect(t.estado.previa()?.exercicios.map((e) => e.ultimaCarga)).toEqual([80, null, null]);
   });
 
   it('CA2: dia sem ficha é descanso', () => {
@@ -79,7 +82,7 @@ describe('TreinoDoDia: trocar ficha', () => {
     t.http.expectNone(ultimaCarga(13));
 
     expect(t.estado.escolhendo()).toBeNull();
-    expect(t.estado.previa()?.ficha.exercicios.map((e) => e.ultimaCarga)).toEqual([80, null, null]);
+    expect(t.estado.previa()?.exercicios.map((e) => e.ultimaCarga)).toEqual([80, null, null]);
   });
 
   it('CA9: falha ao buscar a última carga é erro, e dá para tentar de novo', () => {
@@ -92,7 +95,7 @@ describe('TreinoDoDia: trocar ficha', () => {
 
     t.estado.escolher(2);
     t.responder('GET', ultimaCarga(14), { carga: 40 });
-    expect(t.estado.previa()?.ficha.nome).toBe('Treino B');
+    expect(t.estado.previa()?.nome).toBe('Treino B');
   });
 
   it('a escolha mais nova vale, mesmo que a anterior ainda não tenha respondido', () => {
@@ -103,19 +106,17 @@ describe('TreinoDoDia: trocar ficha', () => {
     t.estado.escolher(1);
 
     expect(antiga.cancelled).toBe(true);
-    expect(t.estado.previa()?.ficha.nome).toBe('Treino A');
+    expect(t.estado.previa()?.nome).toBe('Treino A');
   });
 
-  it('CA8: depois de concluir, escolher uma ficha mostra a prévia dela', () => {
+  it('CA1: enquanto a ficha nova não chega, e se falhar, a anterior continua', () => {
     const t = montarTreino();
-    t.abrir(hoje({ treinos: [CONCLUIDO] }));
+    t.abrir();
     t.estado.escolher(2);
-    t.responder('GET', ultimaCarga(14), { carga: 40 });
 
-    expect(t.estado.situacao()).toBe('antes');
-
-    t.estado.desistirDaEscolha();
-    expect(t.estado.situacao()).toBe('concluido');
+    expect(t.estado.previa()?.nome).toBe('Treino A');
+    t.falhar('GET', ultimaCarga(14));
+    expect(t.estado.previa()?.nome).toBe('Treino A');
   });
 });
 
@@ -141,8 +142,7 @@ describe('TreinoDoDia: iniciar, concluir e descartar', () => {
     t.falhar('POST', URL_DAS_SESSOES, 409, { detail: 'Já há um treino em andamento.' });
 
     expect(t.estado.falha()).toEqual({ acao: 'iniciar', detalhe: 'Já há um treino em andamento.' });
-    t.responder('GET', URL_DE_HOJE, hoje({ treinos: [treino()] }));
-    t.responder('GET', URL_DAS_FICHAS, { fichas: FICHAS });
+    t.reler(hoje({ treinos: [treino()] }));
     expect(t.estado.situacao()).toBe('em-andamento');
   });
 
@@ -154,6 +154,16 @@ describe('TreinoDoDia: iniciar, concluir e descartar', () => {
 
     expect(t.estado.situacao()).toBe('concluido');
     expect(t.estado.treino()?.duracaoSegundos).toBe(1200);
+  });
+
+  it('CA8: depois de concluir, inicia outro e passa a em andamento', () => {
+    const t = montarTreino();
+    t.abrir(hoje({ treinos: [CONCLUIDO] }));
+    t.estado.iniciar(2);
+    t.responder('POST', URL_DAS_SESSOES, treino({ id: 6, fichaId: 2 }));
+
+    expect(t.estado.situacao()).toBe('em-andamento');
+    expect(t.estado.treino()?.id).toBe(6);
   });
 
   it('CA9: falha ao concluir mantém o treino e diz qual ação falhou', () => {

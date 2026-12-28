@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import type { Hoje } from '../sessao-de-treino';
 import { TreinoDoDia } from '../treino-do-dia';
-import type { Ficha } from '../ficha';
+import type { Ficha, Semana } from '../ficha';
 import { URL_DE_HOJE, hoje } from './sessao';
-import { FICHAS, URL_DAS_FICHAS } from './treino';
+import { FICHAS, SEMANA, URL_DAS_FICHAS, URL_DA_SEMANA } from './treino';
 
 /** O estado do treino do dia com o backend HTTP simulado. */
 export function montarTreino() {
@@ -19,10 +19,15 @@ export function montarTreino() {
     um(metodo, url).flush(structuredClone(corpo) as object);
   const falhar = (metodo: string, url: string, status = 500, corpo: object | null = null) =>
     um(metodo, url).flush(corpo, { status, statusText: 'Falha' });
-  function abrir(resposta: Hoje = hoje(), fichas: Ficha[] = FICHAS) {
-    estado.carregar();
+  /** Responde a releitura que já foi pedida. */
+  function reler(resposta: Hoje = hoje(), fichas: Ficha[] = FICHAS, semana: Semana = SEMANA) {
     responder('GET', URL_DE_HOJE, resposta);
     responder('GET', URL_DAS_FICHAS, { fichas });
+    responder('GET', URL_DA_SEMANA, semana);
   }
-  return { http, estado, um, responder, falhar, abrir };
+  function abrir(resposta?: Hoje, fichas?: Ficha[]) {
+    estado.carregar();
+    reler(resposta, fichas);
+  }
+  return { http, estado, um, responder, falhar, abrir, reler };
 }

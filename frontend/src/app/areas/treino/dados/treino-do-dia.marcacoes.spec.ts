@@ -1,13 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { montarTreino } from './testes/montar-treino';
-import {
-  CONCLUIDO,
-  URL_DAS_SESSOES,
-  URL_DE_HOJE,
-  exercicioDoTreino,
-  hoje,
-  treino,
-} from './testes/sessao';
+import { CONCLUIDO, URL_DAS_SESSOES, exercicioDoTreino, hoje, treino } from './testes/sessao';
 import { TreinoDoDia } from './treino-do-dia';
 
 const URL_1 = `${URL_DAS_SESSOES}/5/exercicios/1`;
@@ -77,8 +70,7 @@ describe('TreinoDoDia: marcação e carga', () => {
     const outra = TestBed.runInInjectionContext(() => new TreinoDoDia());
 
     outra.carregar();
-    t.responder('GET', URL_DE_HOJE, hoje({ treinos: [treino()] }));
-    t.responder('GET', '/api/treino/fichas', { fichas: [] });
+    t.reler(hoje({ treinos: [treino()] }), []);
 
     expect(outra.exercicios()[0]).toMatchObject({ carga: '90', situacao: 'falhou' });
   });
@@ -88,8 +80,7 @@ describe('TreinoDoDia: marcação e carga', () => {
     t.estado.marcar(1, true);
     t.falhar('PUT', URL_1, 404, { detail: 'Treino não encontrado.' });
 
-    t.responder('GET', URL_DE_HOJE, hoje());
-    t.responder('GET', '/api/treino/fichas', { fichas: [] });
+    t.reler();
     expect(t.estado.situacao()).toBe('antes');
   });
 
@@ -153,6 +144,34 @@ describe('TreinoDoDia: marcação e carga', () => {
     expect(t.estado.situacao()).toBe('concluido');
     expect(t.estado.feitos()).toBe(1);
     expect(t.estado.exercicios()[0].carga).toBe('85');
+  });
+
+  it('CA7: "Pronto" só volta ao resumo depois de salvar', () => {
+    const t = montarTreino();
+    t.abrir(hoje({ treinos: [CONCLUIDO] }));
+    expect(t.estado.corrigindo()).toBe(false);
+    t.estado.corrigir();
+    t.estado.marcar(1, true);
+    t.falhar('PUT', URL_1);
+    t.estado.terminarCorrecao();
+    t.falhar('PUT', URL_1);
+
+    expect(t.estado.corrigindo()).toBe(true);
+    expect(t.estado.falha()).toEqual({ acao: 'corrigir', pendentes: true });
+
+    t.estado.terminarCorrecao();
+    t.responder('PUT', URL_1, { ...comPrimeiro(true, null), fim: CONCLUIDO.fim });
+    expect(t.estado.corrigindo()).toBe(false);
+  });
+
+  it('CA9: "Tentar de novo" reenvia só o que falhou', () => {
+    const t = emAndamento();
+    t.estado.marcar(2, true);
+    t.falhar('PUT', URL_2);
+    t.estado.tentarDeNovo();
+
+    t.http.expectNone(URL_1);
+    t.um('PUT', URL_2);
   });
 
   it('CA5: concluir envia antes o que falta e só então conclui', () => {
