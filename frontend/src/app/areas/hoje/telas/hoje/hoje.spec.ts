@@ -1,4 +1,5 @@
 import { Aplicacao } from '@testes/montar';
+import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
@@ -48,9 +49,9 @@ describe('Hoje', () => {
 
   it('CA3: área ainda não entregue mostra "Em breve", sem números nem ações', async () => {
     const app = await abrirHoje();
-    const semDados = [paineis(app)[0], paineis(app)[2]];
+    const semDados = [paineis(app)[2]];
 
-    expect(semDados.map(textoDe)).toEqual(['Agenda Em breve', 'Treino de hoje Em breve']);
+    expect(semDados.map(textoDe)).toEqual(['Treino de hoje Em breve']);
     const acoes = semDados.flatMap((painel) => [
       ...painel.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
     ]);
@@ -67,11 +68,12 @@ describe('Hoje', () => {
     expect(app.router.url).toBe('/tarefas');
   });
 
-  it('as únicas chamadas dos painéis são o resumo financeiro e as tarefas', async () => {
+  it('as únicas chamadas dos painéis são a conexão da agenda, o resumo e as tarefas', async () => {
     const app = await abrirHoje();
 
     expect(app.http.match(() => true).map((p) => p.request.url)).toEqual([
       URL_DAS_TAREFAS,
+      URL_DA_SITUACAO,
       URL_DO_RESUMO,
     ]);
   });

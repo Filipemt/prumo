@@ -1,0 +1,33 @@
+<app-cabecalho-do-painel
+  [icone]="painel().icone"
+  [titulo]="painel().titulo"
+  [idDoTitulo]="'painel-' + painel().area"
+  [direita]="temContagem() ? 'texto' : 'nenhum'"
+  [texto]="quantos()"
+/>
+<app-conteudo-do-painel
+  [estado]="painel().estado()"
+  [titulo]="painel().titulo"
+  textoVazio="Nenhum evento hoje"
+>
+  <div esqueleto class="esqueleto">
+    @for (linha of esqueletos; track linha) {
+      <app-esqueleto />
+    }
+  </div>
+  @switch (agenda.estado()) {
+    @case ('desconectada') {
+      <app-conectar-agenda [reconectar]="false" [noPainel]="true" />
+    }
+    @case ('reconectar') {
+      <app-conectar-agenda [reconectar]="true" [noPainel]="true" />
+    }
+    @default {
+      <ul aria-label="Eventos de hoje">
+        @for (evento of eventos(); track evento.id) {
+          <li><app-evento forma="cartao" [evento]="evento" /></li>
+        }
+      </ul>
+    }
+  }
+</app-conteudo-do-painel>

@@ -33,6 +33,8 @@
     >
       @if (painel.area === 'dinheiro') {
         <app-painel-dinheiro [painel]="painel" />
+      } @else if (painel.area === 'agenda') {
+        <app-painel-agenda [painel]="painel" [dia]="dia" />
       } @else if (painel.area === 'tarefas') {
         <app-painel-tarefas [painel]="painel" [feitas]="feitas()" [total]="total()" />
       } @else {
