@@ -57,17 +57,21 @@
 
 app-etiqueta {
   flex: none;
-  margin-left: 12px;
+  margin-left: 8px;
 }
 
+/* A sobra dos 44 px avança pelo respiro do painel, como na alça. */
 .editar {
   flex: none;
-  margin-left: 12px;
-  margin-right: -4px;
+  margin-left: 8px;
+  margin-right: -8px;
 }
 
+/* A moldura cresce para fora: o conteúdo não sai do lugar quando o arraste começa. */
 :host(.arrastando) {
   z-index: 1;
+  margin-inline: -10px;
+  padding-inline: 8.5px;
   border: 1.5px solid var(--cor-destaque);
   border-radius: 12px;
   background: var(--cor-superficie);
