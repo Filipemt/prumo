@@ -63,22 +63,6 @@ ul {
   margin-block: -12px;
 }
 
-/* O "Botão" primário do design, aqui num link, porque leva a outra tela. */
-.primeira {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: stretch;
-  gap: 8px;
-  min-height: var(--alvo-toque);
-  border-radius: var(--raio-botao);
-  background: var(--cor-destaque);
-  color: var(--cor-sobre-destaque);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 @media (width >= 900px) {
   :host {
     gap: 28px;

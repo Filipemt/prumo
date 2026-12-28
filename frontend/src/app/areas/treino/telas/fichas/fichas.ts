@@ -16,7 +16,6 @@ import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do
 import { DiaDaSemana as LinhaDoDia } from '@componentes/dia-da-semana/dia-da-semana';
 import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
-import { Icone } from '@componentes/icone/icone';
 import { ItemDeFicha } from '@componentes/item-de-ficha/item-de-ficha';
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
@@ -52,7 +51,6 @@ interface Dados {
     EstadoDeErro,
     EstadoVazio,
     FolhaDoDia,
-    Icone,
     ItemDeFicha,
     Link,
     LinhaDoDia,

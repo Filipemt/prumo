@@ -29,19 +29,6 @@ app-estado-de-erro {
   width: calc(100% + 8px);
 }
 
-dl {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 13px;
-}
-
-dd {
-  color: var(--cor-apoio);
-  text-align: right;
-}
-
 .separado {
   padding-top: 8px;
   border-top: 1px solid var(--cor-fio);
@@ -55,20 +42,6 @@ dd {
 .acoes > * {
   flex: 1;
   min-width: 0;
-}
-
-/* O "Botão" de contorno do design, aqui num link, porque leva a outra tela. */
-.cancelar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--alvo-toque);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-botao);
-  color: var(--cor-texto);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .excluir {
@@ -131,6 +104,7 @@ dd {
     grid-area: acoes;
     align-self: end;
     justify-content: flex-end;
+    gap: 24px;
   }
 
   .acoes > * {

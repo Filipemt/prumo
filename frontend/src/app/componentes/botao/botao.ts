@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { Icone, NomeDoIcone } from '../icone/icone';
 
 /**
- * Componente "Botão" do design. Variante é o "Tipo". O ícone é opcional. No `a`, para navegações que saem do app.
+ * Componente "Botão" do design. Variante é o "Tipo". O ícone é opcional. No `a`, para o que leva a outro lugar.
  */
 @Component({
   selector: 'button[appBotao], a[appBotao]',

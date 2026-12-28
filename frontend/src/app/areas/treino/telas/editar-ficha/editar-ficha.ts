@@ -26,6 +26,7 @@ import { Esqueleto } from '@componentes/esqueleto/esqueleto';
 import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { Interruptor } from '@componentes/interruptor/interruptor';
 import { LinhaDeExercicioDaFicha } from '@componentes/linha-de-exercicio-da-ficha/linha-de-exercicio-da-ficha';
+import { LinhaDeDetalhe } from '@componentes/linha-de-detalhe/linha-de-detalhe';
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
@@ -68,6 +69,7 @@ import { TreinoApi } from '../../dados/treino-api';
     EstadoDeErro,
     FolhaDeExcluirFicha,
     Interruptor,
+    LinhaDeDetalhe,
     LinhaDeExercicioDaFicha,
     Link,
     Painel,

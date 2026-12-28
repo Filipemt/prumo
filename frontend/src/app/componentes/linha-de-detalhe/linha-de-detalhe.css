@@ -27,3 +27,14 @@
 .gasto {
   color: var(--cor-perigo);
 }
+
+:host(.quebra) {
+  flex-wrap: wrap;
+}
+
+:host(.quebra) .valor {
+  flex: 0 1 auto;
+  margin-left: auto;
+  text-align: right;
+  white-space: normal;
+}

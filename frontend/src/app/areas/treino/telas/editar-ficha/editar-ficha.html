@@ -64,10 +64,15 @@
           (valorChange)="mudar({ descricao: $event })"
           [erro]="erros()['descricao']"
         />
-        <dl>
-          <dt>Dias da semana</dt>
-          <dd>{{ textoDosDias() }}</dd>
-        </dl>
+        <ul>
+          <li
+            appLinhaDeDetalhe
+            rotulo="Dias da semana"
+            [valor]="textoDosDias()"
+            [divisoria]="false"
+            [quebra]="true"
+          ></li>
+        </ul>
         <p class="texto-apoio">Os dias são definidos na Semana, em Fichas.</p>
         @if (id() && larga()) {
           <div class="separado">
@@ -195,7 +200,14 @@
       </section>
 
       <div class="acoes">
-        <a class="cancelar" routerLink="/treino/fichas">Cancelar</a>
+        <a
+          appBotao
+          variante="contorno"
+          class="cancelar"
+          routerLink="/treino/fichas"
+        >
+          Cancelar
+        </a>
         <button
           appBotao
           variante="primario"
