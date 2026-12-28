@@ -17,6 +17,10 @@ app-icone {
   height: 14px;
 }
 
+:host(a) {
+  text-decoration: none;
+}
+
 :host([aria-disabled='true']) {
   cursor: default;
   opacity: 0.6;
