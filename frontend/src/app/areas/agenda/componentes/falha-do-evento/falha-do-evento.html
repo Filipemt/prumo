@@ -1,0 +1,4 @@
+<app-alerta [titulo]="aviso().titulo" [texto]="aviso().texto" />
+@if (desconectada()) {
+  <a appBotao variante="contorno" [href]="conectar">Conectar Google Agenda</a>
+}

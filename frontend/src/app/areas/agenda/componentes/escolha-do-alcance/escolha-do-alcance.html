@@ -1,0 +1,15 @@
+<fieldset [disabled]="parada()">
+  <legend class="so-leitor">Em quais eventos</legend>
+  @for (opcao of opcoes(); track opcao) {
+    <label>
+      <input
+        type="radio"
+        name="alcance"
+        [value]="opcao"
+        [checked]="opcao === valor()"
+        (change)="valor.set(opcao)"
+      />
+      {{ nomes[opcao] }}
+    </label>
+  }
+</fieldset>

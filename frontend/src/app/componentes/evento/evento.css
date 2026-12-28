@@ -4,6 +4,12 @@
   overflow: hidden;
   color: var(--cor-texto);
   overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Por dentro: a célula e a coluna cortariam um contorno por fora. */
+:host(:focus-visible) {
+  outline-offset: -2px;
 }
 
 :host(.bloco),

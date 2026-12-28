@@ -2,6 +2,7 @@ package dev.prumo.treino.repository;
 
 import dev.prumo.treino.model.Exercicio;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -35,6 +36,13 @@ public class ExercicioRepository {
         .params(dono, id)
         .query(Boolean.class)
         .single();
+  }
+
+  public Optional<Exercicio> buscar(long dono, long id) {
+    return jdbc.sql("select id, nome from exercicio where usuario_id = ? and id = ?")
+        .params(dono, id)
+        .query((row, n) -> new Exercicio(row.getLong("id"), row.getString("nome")))
+        .optional();
   }
 
   /** O trecho é texto literal: {@code %} e {@code _} não são curingas. */

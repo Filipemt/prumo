@@ -6,8 +6,6 @@ import dev.prumo.agenda.model.Repeticao;
 import dev.prumo.comum.Calendario;
 import dev.prumo.comum.CamposInvalidosException;
 import dev.prumo.conta.service.AcessoGoogleAgenda;
-import dev.prumo.conta.service.UsoDaAgendaException;
-import dev.prumo.conta.service.UsoDaAgendaException.Motivo;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -17,11 +15,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestClientResponseException;
 
 /** Os eventos vêm do Google a cada consulta; nada é guardado. */
 @Service
@@ -29,8 +24,6 @@ public class EventoService {
 
   /** A grade de um mês tem no máximo seis semanas. */
   private static final int MAXIMO_DE_DIAS = 42;
-
-  private static final Logger LOG = LoggerFactory.getLogger(EventoService.class);
 
   private final AcessoGoogleAgenda acesso;
   private final GoogleCalendario google;
@@ -46,13 +39,7 @@ public class EventoService {
     try {
       return acesso.comAcesso(usuarioId, token -> doPeriodo(token, inicio, fim));
     } catch (RestClientException e) {
-      // Só o status: a mensagem da falha pode trazer dados da agenda.
-      LOG.warn(
-          "Falha ao consultar o Google Agenda (status: {})",
-          e instanceof RestClientResponseException resposta
-              ? resposta.getStatusCode().value()
-              : "sem resposta legível");
-      throw new UsoDaAgendaException(Motivo.GOOGLE_INDISPONIVEL);
+      throw FalhasDoGoogle.indisponivel(e);
     }
   }
 

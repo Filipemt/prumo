@@ -23,10 +23,14 @@ final class TraducaoDeEventos {
         origem.description(),
         origem.hangoutLink(),
         repeticao,
-        origem.organizer() != null && !Boolean.TRUE.equals(origem.organizer().self()));
+        deOutraPessoa(origem));
   }
 
-  private static Horario horario(EventoDoGoogle.Ponta inicio, EventoDoGoogle.Ponta fim) {
+  static boolean deOutraPessoa(EventoDoGoogle evento) {
+    return evento.organizer() != null && !Boolean.TRUE.equals(evento.organizer().self());
+  }
+
+  static Horario horario(EventoDoGoogle.Ponta inicio, EventoDoGoogle.Ponta fim) {
     if (inicio.date() == null) {
       return new Horario.ComHora(emSaoPaulo(inicio.dateTime()), emSaoPaulo(fim.dateTime()));
     }
@@ -36,7 +40,7 @@ final class TraducaoDeEventos {
     return new Horario.DiaInteiro(primeiro, ultimo, primeiro.atStartOfDay(Calendario.FUSO));
   }
 
-  private static ZonedDateTime emSaoPaulo(String instante) {
+  static ZonedDateTime emSaoPaulo(String instante) {
     return OffsetDateTime.parse(instante).atZoneSameInstant(Calendario.FUSO);
   }
 }

@@ -1,12 +1,12 @@
 package dev.prumo.treino.service;
 
+import dev.prumo.treino.model.Corte;
 import dev.prumo.treino.model.ExercicioDaSessao;
 import dev.prumo.treino.model.Sessao;
 import dev.prumo.treino.repository.CargaRepository;
 import dev.prumo.treino.repository.ExercicioRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -19,9 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** A última carga de cada exercício. */
 @Service
 public class CargaService {
-
-  /** Depois de qualquer treino: não corta nenhum. */
-  private static final Instant SEM_CORTE = Instant.parse("9999-01-01T00:00:00Z");
 
   private final CargaRepository cargas;
   private final ExercicioRepository exercicios;
@@ -43,7 +40,7 @@ public class CargaService {
   }
 
   Map<Long, BigDecimal> ultimas(long dono, Collection<Long> ids, LocalDate hoje) {
-    return cargas.ultimas(dono, ids, hoje, SEM_CORTE, Long.MAX_VALUE);
+    return cargas.ultimas(dono, ids, hoje, Corte.NENHUM.inicio(), Corte.NENHUM.sessao());
   }
 
   /** O treino comparado com o que veio antes dele. */
