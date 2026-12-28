@@ -45,6 +45,9 @@ final class CalendarioSimulado {
   /** Os pedidos recebidos: caminho e parâmetros já decodificados, e o corpo da escrita. */
   final List<Pedido> pedidos = new CopyOnWriteArrayList<>();
 
+  /** Muda a cada reinício: separa os pedidos de um teste dos do seguinte. */
+  private volatile int rodada;
+
   volatile int tamanhoDaPagina;
   volatile int falha;
   volatile int recusas;
@@ -95,6 +98,7 @@ final class CalendarioSimulado {
   }
 
   void reiniciar() {
+    rodada++;
     eventos.clear();
     mestres.clear();
     pedidos.clear();
@@ -125,8 +129,14 @@ final class CalendarioSimulado {
     Map<String, Object> corpo =
         recebido.length == 0 ? null : json.readValue(recebido, new TypeReference<>() {});
     var pedido = new Pedido(metodo, caminho, parametros, corpo, autorizacao.replace("Bearer ", ""));
+    int rodadaDoPedido = rodada;
     pedidos.add(pedido);
     esperar(atrasoEmMillis);
+    // O Prumo já desistiu e o teste acabou: gravar agora sujaria a agenda do seguinte.
+    if (rodadaDoPedido != rodada) {
+      exchange.close();
+      return;
+    }
     if (quebra != null && quebra.test(pedido)) {
       if (gravaAntesDeQuebrar) {
         gravar(metodo, caminho, corpo);
