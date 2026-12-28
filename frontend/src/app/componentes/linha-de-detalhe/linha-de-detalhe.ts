@@ -1,12 +1,15 @@
-import { Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, output } from '@angular/core';
 
 /** Componente "Linha de detalhe" do design. Variante é a "Divisória". */
 @Component({
   selector: 'li[appLinhaDeDetalhe]',
+  imports: [NgTemplateOutlet],
   host: {
     '[class.divisoria]': 'divisoria()',
     '[class.quebra]': 'quebra()',
     '[class.quebravel]': 'quebravel()',
+    '[class.acionavel]': 'acionavel()',
   },
   templateUrl: './linha-de-detalhe.html',
   styleUrl: './linha-de-detalhe.css',
@@ -21,4 +24,8 @@ export class LinhaDeDetalhe {
   readonly quebravel = input(false);
   /** O design troca a cor do valor quando a linha é um gasto ou um valor em destaque. */
   readonly tom = input<'apoio' | 'texto' | 'gasto'>('apoio');
+  /** A linha inteira vira um botão que abre o detalhe, com o "›" depois do valor. */
+  readonly acionavel = input(false);
+  /** Leva o botão, para o foco voltar a ele. */
+  readonly acionar = output<HTMLElement>();
 }

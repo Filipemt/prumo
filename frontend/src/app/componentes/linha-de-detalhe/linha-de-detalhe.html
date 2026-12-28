@@ -1,4 +1,16 @@
-<span class="rotulo-da-linha">{{ rotulo() }}</span>
-<span class="valor" [class.gasto]="tom() === 'gasto'" [class.texto]="tom() === 'texto'">{{
-  valor()
-}}</span>
+@if (acionavel()) {
+  <button type="button" aria-haspopup="dialog" (click)="acionar.emit($any($event.currentTarget))">
+    <ng-container [ngTemplateOutlet]="conteudo" />
+  </button>
+} @else {
+  <ng-container [ngTemplateOutlet]="conteudo" />
+}
+<ng-template #conteudo>
+  <span class="rotulo-da-linha">{{ rotulo() }}</span>
+  <span class="valor" [class.gasto]="tom() === 'gasto'" [class.texto]="tom() === 'texto'"
+    >{{ valor() }}
+    @if (acionavel()) {
+      <span aria-hidden="true">&ensp;›</span>
+    }
+  </span>
+</ng-template>
