@@ -7,6 +7,7 @@ import { RESUMO, URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { DIA, TAREFAS, URL_DAS_TAREFAS, avulsa, diaria } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
 import { INDISPONIVEL, abrirHoje } from '../../testes/hoje';
+import { DE_HOJE, URL_DE_HOJE, abrirHojeComAgenda } from '../../testes/agenda';
 
 async function abrirEscolha() {
   const hoje = await abrirHoje();
@@ -38,7 +39,7 @@ async function abrirNovaTarefa() {
 describe('Hoje: Adicionar', () => {
   afterEach(() => sessionStorage.clear());
 
-  it('oferece Gasto e Tarefa, sem Evento', async () => {
+  it('sem a agenda conectada, oferece Gasto e Tarefa, sem Evento', async () => {
     const { dialogo } = await abrirEscolha();
 
     expect(textoDe(dialogo()!.querySelector('h2'))).toBe('Adicionar');
@@ -257,5 +258,94 @@ describe('Hoje: Adicionar', () => {
     await app.assentar();
 
     expect(linhas()).toHaveLength(5);
+  });
+});
+
+const URL_DE_ESCRITA = '/api/agenda/eventos';
+
+async function abrirNovoEvento() {
+  const hoje = await abrirHojeComAgenda();
+  await hoje.conectar([]);
+  const { app, acionar } = hoje;
+  const botaoDoTopo = app.elemento<HTMLButtonElement>('app-cabecalho-de-tela button')!;
+  const dialogo = () => app.elemento('dialog');
+  const botao = (inicio: string) =>
+    [...dialogo()!.querySelectorAll('button')].find((b) => textoDe(b).startsWith(inicio))!;
+  const campo = (nome: string) => dialogo()!.querySelector<HTMLInputElement>(`[name="${nome}"]`)!;
+  const digitar = async (nome: string, valor: string) => {
+    campo(nome).value = valor;
+    campo(nome).dispatchEvent(new Event('input', { bubbles: true }));
+    await app.assentar();
+  };
+  await acionar(botaoDoTopo);
+  return { ...hoje, botaoDoTopo, dialogo, botao, campo, digitar };
+}
+
+describe('Hoje: Adicionar evento', () => {
+  afterEach(() => sessionStorage.clear());
+
+  it('PRUMO-38 CA3: com a agenda conectada, oferece Evento depois de Gasto e Tarefa', async () => {
+    const { dialogo } = await abrirNovoEvento();
+
+    expect([...dialogo()!.querySelectorAll('app-opcao-de-adicionar button')].map(textoDe)).toEqual([
+      'Gasto Lançar um valor que saiu',
+      'Tarefa Diária ou avulsa',
+      'Evento Compromisso no Google Agenda',
+    ]);
+  });
+
+  it('PRUMO-38 CA3: crio o evento sem sair de Hoje, e o painel é atualizado', async () => {
+    const tela = await abrirNovoEvento();
+    const { app, acionar, botao, campo, digitar } = tela;
+
+    await acionar(botao('Evento'));
+    expect(textoDe(tela.dialogo()!.querySelector('h2'))).toBe('Novo evento');
+    expect(campo('dataInicial').value).toBe('2026-12-20');
+    expect(campo('horaInicial').value).toBe('11:00');
+    await digitar('titulo', 'Dentista');
+    await acionar(botao('Salvar'));
+    const pedido = await app.chamada(URL_DE_ESCRITA);
+    expect(pedido.request.method).toBe('POST');
+    expect(pedido.request.body).toMatchObject({
+      titulo: 'Dentista',
+      inicio: '2026-12-20T11:00',
+      fim: '2026-12-20T12:00',
+    });
+    pedido.flush(DE_HOJE[0]);
+    await app.assentar();
+    (await app.chamada(URL_DE_HOJE)).flush({ eventos: [DE_HOJE[0]] });
+    await app.assentar();
+
+    expect(tela.dialogo()).toBeNull();
+    expect(tela.titulos()).toEqual(['Dentista']);
+    expect(textoDe(app.elemento('app-adicionar-de-hoje [aria-live]'))).toBe('Evento salvo');
+    expect(document.activeElement).toBe(tela.botaoDoTopo);
+    expect(app.router.url).toBe('/');
+  });
+
+  it('PRUMO-38 CA3: cancelar fecha sem gravar nem consultar de novo', async () => {
+    const { app, acionar, botao, dialogo, botaoDoTopo } = await abrirNovoEvento();
+
+    await acionar(botao('Evento'));
+    await acionar(botao('Cancelar'));
+
+    expect(dialogo()).toBeNull();
+    app.http.expectNone(URL_DE_ESCRITA);
+    app.http.expectNone(URL_DE_HOJE);
+    expect(document.activeElement).toBe(botaoDoTopo);
+    expect(textoDe(app.elemento('app-adicionar-de-hoje [aria-live]'))).toBe('');
+  });
+
+  it('PRUMO-38 CA3: sem confirmação do envio, fechar consulta o dia de novo', async () => {
+    const { app, acionar, botao, digitar } = await abrirNovoEvento();
+    await acionar(botao('Evento'));
+    await digitar('titulo', 'Dentista');
+    await acionar(botao('Salvar'));
+    (await app.chamada(URL_DE_ESCRITA)).flush(null, { status: 0, statusText: '' });
+    await app.assentar();
+
+    await acionar(botao('Cancelar'));
+
+    (await app.chamada(URL_DE_HOJE)).flush({ eventos: [] });
   });
 });

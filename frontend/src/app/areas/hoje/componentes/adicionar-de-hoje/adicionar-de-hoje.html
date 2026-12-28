@@ -15,6 +15,15 @@
           descricao="Diária ou avulsa"
           (escolher)="escolher('tarefa')"
         />
+        <!-- Como na Agenda, só há evento novo com a conexão confirmada. -->
+        @if (agenda.conectada()) {
+          <app-opcao-de-adicionar
+            icone="agenda"
+            titulo="Evento"
+            descricao="Compromisso no Google Agenda"
+            (escolher)="escolher('evento')"
+          />
+        }
       </div>
     </app-folha-inferior>
   }
@@ -27,6 +36,14 @@
   }
   @case ('tarefa') {
     <app-formulario-da-tarefa (gravado)="gravacao = 'Tarefa salva'" (fechado)="fechar()" />
+  }
+  @case ('evento') {
+    <app-formulario-do-evento
+      [evento]="null"
+      [dia]="quando.data"
+      [agora]="quando.minutos"
+      (fechado)="fecharEvento($event)"
+    />
   }
   @default {
     <!-- Com um formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
