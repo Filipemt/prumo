@@ -60,3 +60,25 @@ test('CA2: sem conexão, "Conectar Google Agenda" tem área de toque e sai do ap
 
   await expect(page).toHaveURL(/\/api\/conta\/agenda\/conectar$/);
 });
+
+test('CA3: no celular, o "+" abre o evento sem sair de Hoje, e o painel é atualizado', async ({
+  page,
+}) => {
+  await abrirHoje(page, 390, 'CONECTADA', []);
+  await expect(painel(page)).toContainText('Nenhum evento hoje');
+  await page.route('**/api/agenda/eventos', (rota) =>
+    rota.fulfill({ status: 201, json: EVENTOS[0] }),
+  );
+  await page.route('**/api/agenda/eventos?*', (rota) =>
+    rota.fulfill({ json: { eventos: EVENTOS } }),
+  );
+
+  await page.locator('button[appBotaoAdicionar]').click();
+  await page.getByRole('button', { name: /^Evento/ }).click();
+  await page.getByRole('textbox', { name: 'Título' }).fill('Dentista');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(painel(page)).toContainText('1 evento');
+  await expect(page).toHaveURL(/\/$/);
+});
