@@ -8,12 +8,14 @@ const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/telas/financas/financas').then((m) => m.Financas);
 
 /** Áreas já construídas; as outras mostram a página provisória. */
+const treino = () => import('@areas/treino/telas/treino/treino').then((m) => m.Treino);
 const tarefas = () => import('@areas/tarefas/telas/tarefas/tarefas').then((m) => m.Tarefas);
 
-const TELAS: Record<string, typeof hoje | typeof financas | typeof tarefas> = {
+const TELAS: Record<string, typeof hoje | typeof financas | typeof tarefas | typeof treino> = {
   [AREAS.hoje.caminho]: hoje,
   [AREAS.financas.caminho]: financas,
   [AREAS.tarefas.caminho]: tarefas,
+  [AREAS.treino.caminho]: treino,
 };
 
 export const routes: Routes = [
@@ -52,6 +54,11 @@ export const routes: Routes = [
           import('@areas/tarefas/telas/historico-de-tarefas/historico-de-tarefas').then(
             (m) => m.HistoricoDeTarefas,
           ),
+      },
+      {
+        path: `${AREAS.treino.caminho}/fichas`,
+        title: `${AREAS.treino.titulo} · Prumo`,
+        loadComponent: () => import('@areas/treino/telas/fichas/fichas').then((m) => m.Fichas),
       },
     ],
   },

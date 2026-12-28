@@ -1,0 +1,110 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.topo app-cabecalho-de-tela {
+  flex: 1;
+  min-width: 0;
+}
+
+.paineis,
+app-estado-de-erro {
+  margin-inline: -4px;
+}
+
+.paineis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* Sem ficha, o convite para criar vem antes da semana. */
+.sem-fichas .fichas {
+  order: -1;
+}
+
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+app-estado-vazio {
+  justify-self: center;
+}
+
+ul {
+  list-style: none;
+}
+
+.fichas li + li {
+  border-top: 1px solid var(--cor-fio);
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cabecalho a {
+  min-height: var(--alvo-toque);
+  margin-block: -12px;
+}
+
+/* O "Botão" primário do design, aqui num link, porque leva a outra tela. */
+.primeira {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  border-radius: var(--raio-botao);
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 28px;
+  }
+
+  .topo {
+    margin-top: 0;
+  }
+
+  .paineis,
+  app-estado-de-erro {
+    margin-inline: 0;
+  }
+
+  app-estado-de-erro {
+    width: 100%;
+  }
+}
+
+@media (width >= 1100px) {
+  .paineis {
+    grid-template-columns: minmax(0, 628fr) minmax(0, 400fr);
+    gap: 20px;
+  }
+
+  .sem-fichas .fichas {
+    order: 0;
+  }
+}

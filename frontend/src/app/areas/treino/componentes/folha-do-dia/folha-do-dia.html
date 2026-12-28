@@ -1,0 +1,28 @@
+<app-folha-inferior
+  [titulo]="titulo()"
+  texto="Escolha a ficha deste dia ou deixe como descanso."
+  (fechar)="fechar.emit()"
+>
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  <div class="opcoes" [attr.aria-busy]="enviando()">
+    @for (opcao of opcoes(); track opcao.id) {
+      <app-opcao-de-ficha
+        [nome]="opcao.nome"
+        [texto]="opcao.texto"
+        [dias]="opcao.dias"
+        [escolhida]="atual() === opcao.id"
+        [desativada]="enviando()"
+        (acionar)="escolher(opcao.id)"
+      />
+    }
+    <app-opcao-de-ficha
+      nome="Descanso"
+      texto="Sem treino neste dia"
+      [escolhida]="atual() === null"
+      [desativada]="enviando()"
+      (acionar)="escolher(null)"
+    />
+  </div>
+</app-folha-inferior>
