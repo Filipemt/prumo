@@ -21,6 +21,34 @@ const semRolagemLateral = (page: Page) =>
     )
     .toBe(0);
 
+/**
+ * O texto que passa do próprio painel ou da tela. A moldura corta a sobra lateral, então a
+ * rolagem da página sozinha não a mostra: aqui se mede cada trecho de texto.
+ */
+const textoForaDoLugar = (page: Page) =>
+  page.evaluate(() => {
+    const fora: string[] = [];
+    const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let no = textos.nextNode(); no; no = textos.nextNode()) {
+      const pai = no.parentElement!;
+      if (!no.textContent!.trim() || pai.closest('.so-leitor, style, script')) {
+        continue;
+      }
+      const moldura = pai.closest('dialog, [appPainel]')?.getBoundingClientRect();
+      const esquerda = Math.max(0, moldura?.left ?? 0);
+      const direita = Math.min(window.innerWidth, moldura?.right ?? window.innerWidth);
+      const trecho = document.createRange();
+      trecho.selectNodeContents(no);
+      const sai = [...trecho.getClientRects()].some(
+        (r) => r.width > 0 && (r.left < esquerda - 0.5 || r.right > direita + 0.5),
+      );
+      if (sai) {
+        fora.push(no.textContent!.trim().slice(0, 40));
+      }
+    }
+    return fora;
+  });
+
 const ORDEM_NOVA = ['Crucifixo', 'Mergulho no banco', 'Supino reto'];
 
 for (const tela of [CELULAR, COMPUTADOR]) {
@@ -98,9 +126,13 @@ const FICHAS_LONGAS: Ficha[] = [
     ...FICHAS[0],
     nome: LONGA,
     descricao: 'Peitoral,tríceps,ombroanterior,antebraçoedeltoideposterior'.repeat(2),
-    exercicios: FICHAS[0].exercicios.map((e) => ({
+    exercicios: FICHAS[0].exercicios.map((e, i) => ({
       ...e,
-      nome: `${e.nome} inclinado com halteres na máquina Smith, pegada fechada e isometria`,
+      // O último é uma palavra só, sem onde quebrar.
+      nome:
+        i === 2
+          ? 'B'.repeat(200)
+          : `${e.nome} inclinado com halteres na máquina Smith, pegada fechada e isometria`,
     })),
   },
   { ...FICHAS[1], nome: 'A'.repeat(200) },
@@ -119,16 +151,19 @@ for (const largura of [320, 390, 900, 1100, 1360]) {
       });
       await expect(page.locator('app-item-de-ficha')).toHaveCount(2);
       await semRolagemLateral(page);
+      expect(await textoForaDoLugar(page)).toEqual([]);
 
       await page.getByRole('button', { name: /Sábado/ }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await semRolagemLateral(page);
+      expect(await textoForaDoLugar(page)).toEqual([]);
       await page.keyboard.press('Escape');
 
       await page.goto('/treino/fichas/1');
       await page.getByRole('button', { name: /^Editar “Supino/ }).click();
       await expect(page.getByRole('combobox')).toBeVisible();
       await semRolagemLateral(page);
+      expect(await textoForaDoLugar(page)).toEqual([]);
       // Os campos da linha aberta ficam inteiros dentro dela.
       const linha = (await page.locator('li.aberta').boundingBox())!;
       for (const campo of await page.locator('li.aberta input, li.aberta .remover').all()) {
