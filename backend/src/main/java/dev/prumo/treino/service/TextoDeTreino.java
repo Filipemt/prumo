@@ -50,11 +50,15 @@ final class TextoDeTreino {
     return limpo.isEmpty() ? null : limpo;
   }
 
+  /** O nulo, que o PostgreSQL recusa, e a metade solta de um par, que viraria {@code ?}. */
+  private static boolean naoGravavel(int c) {
+    return c == 0 || (c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE);
+  }
+
   private static String conferir(String limpo, String campo, Map<String, String> erros) {
     if (limpo.codePointCount(0, limpo.length()) > MAXIMO) {
       erros.put(campo, "Use até " + MAXIMO + " caracteres.");
-    } else if (limpo.indexOf('\0') >= 0) {
-      // O PostgreSQL não guarda o caractere nulo em texto.
+    } else if (limpo.codePoints().anyMatch(TextoDeTreino::naoGravavel)) {
       erros.put(campo, "O texto tem caracteres inválidos.");
     }
     return limpo;

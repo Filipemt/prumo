@@ -24,6 +24,9 @@ class ValidacaoTests extends TesteDeTreino {
         Arguments.of(ficha(LONGO, null, VALIDO), "nome"),
         Arguments.of(ficha("A\u0000", null, VALIDO), "nome"),
         Arguments.of(ficha("A", LONGO, VALIDO), "descricao"),
+        Arguments.of(ficha("A", null, VALIDO).replace("\"A\"", "\"a\\ud800b\""), "nome"),
+        Arguments.of(
+            ficha("A", null, exercicio("S").replace("\"S\"", "\"\\udc00\"")), "exercicios[0].nome"),
         Arguments.of(ficha("A", null, VALIDO, exercicio(" ")), "exercicios[1].nome"),
         Arguments.of(ficha("A", null, exercicio(LONGO)), "exercicios[0].nome"),
         Arguments.of(ficha("A", null, exercicio("S", 0, 1, 0, false)), "exercicios[0].series"),
