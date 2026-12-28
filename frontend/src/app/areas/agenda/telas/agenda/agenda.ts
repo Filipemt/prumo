@@ -171,6 +171,13 @@ export class Agenda implements OnInit {
     this.folha.novo(origem);
   }
 
+  protected editar(recarregar: boolean): void {
+    this.folha.editar();
+    if (recarregar) {
+      this.agenda.recarregar();
+    }
+  }
+
   protected fechar({ mensagem, recarregar }: Desfecho): void {
     const origem = this.folha.fechar();
     if (recarregar) {

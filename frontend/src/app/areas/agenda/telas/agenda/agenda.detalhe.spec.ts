@@ -112,6 +112,21 @@ describe('Agenda: detalhe e exclusão', () => {
     app.http.expectNone((pedido) => pedido.method === 'DELETE');
   });
 
+  it('CA6: sem confirmação da exclusão, passar a "Editar" consulta a visão de novo', async () => {
+    const app = await comDetalhe();
+    await tocar(app, 'Excluir');
+    await tocar(app, 'Excluir');
+    (await app.chamada(`${URL_DE_ESCRITA}/aula`)).flush(null, { status: 503, statusText: 'Falha' });
+    await app.assentar();
+    await tocar(app, 'Voltar');
+
+    await tocar(app, 'Editar');
+    await responderEventos(app, DA_SEMANA, []);
+
+    expect(eventosNaTela(app)).toEqual([]);
+    expect(tituloDaFolha(app)).toBe('Editar evento');
+  });
+
   it('CA4: confirmada, exclui, fecha, anuncia e atualiza a visão', async () => {
     const app = await comDetalhe();
     await tocar(app, 'Excluir');

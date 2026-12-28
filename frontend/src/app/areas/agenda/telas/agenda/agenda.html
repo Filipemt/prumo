@@ -126,7 +126,7 @@
   } @else {
     <app-detalhe-do-evento
       [evento]="aberto.evento!"
-      (editar)="folha.editar()"
+      (editar)="editar($event)"
       (fechado)="fechar($event)"
     />
   }

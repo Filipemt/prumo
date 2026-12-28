@@ -22,7 +22,8 @@ import { FalhaDoEvento } from '../falha-do-evento/falha-do-evento';
 })
 export class DetalheDoEvento {
   readonly evento = input.required<Evento>();
-  readonly editar = output();
+  /** Leva se uma exclusão ficou sem confirmação: a visão precisa ser consultada de novo. */
+  readonly editar = output<boolean>();
   readonly fechado = output<Desfecho>();
 
   private readonly api = inject(AgendaApi);

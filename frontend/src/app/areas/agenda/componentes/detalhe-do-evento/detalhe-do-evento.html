@@ -80,7 +80,13 @@
         <button appLink icone="nenhum" type="button" class="excluir" (click)="pedirExclusao()">
           Excluir
         </button>
-        <button appBotao type="button" variante="contorno" icone="lapis" (click)="editar.emit()">
+        <button
+          appBotao
+          type="button"
+          variante="contorno"
+          icone="lapis"
+          (click)="editar.emit(envio.incerto)"
+        >
           Editar
         </button>
       </div>
