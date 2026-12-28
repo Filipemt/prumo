@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** As recusas próprias das tarefas. Vem antes do tratador padrão do Spring. */
-@RestControllerAdvice(assignableTypes = TarefaController.class)
+@RestControllerAdvice(assignableTypes = {TarefaController.class, HistoricoController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class TarefasErros extends ErrosDeRequisicao {
 
