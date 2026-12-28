@@ -40,6 +40,16 @@ app-estado-de-erro {
   z-index: 16;
 }
 
+/*
+ * Em tela estreita a data alcança o botão da conta, deslocada que está pelo botão de voltar: o
+ * cabeçalho inteiro passa para baixo dele.
+ */
+@media (width < 375px) {
+  .topo {
+    margin-top: 36px;
+  }
+}
+
 @media (width >= 900px) {
   :host {
     gap: 28px;
