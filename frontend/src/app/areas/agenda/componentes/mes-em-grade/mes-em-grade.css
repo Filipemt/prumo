@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+.cabecalho,
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cabecalho span {
+  padding: 0 8px 8px;
+}
+
+.semana {
+  grid-template-rows: auto repeat(3, 20px);
+  align-content: start;
+  gap: 2px 0;
+  min-height: 134px;
+  padding-block: 6px;
+  border-top: 1px solid var(--cor-fio);
+}
+
+button {
+  border: 0;
+  background: none;
+  color: var(--cor-texto);
+  justify-self: start;
+}
+
+.numero {
+  grid-row: 1;
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: 4px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.numero.hoje {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 700;
+}
+
+.numero.fora {
+  color: var(--cor-fraca);
+}
+
+app-evento {
+  margin-inline: 4px;
+}
+
+app-evento.fora {
+  opacity: 0.5;
+}
+
+app-evento.antes {
+  margin-inline-start: 0;
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+app-evento.depois {
+  margin-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Ocupa a terceira linha, que o dia cheio deixa livre. */
+.mais {
+  grid-row: 4;
+  margin-inline-start: 6px;
+  color: var(--cor-apoio);
+  font-size: 11px;
+}

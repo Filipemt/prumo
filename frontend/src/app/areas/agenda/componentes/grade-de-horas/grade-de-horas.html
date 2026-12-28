@@ -1,0 +1,64 @@
+@if (dias().length > 1) {
+  <div class="grade cabecalho">
+    <span></span>
+    @for (data of dias(); track data) {
+      <button
+        type="button"
+        class="dia"
+        [class.hoje]="data === hoje()"
+        [attr.aria-label]="'Abrir ' + nome(data)"
+        (click)="abrirDia.emit(data)"
+      >
+        <span class="curto">{{ curto(data) }}</span>
+        <span class="inicial">{{ curto(data)[0] }}</span>
+        <span class="numero">{{ numero(data) }}</span>
+      </button>
+    }
+  </div>
+}
+@if (dias().length > 1 || barras().length > 0) {
+  <div class="grade dia-todo">
+    <span class="rotulo-da-faixa">Dia todo</span>
+    @for (barra of barras(); track barra.evento.id) {
+      <app-evento
+        forma="barra"
+        [evento]="barra.evento"
+        [class.antes]="barra.continuaAntes"
+        [class.depois]="barra.continuaDepois"
+        [style.grid-column]="barra.coluna + 2 + ' / span ' + barra.dias"
+        [style.grid-row]="barra.linha + 1"
+      />
+    }
+  </div>
+}
+<div class="grade horas" [style.--intervalos]="intervalos()">
+  <div class="regua" aria-hidden="true">
+    @for (hora of horas(); track hora.texto; let i = $index) {
+      <span class="hora" [style.top.%]="(i / intervalos()) * 100">
+        <span class="completa">{{ hora.texto }}</span>
+        <span class="curta">{{ hora.curta }}</span>
+      </span>
+    }
+    @if (linhaDoAgora() !== null) {
+      <span class="hora-de-agora" [style.top.%]="linhaDoAgora()">{{ textoDoAgora() }}</span>
+    }
+  </div>
+  @for (coluna of colunas(); track coluna.data) {
+    <section class="coluna" [attr.aria-label]="nome(coluna.data)">
+      <ul>
+        @for (horario of coluna.horarios; track horario.evento.id) {
+          <li [style]="estilo(horario)">
+            <app-evento
+              forma="bloco"
+              [evento]="horario.evento"
+              [curto]="horario.fim - horario.inicio <= 45"
+            />
+          </li>
+        }
+      </ul>
+      @if (coluna.data === hoje() && linhaDoAgora() !== null) {
+        <span class="agora" aria-hidden="true" [style.top.%]="linhaDoAgora()"></span>
+      }
+    </section>
+  }
+</div>

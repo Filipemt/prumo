@@ -1,0 +1,73 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Como em Finanças: o cabeçalho fica abaixo do botão da conta, e os painéis a 16 px da borda. */
+.topo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+app-troca-de-mes {
+  margin-left: auto;
+}
+
+.controles {
+  display: grid;
+  margin-inline: -4px;
+}
+
+.bloco,
+app-alerta,
+app-conectar-agenda,
+app-estado-de-erro {
+  margin-inline: -4px;
+}
+
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+/* Sete colunas em 320 px: o painel cede a folga para elas. */
+.bloco[appPainel] {
+  padding: 14px 10px;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 24px;
+  }
+
+  .topo {
+    flex-flow: row wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 0;
+  }
+
+  app-troca-de-mes {
+    margin-left: 0;
+  }
+
+  .controles {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline: 0;
+  }
+
+  .bloco,
+  app-alerta,
+  app-conectar-agenda {
+    margin-inline: 0;
+  }
+
+  .bloco[appPainel] {
+    padding: 20px;
+  }
+}
