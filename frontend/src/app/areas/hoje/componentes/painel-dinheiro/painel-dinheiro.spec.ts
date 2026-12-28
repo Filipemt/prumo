@@ -21,6 +21,8 @@ async function abrirHoje() {
   // Tarefas e agenda não são deste painel: respondidas, só sobram as chamadas dele.
   (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
   (await app.chamada(URL_DA_SITUACAO)).flush({ situacao: 'DESCONECTADA' });
+  // O treino não é deste caso: sai da fila, sem resposta, e o painel dele fica carregando.
+  app.http.match((pedido) => pedido.url.startsWith('/api/treino/'));
   const responder = async (resumo: Resumo) => {
     pedido.flush(resumo);
     await app.assentar();

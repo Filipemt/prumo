@@ -191,11 +191,15 @@ export class TreinoDoDia {
     this.envio.confirmar(this.treino()!.id, posicao);
   }
 
-  iniciar(fichaId: number): void {
+  /** `aoIniciar` só é chamado se quem pediu ainda estiver na tela. */
+  iniciar(fichaId: number, aoIniciar?: () => void): void {
     this.executar('iniciar', this.api.iniciar(fichaId), (treino) => {
       this.troca.esquecer();
       this.correcaoPedida.set(false);
       this.mudarTreinos((treinos) => [treino, ...treinos]);
+      if (!this.saiu) {
+        aoIniciar?.();
+      }
     });
   }
 

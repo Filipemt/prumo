@@ -2,7 +2,6 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { BarraDeProgresso } from '@componentes/barra-de-progresso/barra-de-progresso';
 import { Botao } from '@componentes/botao/botao';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
-import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
 import { Esqueleto } from '@componentes/esqueleto/esqueleto';
 import { Painel } from '@componentes/painel/painel';
 import { AgendaDoPeriodo } from '@areas/agenda/dados/agenda-do-periodo';
@@ -10,15 +9,13 @@ import { momento } from '@areas/agenda/dados/momento';
 import { ListaDeTarefas } from '@areas/tarefas/dados/lista-de-tarefas';
 import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
 import { AdicionarDeHoje } from '../../componentes/adicionar-de-hoje/adicionar-de-hoje';
-import {
-  ConteudoDoPainel,
-  EstadoDoPainel,
-} from '../../componentes/conteudo-do-painel/conteudo-do-painel';
+import type { EstadoDoPainel } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
 import { saudacao } from './data-e-saudacao';
 import { PainelAgenda } from '../../componentes/painel-agenda/painel-agenda';
 import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheiro';
 import { PainelTarefas } from '../../componentes/painel-tarefas/painel-tarefas';
+import { PainelTreino } from '../../componentes/painel-treino/painel-treino';
 import { PAINEIS, PainelNaTela } from '../../dados/paineis';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
@@ -30,13 +27,12 @@ import { RELOGIO } from '@nucleo/formato/relogio';
     BarraDeProgresso,
     Botao,
     CabecalhoDeTela,
-    CabecalhoDoPainel,
-    ConteudoDoPainel,
     Esqueleto,
     Painel,
     PainelAgenda,
     PainelDinheiro,
     PainelTarefas,
+    PainelTreino,
   ],
   providers: [AgendaDoPeriodo, ListaDeTarefas],
   templateUrl: './hoje.html',

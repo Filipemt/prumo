@@ -37,13 +37,8 @@
         <app-painel-agenda [painel]="painel" [dia]="dia" />
       } @else if (painel.area === 'tarefas') {
         <app-painel-tarefas [painel]="painel" [feitas]="feitas()" [total]="total()" />
-      } @else {
-        <app-cabecalho-do-painel
-          [icone]="painel.icone"
-          [titulo]="painel.titulo"
-          [idDoTitulo]="'painel-' + painel.area"
-        />
-        <app-conteudo-do-painel [estado]="painel.estado()" [titulo]="painel.titulo" />
+      } @else if (painel.area === 'treino') {
+        <app-painel-treino [painel]="painel" />
       }
     </section>
   }
