@@ -58,6 +58,16 @@ describe('Finanças: todos os lançamentos do mês', () => {
     expect(f.botao('Carregar mais')).toBeUndefined();
   });
 
+  it('o leitor de tela ouve o mês carregando e, depois, carregado', async () => {
+    const f = await abrirLista();
+    const anuncio = () => textoDe(f.tela().querySelector('[aria-live="polite"]'));
+
+    expect(anuncio()).toBe('Carregando Dezembro 2026');
+    await f.responder(DOIS_DIAS);
+
+    expect(anuncio()).toBe('Dezembro 2026 carregado');
+  });
+
   it('o 401 leva a Entrar', async () => {
     const f = await abrirLista();
 
