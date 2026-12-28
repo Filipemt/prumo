@@ -53,6 +53,12 @@ public record EventoResponse(
         evento.somenteLeitura());
   }
 
+  /** Em DEBUG o Spring escreve no log o corpo da resposta, e a agenda não vai para o log. */
+  @Override
+  public String toString() {
+    return "EventoResponse[omitido]";
+  }
+
   private static String texto(ZonedDateTime instante) {
     return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(instante);
   }
