@@ -1,2 +1,4 @@
 <span class="rotulo-da-linha">{{ rotulo() }}</span>
-<span class="valor" [class.gasto]="tom() === 'gasto'">{{ valor() }}</span>
+<span class="valor" [class.gasto]="tom() === 'gasto'" [class.texto]="tom() === 'texto'">{{
+  valor()
+}}</span>

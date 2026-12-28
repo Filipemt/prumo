@@ -1,0 +1,42 @@
+<section appPainel tamanho="da-tela" aria-labelledby="concluido">
+  <app-cabecalho-do-painel
+    icone="treino"
+    titulo="Treino concluído"
+    idDoTitulo="concluido"
+    direita="texto"
+    [texto]="horario()"
+  />
+  <app-cronometro rotulo="Duração" [valor]="duracao()" />
+  <app-barra-de-progresso
+    rotulo="Feitos"
+    [feitas]="feitos()"
+    [total]="treino().exercicios.length"
+  />
+  <p class="texto-apoio">As cargas de hoje ficam no histórico. A ficha não muda.</p>
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  @if (corrigindo()) {
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      [attr.aria-disabled]="salvando() || null"
+      (click)="pronto.emit()"
+    >
+      {{ salvando() ? 'Salvando…' : 'Pronto' }}
+    </button>
+  } @else {
+    <div class="acoes">
+      <button appBotao variante="contorno" type="button" (click)="corrigir.emit()">Corrigir</button>
+      <button
+        appBotao
+        variante="contorno"
+        type="button"
+        (click)="treinarDeNovo.emit($any($event.currentTarget))"
+      >
+        Treinar de novo
+      </button>
+    </div>
+  }
+</section>

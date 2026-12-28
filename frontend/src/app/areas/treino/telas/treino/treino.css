@@ -15,6 +15,30 @@ app-cabecalho-de-tela {
   margin-inline-start: auto;
 }
 
+.paineis,
+app-estado-de-erro,
+.sozinho {
+  margin-inline: -4px;
+}
+
+.paineis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+app-estado-de-erro,
+.sozinho {
+  align-self: center;
+  max-width: none;
+  width: calc(100% + 8px);
+}
+
+.paineis app-estado-vazio {
+  max-width: none;
+}
+
 @media (width >= 900px) {
   :host {
     gap: 28px;
@@ -22,5 +46,51 @@ app-cabecalho-de-tela {
 
   app-cabecalho-de-tela {
     margin-top: 0;
+  }
+
+  .fichas {
+    align-self: center;
+    margin-block-end: 0;
+  }
+
+  .acao {
+    margin-inline-start: auto;
+  }
+
+  .fichas + .acao {
+    margin-inline-start: 0;
+  }
+
+  .paineis,
+  app-estado-de-erro,
+  .sozinho {
+    margin-inline: 0;
+  }
+
+  app-estado-de-erro,
+  .sozinho {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 358px;
+  }
+}
+
+@media (width >= 1100px) {
+  .paineis {
+    grid-template-columns: minmax(0, 628fr) minmax(0, 400fr);
+    gap: 20px;
+  }
+
+  .principal {
+    grid-area: 1 / 1;
+  }
+
+  .lateral,
+  :host ::ng-deep app-carregando-treino .lateral {
+    grid-area: 1 / 2;
+  }
+
+  :host ::ng-deep app-carregando-treino .principal {
+    grid-area: 1 / 1;
   }
 }

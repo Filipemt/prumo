@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.descartar[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.descartar {
+  min-height: var(--alvo-toque);
+  margin-block: -6px -10px;
+  border: 0;
+  background: none;
+  color: var(--cor-perigo);
+  font-size: 13px;
+  font-weight: 600;
+}

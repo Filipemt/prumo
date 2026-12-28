@@ -1,0 +1,37 @@
+<app-folha-inferior
+  [titulo]="titulo()"
+  texto="Escolha a ficha deste treino. O plano da semana não muda."
+  (fechar)="fechar.emit()"
+>
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  <app-opcoes-de-ficha
+    [opcoes]="opcoes()"
+    [escolhida]="escolhida()"
+    [desativadas]="enviando()"
+    (escolher)="escolhida.set($event)"
+  />
+  <div class="acoes">
+    <button
+      appBotao
+      variante="contorno"
+      type="button"
+      class="cancelar"
+      [attr.aria-disabled]="semCancelar() || null"
+      (click)="fechar.emit()"
+    >
+      Cancelar
+    </button>
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      class="confirmar"
+      [attr.aria-disabled]="enviando() || null"
+      (click)="enviando() || confirmar.emit(escolhida()!)"
+    >
+      {{ rotulo() }}
+    </button>
+  </div>
+</app-folha-inferior>

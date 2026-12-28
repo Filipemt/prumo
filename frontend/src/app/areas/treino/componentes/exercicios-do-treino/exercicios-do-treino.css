@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* As linhas começam junto do cabeçalho, como no design. */
+ul {
+  margin-block: -12px -6px;
+}
+
+.falha {
+  display: grid;
+  gap: 8px;
+}
+
+.falha + ul {
+  margin-top: -8px;
+}

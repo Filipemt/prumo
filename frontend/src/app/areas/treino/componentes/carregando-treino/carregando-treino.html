@@ -1,0 +1,21 @@
+<div appPainel tamanho="da-tela" class="lateral">
+  <app-cabecalho-do-painel icone="treino" titulo="Ficha de hoje" idDoTitulo="carregando-ficha" />
+  <app-esqueleto class="grupo" />
+  <app-esqueleto class="resumo" />
+  <app-esqueleto class="botao" />
+</div>
+<div appPainel tamanho="da-tela" class="principal">
+  <app-cabecalho-do-painel icone="lista" titulo="Exercícios" idDoTitulo="carregando-exercicios" />
+  <div>
+    @for (linha of linhas; track linha) {
+      <div class="linha">
+        <app-esqueleto class="marca" />
+        <div class="textos">
+          <app-esqueleto class="nome" />
+          <app-esqueleto class="detalhe" />
+        </div>
+        <app-esqueleto class="carga" />
+      </div>
+    }
+  </div>
+</div>

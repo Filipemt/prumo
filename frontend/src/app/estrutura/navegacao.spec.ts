@@ -63,10 +63,11 @@ describe('Navegação', () => {
     expect(botao.getAttribute('aria-disabled')).toBe('true');
   });
 
-  for (const [url, titulo] of [
+  for (const [url, titulo, cabecalho = titulo] of [
     ['/', 'Hoje'],
     ['/financas', 'Finanças'],
-    ['/treino', 'Treino'],
+    // O título da tela do treino é o do design; a área continua "Treino".
+    ['/treino', 'Treino', 'Treino do dia'],
     ['/tarefas', 'Tarefas'],
     ['/agenda', 'Agenda'],
   ]) {
@@ -77,7 +78,7 @@ describe('Navegação', () => {
       if (url === '/') {
         expect(app.elemento('app-hoje')).not.toBeNull();
       } else {
-        expect(app.elemento('h1')?.textContent?.trim()).toBe(titulo);
+        expect(app.elemento('h1')?.textContent?.trim()).toBe(cabecalho);
       }
       const atual = app.elemento('app-menu-lateral a[aria-current=page]');
       expect(atual?.textContent?.trim()).toBe(titulo);

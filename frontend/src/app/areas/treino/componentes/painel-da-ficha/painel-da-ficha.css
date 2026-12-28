@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.descricao {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.grupo {
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.trocar {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  margin-block: -12px;
+}

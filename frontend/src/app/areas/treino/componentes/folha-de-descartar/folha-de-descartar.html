@@ -1,0 +1,28 @@
+<app-folha-inferior titulo="Descartar treino?" [texto]="texto()" (fechar)="voltar.emit()">
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  <div class="acoes">
+    <button
+      appBotao
+      variante="contorno"
+      type="button"
+      data-foco-inicial
+      [attr.aria-disabled]="enviando() || null"
+      (click)="voltar.emit()"
+    >
+      Voltar
+    </button>
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      class="confirmar"
+      aria-describedby="folha-texto"
+      [attr.aria-disabled]="enviando() || null"
+      (click)="confirmar.emit()"
+    >
+      {{ enviando() ? 'Descartando…' : 'Descartar' }}
+    </button>
+  </div>
+</app-folha-inferior>

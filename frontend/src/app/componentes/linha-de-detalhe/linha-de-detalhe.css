@@ -24,6 +24,10 @@
   white-space: nowrap;
 }
 
+.texto {
+  color: var(--cor-texto);
+}
+
 .gasto {
   color: var(--cor-perigo);
 }

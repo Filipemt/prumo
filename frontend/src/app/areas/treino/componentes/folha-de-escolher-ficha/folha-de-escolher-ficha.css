@@ -1,0 +1,14 @@
+:host {
+  display: contents;
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.acoes button {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

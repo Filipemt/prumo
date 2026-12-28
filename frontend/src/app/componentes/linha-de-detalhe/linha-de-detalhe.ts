@@ -19,6 +19,6 @@ export class LinhaDeDetalhe {
   readonly quebra = input(false);
   /** Para o valor de texto livre, que quebra em várias linhas ao lado do rótulo, sem descer. */
   readonly quebravel = input(false);
-  /** O design troca a cor do valor quando a linha é um gasto. */
-  readonly tom = input<'apoio' | 'gasto'>('apoio');
+  /** O design troca a cor do valor quando a linha é um gasto ou um valor em destaque. */
+  readonly tom = input<'apoio' | 'texto' | 'gasto'>('apoio');
 }
