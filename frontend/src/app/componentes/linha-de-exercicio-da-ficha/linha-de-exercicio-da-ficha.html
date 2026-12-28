@@ -1,0 +1,36 @@
+<button
+  type="button"
+  class="alca"
+  [attr.aria-label]="
+    'Mover “' + (nome() || 'exercício ' + numero()) + '” com as setas para cima e para baixo'
+  "
+  (pointerdown)="pegar.emit($event)"
+  (keydown)="teclar($event)"
+  (contextmenu)="$event.preventDefault()"
+>
+  <svg viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+    @for (y of [3.5, 8.5, 13.5]; track y) {
+      <circle cx="3.5" [attr.cy]="y" r="1.5" />
+      <circle cx="8.5" [attr.cy]="y" r="1.5" />
+    }
+  </svg>
+</button>
+<span class="numero" aria-hidden="true">{{ numero() }}</span>
+@if (aberta()) {
+  <div class="campos">
+    <ng-content />
+  </div>
+} @else {
+  <div class="textos">
+    <p class="nome">{{ nome() || 'Sem nome' }}</p>
+    <p class="resumo">{{ resumo() }}</p>
+  </div>
+  <button
+    appBotaoIcone
+    icone="lapis"
+    type="button"
+    class="editar"
+    [attr.aria-label]="'Editar “' + (nome() || 'exercício ' + numero()) + '”'"
+    (click)="abrir.emit()"
+  ></button>
+}

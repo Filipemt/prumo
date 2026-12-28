@@ -1,0 +1,107 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--cor-fio);
+  list-style: none;
+}
+
+/* 44 px de toque: a sobra avança pelo respiro do painel. */
+.alca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-height: var(--alvo-toque);
+  margin-inline: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-fraca);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.alca svg {
+  width: 12px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.numero {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 50%;
+  color: var(--cor-apoio);
+  font-size: 11px;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nome {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.resumo {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+.editar {
+  flex: none;
+}
+
+/* Aberta, a moldura contorna a linha, e os campos abaixo do nome ocupam a largura toda. */
+:host(.aberta) {
+  align-items: start;
+  margin: 8px -4px;
+  padding: 14px;
+  border: 1.5px solid var(--cor-destaque);
+  border-radius: var(--raio-botao);
+}
+
+:host(.aberta) .alca,
+:host(.aberta) .numero {
+  margin-top: 26px;
+}
+
+:host(.aberta) .alca {
+  margin-top: 15px;
+}
+
+.campos {
+  display: contents;
+}
+
+:host(.aberta) {
+  flex-wrap: wrap;
+}
+
+:host(.arrastando) {
+  z-index: 1;
+  border: 1.5px solid var(--cor-destaque);
+  border-radius: var(--raio-botao);
+  background: var(--cor-superficie);
+  box-shadow: 0 8px 24px rgb(0 0 0 / var(--opacidade-sombra));
+}
+
+:host(.arrastando) .alca {
+  color: var(--cor-destaque);
+  cursor: grabbing;
+}
