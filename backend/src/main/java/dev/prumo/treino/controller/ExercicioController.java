@@ -1,9 +1,12 @@
 package dev.prumo.treino.controller;
 
 import dev.prumo.treino.dto.ExerciciosResponse;
+import dev.prumo.treino.dto.UltimaCargaResponse;
+import dev.prumo.treino.service.CargaService;
 import dev.prumo.treino.service.ExercicioService;
 import java.security.Principal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,8 +17,17 @@ class ExercicioController {
 
   private final ExercicioService service;
 
-  ExercicioController(ExercicioService service) {
+  private final CargaService cargas;
+
+  ExercicioController(ExercicioService service, CargaService cargas) {
     this.service = service;
+    this.cargas = cargas;
+  }
+
+  @GetMapping("/{id}/ultima-carga")
+  UltimaCargaResponse ultimaCarga(Principal usuario, @PathVariable long id) {
+    long dono = Long.parseLong(usuario.getName());
+    return new UltimaCargaResponse(cargas.ultima(dono, id).orElse(null));
   }
 
   @GetMapping
