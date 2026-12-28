@@ -237,6 +237,42 @@ describe('Lista de tarefas: reordenar', () => {
     expect(ids('diarias')).toEqual([3, 2, 1]);
   });
 
+  it('CA7: se a primeira da fila falha, as seguintes da seção não são enviadas', () => {
+    lista.reordenar('DIARIA', [2, 1, 3]);
+    lista.reordenar('DIARIA', [3, 2, 1]);
+
+    ordens()[0].flush(null, FALHA);
+
+    expect(ordens()).toHaveLength(0);
+    expect(ids('diarias')).toEqual([1, 2, 3]);
+    // Mesmo sem conseguir reler, a tela fica como o servidor.
+    ler().flush(null, FALHA);
+    expect(ids('diarias')).toEqual([1, 2, 3]);
+  });
+
+  it('CA7: a falha numa seção não descarta a ordem na fila da outra', () => {
+    lista.reordenar('DIARIA', [2, 1, 3]);
+    lista.reordenar('AVULSA', [5, 4]);
+
+    ordens()[0].flush(null, FALHA);
+
+    const [avulsas] = ordens();
+    expect(avulsas.request.body).toEqual({ tipo: 'AVULSA', ids: [5, 4] });
+    ler().flush(hoje());
+    avulsas.flush(hoje());
+  });
+
+  it('CA7: depois de uma falha, uma nova troca é enviada', () => {
+    lista.reordenar('DIARIA', [2, 1, 3]);
+    ordens()[0].flush(null, FALHA);
+    ler().flush(hoje());
+
+    lista.reordenar('DIARIA', [3, 1, 2]);
+
+    ordens()[0].flush(hoje());
+    expect(ids('diarias')).toEqual([3, 1, 2]);
+  });
+
   it('com falha, volta à ordem anterior e avisa', () => {
     lista.reordenar('AVULSA', [5, 4]);
     ordens()[0].flush(null, FALHA);
