@@ -1,5 +1,7 @@
 import { Component, input } from '@angular/core';
 
+export type TipoDeEtiqueta = 'ajuste' | 'investimento' | 'receita' | 'vence-hoje' | 'diaria';
+
 /** Componente "Etiqueta" do design. Variante é o "Tipo"; o texto é de quem a usa. */
 @Component({
   selector: 'app-etiqueta',
@@ -8,6 +10,6 @@ import { Component, input } from '@angular/core';
   styleUrl: './etiqueta.css',
 })
 export class Etiqueta {
-  readonly tipo = input.required<'ajuste' | 'investimento' | 'receita'>();
+  readonly tipo = input.required<TipoDeEtiqueta>();
   readonly rotulo = input.required<string>();
 }
