@@ -7,7 +7,7 @@ import java.time.ZoneId;
 /** O dia do Prumo vira em São Paulo, em qualquer área. */
 public final class Calendario {
 
-  private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+  public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
 
   private Calendario() {}
 
