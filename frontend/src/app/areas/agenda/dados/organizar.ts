@@ -38,7 +38,7 @@ export function diasDoEvento(evento: Evento): { primeiro: string; ultimo: string
 }
 
 /** Como no Google: dia inteiro e o que dura 24 h ou mais ficam na faixa de cima. */
-function ehDaFaixa(evento: Evento): boolean {
+export function ehDaFaixa(evento: Evento): boolean {
   const duracao = Date.parse(evento.fim) - Date.parse(evento.inicio);
   return evento.diaInteiro || duracao >= UM_DIA_EM_MINUTOS * 60_000;
 }

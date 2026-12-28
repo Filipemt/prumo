@@ -6,7 +6,7 @@ import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
 import { diaDaSemana } from '@nucleo/formato/datas';
 import type { Evento } from '../../dados/evento';
 import { momento, relogio } from '../../dados/momento';
-import { eventosDoDia } from '../../dados/organizar';
+import { ehDaFaixa, eventosDoDia } from '../../dados/organizar';
 import { numeroDoDia } from '../../dados/periodo';
 
 /** Os eventos do dia tocado no mês do celular. Em hoje, o agora separa o que já começou. */
@@ -36,12 +36,13 @@ export class ListaDoDia {
     if (agora === null) {
       return -1;
     }
-    return this.lista().findIndex(({ diaInteiro, inicio }) => {
-      if (diaInteiro) {
+    return this.lista().findIndex((evento) => {
+      // Os da faixa ficam no topo, fora da linha do tempo, mesmo que comecem mais tarde.
+      if (ehDaFaixa(evento)) {
         return false;
       }
       // Quem começou num dia anterior já passou, seja qual for a hora.
-      const comeco = momento(inicio);
+      const comeco = momento(evento.inicio);
       return comeco.data === this.dia() && comeco.minutos > agora;
     });
   });
