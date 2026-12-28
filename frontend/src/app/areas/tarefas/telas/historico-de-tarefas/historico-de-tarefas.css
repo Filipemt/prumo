@@ -24,9 +24,14 @@ section,
   margin-inline: -4px;
 }
 
-section {
+section[appPainel] {
   gap: 8px;
   min-width: 0;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
 }
 
 app-estado-de-erro,

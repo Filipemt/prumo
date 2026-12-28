@@ -44,6 +44,10 @@
   cursor: default;
 }
 
+:host(.somente-leitura) .titulo {
+  font-weight: 400;
+}
+
 app-etiqueta {
   flex: none;
 }
