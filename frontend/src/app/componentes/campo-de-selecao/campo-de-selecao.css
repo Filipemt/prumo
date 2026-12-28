@@ -1,0 +1,16 @@
+/* A seta é desenhada por cima do fim do campo, que continua recebendo o toque. */
+select {
+  appearance: none;
+  padding: 0 24px 0 0;
+}
+
+app-icone {
+  flex: none;
+  margin-left: -19px;
+  color: var(--cor-apoio);
+  pointer-events: none;
+}
+
+select option {
+  background: var(--cor-superficie);
+}

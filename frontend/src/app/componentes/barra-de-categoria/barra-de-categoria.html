@@ -1,0 +1,10 @@
+<p class="linha">
+  <span class="nome">{{ nome() }}</span>
+  <span class="numeros">
+    <span class="percentual">{{ percentual() }}%</span>
+    <span class="valor">{{ valor() }}</span>
+  </span>
+</p>
+<div class="barra" aria-hidden="true">
+  <div class="preenchimento" [style.width.%]="largura()"></div>
+</div>

@@ -1,6 +1,6 @@
 import { Locator, Page, Route, expect } from '@playwright/test';
-import type { Lancamento } from '../src/app/financas/resumo';
-import { gasto } from '../src/app/testes/resumo';
+import type { Lancamento } from '../src/app/areas/financas/dados/resumo';
+import { gasto } from '../src/app/areas/financas/dados/testes/resumo';
 import { CELULAR, abrirFinancas } from './api-de-lancamentos';
 
 /** `quantos` gastos de dezembro, do mais recente para o mais antigo. */

@@ -1,6 +1,6 @@
 import { Page, Route, expect, test } from '@playwright/test';
-import type { Resumo } from '../src/app/financas/resumo';
-import { RESUMO, lancamento } from '../src/app/testes/resumo';
+import type { Resumo } from '../src/app/areas/financas/dados/resumo';
+import { RESUMO, lancamento } from '../src/app/areas/financas/dados/testes/resumo';
 import { CELULAR, COMPUTADOR, ESTREITA, abrirFinancas, dialogo } from './api-de-lancamentos';
 
 const MAXIMO = 999_999_999_999.99;

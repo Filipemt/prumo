@@ -1,0 +1,9 @@
+.unidade {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+input {
+  font-size: 16px;
+  font-weight: 500;
+}

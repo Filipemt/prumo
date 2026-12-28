@@ -1,0 +1,10 @@
+<p>
+  @if (partes().negativo) {
+    <span class="sinal">−</span>
+  }
+  <span class="moeda">R$</span>
+  <span class="numero"
+    ><span>{{ partes().inteiro }}</span
+    ><span class="centavos">{{ partes().centavos }}</span></span
+  >
+</p>

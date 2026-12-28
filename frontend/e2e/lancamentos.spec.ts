@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { RESUMO, gasto, lancamento } from '../src/app/testes/resumo';
+import { RESUMO, gasto, lancamento } from '../src/app/areas/financas/dados/testes/resumo';
 import {
   CELULAR,
   COMPUTADOR,

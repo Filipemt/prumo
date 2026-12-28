@@ -1,0 +1,33 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  justify-self: stretch;
+  min-height: var(--alvo-toque);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--raio-botao);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+app-icone {
+  width: 14px;
+  height: 14px;
+}
+
+:host([aria-disabled='true']) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:host(.primario) {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+:host(.secundario) {
+  background: var(--cor-botao-secundario);
+  color: var(--cor-sobre-botao-secundario);
+}

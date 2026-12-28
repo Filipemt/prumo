@@ -1,0 +1,66 @@
+:host {
+  list-style: none;
+}
+
+.conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  /* Sem a segunda linha, só o respiro não chega à área de toque. */
+  min-height: var(--alvo-toque);
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+/* O "Fio" do design, entre uma linha e outra. */
+:host(:not(:first-child)) {
+  border-top: 1px solid var(--cor-fio);
+}
+
+.texto {
+  display: grid;
+  /* Sem este mínimo, um valor alto espremia a descrição em vez de descer. */
+  flex: 1 1 10rem;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Como no board "Texto longo": a descrição para na segunda linha. */
+.descricao {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.detalhes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+.valor {
+  flex: none;
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:host(.gasto) .valor {
+  color: var(--cor-perigo);
+}
+
+:host(.receita) .valor {
+  color: var(--cor-sucesso);
+}

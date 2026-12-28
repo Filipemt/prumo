@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import type { Resumo } from '../src/app/financas/resumo';
+import type { Resumo } from '../src/app/areas/financas/dados/resumo';
 import {
   MES_PASSADO,
   MES_SEM_LANCAMENTOS,
@@ -7,7 +7,7 @@ import {
   URL_DO_RESUMO,
   gasto,
   lancamento,
-} from '../src/app/testes/resumo';
+} from '../src/app/areas/financas/dados/testes/resumo';
 import { simularSessao } from './sessao-simulada';
 
 const CELULAR = { width: 390, height: 844 };

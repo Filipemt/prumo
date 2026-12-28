@@ -1,4 +1,4 @@
-import { Aplicacao, USUARIO } from '../testes/montar';
+import { Aplicacao, USUARIO } from '@testes/montar';
 
 async function entrarEm(url: string): Promise<Aplicacao> {
   const app = new Aplicacao();
