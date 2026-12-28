@@ -3,6 +3,7 @@ package dev.prumo.financas;
 import static dev.prumo.conta.FakeGoogle.conta;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.prumo.RelogioDeTeste;
 import dev.prumo.TestcontainersConfiguration;
 import dev.prumo.conta.FakeGoogle;
 import dev.prumo.conta.FakeGoogleConfiguration;

@@ -1,4 +1,4 @@
-package dev.prumo.financas;
+package dev.prumo;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -9,17 +9,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /** Relógio que o teste acerta. O padrão é meio-dia de 22/12/2026 em São Paulo. */
-final class RelogioDeTeste extends Clock {
+public final class RelogioDeTeste extends Clock {
 
-  static final Instant PADRAO = Instant.parse("2026-12-22T15:00:00Z");
+  public static final Instant PADRAO = Instant.parse("2026-12-22T15:00:00Z");
 
   private volatile Instant agora = PADRAO;
 
-  void acertar(String instante) {
+  public void acertar(String instante) {
     agora = Instant.parse(instante);
   }
 
-  void reiniciar() {
+  public void reiniciar() {
     agora = PADRAO;
   }
 
@@ -39,7 +39,7 @@ final class RelogioDeTeste extends Clock {
   }
 
   @TestConfiguration(proxyBeanMethods = false)
-  static class Configuracao {
+  public static class Configuracao {
     @Bean
     @Primary
     RelogioDeTeste relogioDeTeste() {
