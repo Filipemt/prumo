@@ -57,6 +57,20 @@ class UltimaCargaTests extends TesteDeSessao {
   }
 
   @Test
+  @DisplayName("Como peso do corpo, o exercício não mostra última carga, nem hoje nem no treino")
+  void pesoDoCorpoSemUltimaCarga() {
+    treinoComCarga(criar("Treino A", supino()), 70);
+    long b = criar("Treino B", exercicio("Supino", 3, 8, 60, true));
+    escolher(dona, "TERCA", b);
+    relogio.acertar("2026-12-22T16:00:00Z");
+
+    assertThat(ler(dona, HOJE).get("ficha").get("exercicios").get(0).get("ultimaCarga").isNull())
+        .isTrue();
+    iniciado(b);
+    assertThat(linhas(ler(dona, HOJE).get("treinos").get(0))).containsExactly("Supino aberto -/-");
+  }
+
+  @Test
   @DisplayName("Exercício inexistente ou de outra pessoa não tem última carga a consultar")
   void exercicioDeOutroDono() {
     long supino = exercicioId(criar("Treino A", supino()), 1);
