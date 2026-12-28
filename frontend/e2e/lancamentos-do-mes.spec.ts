@@ -202,7 +202,7 @@ test('CA6: carregando, erro com "Tentar de novo" e vazio', async ({ page }) => {
   await expect(page.getByText('Nenhum')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Treino' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino do dia');
   segurar = false;
   await page.goBack();
 
@@ -223,7 +223,7 @@ test('sair da tela com "Carregar mais" em curso não deixa erro nem estado para 
   await carregarMais(page).click();
 
   await page.getByRole('link', { name: 'Treino' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino do dia');
   segurar = false;
   await page.getByRole('link', { name: 'Finanças' }).click();
   await verTodos(page).click();
