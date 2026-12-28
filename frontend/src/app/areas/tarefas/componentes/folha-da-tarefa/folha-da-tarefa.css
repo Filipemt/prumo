@@ -1,0 +1,25 @@
+:host {
+  display: contents;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.acoes button {
+  flex: 1;
+  min-width: 0;
+}
+
+.remover {
+  justify-self: center;
+  min-height: var(--alvo-toque);
+  color: var(--cor-perigo);
+  font-size: 13px;
+}

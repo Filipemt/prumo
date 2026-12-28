@@ -1,0 +1,17 @@
+@for (secao of secoes; track secao.id) {
+  <div appPainel tamanho="da-tela">
+    <app-cabecalho-do-painel
+      icone="tarefas"
+      [titulo]="secao.titulo"
+      [idDoTitulo]="'carregando-' + secao.id"
+    />
+    <div>
+      @for (largura of secao.larguras; track $index) {
+        <div class="linha">
+          <app-esqueleto class="circulo" />
+          <app-esqueleto class="titulo" [style.width.px]="largura" />
+        </div>
+      }
+    </div>
+  </div>
+}

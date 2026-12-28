@@ -1,0 +1,67 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Como em Finanças: o cabeçalho fica abaixo do botão da conta, e os painéis a 16 px da borda. */
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.topo app-cabecalho-de-tela {
+  min-width: 0;
+}
+
+.paineis,
+.falha,
+app-estado-de-erro {
+  margin-inline: -4px;
+}
+
+.paineis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+app-estado-de-erro {
+  align-self: center;
+  width: calc(100% + 8px);
+}
+
+/* A falha de marcar ou de ordenar fica à vista mesmo com a página rolada. */
+.falha {
+  position: sticky;
+  top: 8px;
+  z-index: 16;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 28px;
+  }
+
+  /* No computador quem leva a Hoje é o menu lateral. */
+  .topo a {
+    display: none;
+  }
+
+  .topo {
+    margin-top: 0;
+  }
+
+  .paineis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+    margin-inline: 0;
+  }
+
+  .falha {
+    margin-inline: 0;
+  }
+}

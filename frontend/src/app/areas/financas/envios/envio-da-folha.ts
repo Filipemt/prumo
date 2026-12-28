@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Aviso } from '@componentes/alerta/alerta';
-import { falhaDeGravacao, semCerteza } from './falha-de-gravacao';
+import { falhaDeGravacao, semCerteza } from '@nucleo/envio/falha-de-gravacao';
 import { LancamentosApi } from '../dados/lancamentos-api';
 
 interface Envio<Resposta, Campo extends string> {

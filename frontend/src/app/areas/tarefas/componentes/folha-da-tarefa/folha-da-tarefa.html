@@ -1,0 +1,64 @@
+<app-folha-inferior [titulo]="cabecalho().titulo" [texto]="cabecalho().texto" (fechar)="sair()">
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  @if (sumiu()) {
+    <div class="acoes">
+      <button appBotao type="button" class="fechar" (click)="fechada.emit(false)">Fechar</button>
+    </div>
+  } @else if (confirmando()) {
+    <div class="acoes">
+      <button appBotao variante="contorno" type="button" class="voltar" (click)="voltar()">
+        Voltar
+      </button>
+      <button
+        appBotao
+        variante="primario"
+        type="button"
+        class="confirmar"
+        aria-describedby="folha-texto"
+        [attr.aria-disabled]="enviando() ? 'true' : null"
+        (click)="remover()"
+      >
+        {{ enviando() ? 'Removendo…' : 'Remover' }}
+      </button>
+    </div>
+  } @else {
+    <form novalidate (submit)="salvar($event)">
+      <app-campo-de-texto
+        rotulo="Título"
+        nome="titulo"
+        [multilinha]="true"
+        [focoInicial]="true"
+        [(valor)]="titulo"
+        [erro]="erros().titulo"
+      />
+      @if (tarefa().tipo === 'AVULSA') {
+        <app-campo-de-texto
+          rotulo="Prazo (opcional)"
+          nome="prazo"
+          tipo="date"
+          [primeiraData]="dia()"
+          [(valor)]="prazo"
+          [erro]="erros().prazo"
+        />
+      }
+      <div class="acoes">
+        <button appBotao variante="contorno" type="button" (click)="fechada.emit(false)">
+          Cancelar
+        </button>
+        <button
+          appBotao
+          variante="primario"
+          type="submit"
+          [attr.aria-disabled]="enviando() ? 'true' : null"
+        >
+          {{ enviando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+      <button appLink icone="nenhum" type="button" class="remover" (click)="pedirRemocao()">
+        Remover tarefa
+      </button>
+    </form>
+  }
+</app-folha-inferior>
