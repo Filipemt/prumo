@@ -15,3 +15,13 @@ export function saudacao(instante: Date): string {
   }
   return hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
 }
+
+/**
+ * Saudação com o primeiro nome da conta. Quando o Google não manda o nome, o backend grava o
+ * e-mail no lugar; aí a saudação sai sem ele.
+ */
+export function saudacaoComNome(instante: Date, nome = ''): string {
+  const [primeiro] = nome.trim().split(/\s+/);
+  const vocativo = primeiro && !primeiro.includes('@') ? `, ${primeiro}` : '';
+  return `${saudacao(instante)}${vocativo}.`;
+}

@@ -33,7 +33,7 @@ test.describe('com o aparelho em outro fuso', () => {
     await abrirHoje(page);
 
     await expect(page.getByText('terça-feira, 22 de dezembro')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Boa noite.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Boa noite, Usuário.');
   });
 });
 

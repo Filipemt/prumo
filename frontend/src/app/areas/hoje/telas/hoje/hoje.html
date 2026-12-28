@@ -1,4 +1,4 @@
-<app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo">
+<app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo()">
   <div class="acoes">
     @if (lista.estado() === 'carregando') {
       <app-esqueleto class="progresso" />
