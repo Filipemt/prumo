@@ -27,7 +27,7 @@ export interface Barra {
 }
 
 /** Primeiro e último dia ocupados. Terminar à meia-noite não ocupa o dia seguinte. */
-function diasDoEvento(evento: Evento): { primeiro: string; ultimo: string } {
+export function diasDoEvento(evento: Evento): { primeiro: string; ultimo: string } {
   if (evento.diaInteiro) {
     return { primeiro: evento.inicio, ultimo: evento.fim };
   }
@@ -54,8 +54,11 @@ export function eventosDoDia(eventos: Evento[], data: string): Evento[] {
   return eventos.filter((evento) => ocupa(evento, data)).sort((a, b) => ordem(a) - ordem(b));
 }
 
-const fimNaGrade = ({ inicio, fim }: { inicio: number; fim: number }) =>
-  Math.max(fim, inicio + MINUTOS_MINIMOS);
+/** Onde o bloco é desenhado: o que começa perto da meia-noite sobe para caber no dia. */
+export function naGrade({ inicio, fim }: { inicio: number; fim: number }) {
+  const topo = Math.min(inicio, UM_DIA_EM_MINUTOS - MINUTOS_MINIMOS);
+  return { topo, base: Math.max(fim, topo + MINUTOS_MINIMOS) };
+}
 
 /** Os com horário de um dia; os que se cruzam dividem a largura. */
 export function horariosDoDia(eventos: Evento[], data: string): HorarioNoDia[] {
@@ -79,14 +82,15 @@ export function horariosDoDia(eventos: Evento[], data: string): HorarioNoDia[] {
   let livres: number[] = [];
   const fechar = () => grupo.forEach((item) => (item.colunas = livres.length));
   for (const item of doDia) {
-    if (livres.every((livre) => livre <= item.inicio)) {
+    const { topo, base } = naGrade(item);
+    if (livres.every((livre) => livre <= topo)) {
       fechar();
       grupo = [];
       livres = [];
     }
-    const vaga = livres.findIndex((livre) => livre <= item.inicio);
+    const vaga = livres.findIndex((livre) => livre <= topo);
     item.coluna = vaga === -1 ? livres.length : vaga;
-    livres[item.coluna] = fimNaGrade(item);
+    livres[item.coluna] = base;
     grupo.push(item);
   }
   fechar();

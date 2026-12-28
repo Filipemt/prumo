@@ -3,7 +3,7 @@ import { Evento as EventoNaTela } from '@componentes/evento/evento';
 import { diaDaSemana } from '@nucleo/formato/datas';
 import type { Evento } from '../../dados/evento';
 import { relogio } from '../../dados/momento';
-import { HorarioNoDia, MINUTOS_MINIMOS, faixas, horariosDoDia } from '../../dados/organizar';
+import { HorarioNoDia, faixas, horariosDoDia, naGrade } from '../../dados/organizar';
 import { nomeDoDia, numeroDoDia } from '../../dados/periodo';
 
 /** As horas que sempre aparecem; um evento fora delas estica a grade. */
@@ -60,13 +60,12 @@ export class GradeDeHoras {
   });
   protected readonly textoDoAgora = computed(() => relogio(this.agora()));
 
-  protected estilo({ inicio, fim, coluna, colunas }: HorarioNoDia) {
-    const { ultima } = this.limites();
-    const topo = Math.min(inicio, ultima * 60 - MINUTOS_MINIMOS);
-    const duracao = Math.max(fim - inicio, MINUTOS_MINIMOS);
+  protected estilo(horario: HorarioNoDia) {
+    const { topo, base } = naGrade(horario);
+    const { coluna, colunas } = horario;
     return {
       top: `${this.posicao(topo)}%`,
-      height: `${this.posicao(topo + duracao) - this.posicao(topo)}%`,
+      height: `${this.posicao(base) - this.posicao(topo)}%`,
       left: `${(coluna / colunas) * 100}%`,
       width: `${100 / colunas}%`,
     };

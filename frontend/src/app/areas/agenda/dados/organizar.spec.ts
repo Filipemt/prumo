@@ -45,6 +45,25 @@ describe('Organização dos eventos', () => {
     expect(horariosDoDia(SEMANA, '2026-12-26')).toMatchObject([{ inicio: 0, fim: 120 }]);
   });
 
+  it('CA4: no fim do dia, quem é desenhado sobre o outro divide a largura com ele', () => {
+    const lista = [
+      evento({
+        id: 'a',
+        titulo: 'A',
+        inicio: no('2026-12-21', '23:00'),
+        fim: no('2026-12-21', '23:40'),
+      }),
+      evento({
+        id: 'b',
+        titulo: 'B',
+        inicio: no('2026-12-21', '23:45'),
+        fim: no('2026-12-21', '23:59'),
+      }),
+    ];
+
+    expect(horariosDoDia(lista, '2026-12-21').map((item) => item.colunas)).toEqual([2, 2]);
+  });
+
   it('o que termina à meia-noite não ocupa o dia seguinte', () => {
     const festa = evento({
       id: 'festa',
