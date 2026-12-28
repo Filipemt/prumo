@@ -1,0 +1,35 @@
+/* A seta é desenhada por cima do fim do campo, que continua recebendo o toque. */
+select {
+  appearance: none;
+  padding: 0 24px 0 0;
+}
+
+app-icone {
+  flex: none;
+  margin-left: -19px;
+  color: var(--cor-apoio);
+  pointer-events: none;
+}
+
+select option {
+  background: var(--cor-superficie);
+}
+
+.data {
+  display: grid;
+  position: relative;
+  flex: 1;
+  align-content: center;
+  min-width: 0;
+  min-height: 42px;
+  padding-right: 24px;
+  font-size: 14px;
+}
+
+/* A data fica por cima do texto, invisível: é ela que recebe o toque e o teclado. */
+.data input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

@@ -1,0 +1,8 @@
+<button type="button" (click)="escolher.emit()">
+  <span class="selo"><app-icone [nome]="icone()" /></span>
+  <span class="texto">
+    <span class="titulo">{{ titulo() }}</span>
+    <span class="descricao">{{ descricao() }}</span>
+  </span>
+  <app-icone class="seguir" nome="chevron-direita" />
+</button>

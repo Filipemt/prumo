@@ -1,0 +1,76 @@
+<div class="topo">
+  <a appBotaoIcone icone="chevron-esquerda" routerLink="/tarefas" aria-label="Voltar a Tarefas"></a>
+  <app-cabecalho-de-tela rotulo="Tarefas" titulo="Histórico" />
+</div>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@switch (historico.estado()) {
+  @case ('carregando') {
+    <app-carregando-historico />
+  }
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar o histórico"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="tentarDeNovo()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('vazio') {
+    <app-estado-vazio
+      icone="tarefas"
+      titulo="Nada concluído ainda"
+      texto="As tarefas que você marcar como feitas aparecem aqui, separadas por dia."
+    />
+  }
+  @default {
+    @for (dia of dias(); track dia.dia) {
+      <section appPainel tamanho="da-tela" tabindex="-1" [attr.aria-labelledby]="'dia-' + dia.dia">
+        <app-cabecalho-do-painel
+          icone="agenda"
+          [titulo]="dia.titulo"
+          [idDoTitulo]="'dia-' + dia.dia"
+          direita="texto"
+          [texto]="dia.feitas"
+        />
+        <ul>
+          @for (tarefa of dia.tarefas; track tarefa.id) {
+            <li
+              appLinhaDeTarefa
+              [titulo]="tarefa.titulo"
+              [concluida]="true"
+              [somenteLeitura]="true"
+              [etiqueta]="etiquetas[tarefa.tipo]"
+            ></li>
+          }
+        </ul>
+      </section>
+    }
+    @if (historico.temMais()) {
+      <div class="mais">
+        @if (historico.falhouMais()) {
+          <app-alerta
+            titulo="Não foi possível carregar os dias anteriores."
+            texto="Verifique a conexão e tente de novo."
+          />
+        }
+        <button
+          appBotao
+          variante="contorno"
+          type="button"
+          [attr.aria-disabled]="historico.carregandoMais() ? 'true' : null"
+          (click)="carregarMais()"
+        >
+          {{
+            historico.carregandoMais()
+              ? 'Carregando…'
+              : historico.falhouMais()
+                ? 'Tentar de novo'
+                : 'Ver dias anteriores'
+          }}
+        </button>
+      </div>
+    }
+  }
+}

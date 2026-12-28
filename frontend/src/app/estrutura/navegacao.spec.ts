@@ -1,4 +1,4 @@
-import { Aplicacao, USUARIO } from '../testes/montar';
+import { Aplicacao, USUARIO } from '@testes/montar';
 
 async function entrarEm(url: string): Promise<Aplicacao> {
   const app = new Aplicacao();
@@ -37,7 +37,8 @@ describe('Navegação', () => {
     expect(itens).toEqual(['Hoje', 'Finanças', 'Adicionar', 'Treino', 'Agenda']);
   });
 
-  for (const url of ['/', '/treino', '/tarefas', '/agenda']) {
+  // Em `/` ele abre o Adicionar de Hoje, coberto em `adicionar-de-hoje.spec.ts`.
+  for (const url of ['/treino', '/tarefas', '/agenda']) {
     it(`em ${url}, o "+" da barra continua sem ação`, async () => {
       const app = await entrarEm(url);
       const botao = app.elemento('app-barra-inferior button')!;

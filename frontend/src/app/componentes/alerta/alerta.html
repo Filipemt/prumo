@@ -1,0 +1,18 @@
+<app-icone nome="erro" />
+<div>
+  <div class="partes">
+    @if (lista(); as linhas) {
+      <ul class="titulo">
+        @for (linha of linhas; track $index) {
+          <li>{{ linha }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="titulo">{{ titulo() }}</p>
+    }
+    @if (texto()) {
+      <p class="texto">{{ texto() }}</p>
+    }
+  </div>
+  <ng-content />
+</div>

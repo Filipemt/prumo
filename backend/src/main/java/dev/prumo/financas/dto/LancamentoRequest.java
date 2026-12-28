@@ -1,5 +1,6 @@
 package dev.prumo.financas.dto;
 
+import dev.prumo.comum.DataIsoDeserializer;
 import dev.prumo.financas.model.DadosDoLancamento;
 import dev.prumo.financas.model.TipoLancamento;
 import jakarta.validation.constraints.NotNull;

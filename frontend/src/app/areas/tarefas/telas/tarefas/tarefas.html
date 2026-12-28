@@ -1,0 +1,37 @@
+<div class="topo">
+  <a appBotaoIcone icone="chevron-esquerda" routerLink="/" aria-label="Voltar a Hoje"></a>
+  <app-cabecalho-de-tela [rotulo]="data()" titulo="Tarefas">
+    <a appLink class="historico" routerLink="/tarefas/historico">Histórico</a>
+  </app-cabecalho-de-tela>
+</div>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@if (lista.falha(); as falha) {
+  <app-alerta class="falha" [titulo]="falha.titulo" [texto]="falha.texto" />
+}
+@switch (lista.estado()) {
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar suas tarefas"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="lista.carregar()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('carregando') {
+    <div class="paineis">
+      <app-carregando-tarefas />
+    </div>
+  }
+  @default {
+    <div class="paineis">
+      @for (tipo of tipos; track tipo) {
+        <app-secao-de-tarefas [tipo]="tipo" (editar)="editando.set($event)" />
+      }
+    </div>
+  }
+}
+@if (editando(); as editando) {
+  <app-folha-da-tarefa [tarefa]="editando.tarefa" (fechada)="fechar($event)" />
+}

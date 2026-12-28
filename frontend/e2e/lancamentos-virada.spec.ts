@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import { RESUMO, URL_DO_RESUMO } from '../src/app/testes/resumo';
+import { RESUMO, URL_DO_RESUMO } from '../src/app/areas/financas/dados/testes/resumo';
 import { abrirComMes, linhas, muitos, verTodos } from './api-da-lista';
 
 const DEPOIS_DA_VIRADA = new Date('2027-01-01T09:00:00-03:00');

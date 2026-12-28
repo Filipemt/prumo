@@ -1,0 +1,30 @@
+<button
+  type="button"
+  class="alca"
+  [attr.aria-label]="'Mover “' + titulo() + '” com as setas para cima e para baixo'"
+  (pointerdown)="pegar.emit($event)"
+  (keydown)="teclar($event)"
+  (contextmenu)="$event.preventDefault()"
+>
+  <svg viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+    @for (y of [3.5, 8.5, 13.5]; track y) {
+      <circle cx="3.5" [attr.cy]="y" r="1.5" />
+      <circle cx="8.5" [attr.cy]="y" r="1.5" />
+    }
+  </svg>
+</button>
+<label class="marcar">
+  <input appCheckbox [checked]="concluida()" (click)="marcar($event)" />
+  <span class="titulo">{{ titulo() }}</span>
+</label>
+@if (etiqueta(); as etiqueta) {
+  <app-etiqueta [tipo]="etiqueta.tipo" [rotulo]="etiqueta.rotulo" />
+}
+<button
+  appBotaoIcone
+  icone="lapis"
+  type="button"
+  class="editar"
+  [attr.aria-label]="'Editar “' + titulo() + '”'"
+  (click)="editar.emit($any($event.currentTarget))"
+></button>

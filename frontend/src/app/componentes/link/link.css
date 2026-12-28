@@ -1,0 +1,22 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-destaque-valor);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:host(.inicio) {
+  gap: 6px;
+  font-size: 13px;
+}
+
+:host(.inicio) app-icone {
+  width: 14px;
+  height: 14px;
+}

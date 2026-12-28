@@ -1,6 +1,6 @@
 package dev.prumo.financas.controller;
 
-import dev.prumo.financas.service.CamposInvalidosException;
+import dev.prumo.comum.CamposInvalidosException;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;

@@ -1,0 +1,38 @@
+:host {
+  display: flex;
+  /* Em coluna estreita a ação desce em vez de espremer o título. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+
+app-icone {
+  color: var(--cor-destaque);
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+a,
+button,
+.texto {
+  margin-left: auto;
+}
+
+/* 44 px de toque sem mudar o desenho; posicionado para ficar acima do conteúdo vizinho. */
+a,
+button {
+  display: inline-flex;
+  position: relative;
+  min-height: var(--alvo-toque);
+  margin-block: -12px;
+  white-space: nowrap;
+}
+
+.texto {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}

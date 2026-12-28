@@ -1,0 +1,7 @@
+<label class="rotulo" [for]="para()">{{ rotulo() }}</label>
+<div class="caixa" [class.invalida]="erro()">
+  <ng-content />
+</div>
+@if (erro()) {
+  <p class="erro" [id]="para() + '-erro'">{{ erro() }}</p>
+}

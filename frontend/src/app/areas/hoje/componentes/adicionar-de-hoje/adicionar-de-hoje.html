@@ -1,0 +1,35 @@
+<p class="so-leitor" aria-live="polite" aria-atomic="true">{{ anuncio() }}</p>
+@switch (aberta()?.folha) {
+  @case ('escolha') {
+    <app-folha-inferior titulo="Adicionar" texto="O que você quer registrar?" (fechar)="fechar()">
+      <div class="opcoes">
+        <app-opcao-de-adicionar
+          icone="gasto"
+          titulo="Gasto"
+          descricao="Lançar um valor que saiu"
+          (escolher)="escolher('gasto')"
+        />
+        <app-opcao-de-adicionar
+          icone="tarefas"
+          titulo="Tarefa"
+          descricao="Diária ou avulsa"
+          (escolher)="escolher('tarefa')"
+        />
+      </div>
+    </app-folha-inferior>
+  }
+  @case ('gasto') {
+    <app-formulario-do-lancamento
+      [lancamento]="null"
+      (gravado)="gravacao = $event"
+      (fechado)="fechar()"
+    />
+  }
+  @case ('tarefa') {
+    <app-formulario-da-tarefa (gravado)="gravacao = 'Tarefa salva'" (fechado)="fechar()" />
+  }
+  @default {
+    <!-- Com um formulário aberto, o aviso é o da folha: aqui ficaria atrás dela. -->
+    <app-envios-falhos (dispensado)="semOrigem.emit()" />
+  }
+}

@@ -1,0 +1,51 @@
+<app-folha-inferior titulo="Nova tarefa" (fechar)="sair()">
+  <form novalidate (submit)="salvar($event)">
+    <fieldset [disabled]="enviando()">
+      <app-seletor-de-tipo-de-tarefa [(valor)]="tipo" />
+      <app-campo-de-texto
+        rotulo="Título"
+        nome="titulo"
+        [multilinha]="true"
+        [focoInicial]="true"
+        [(valor)]="titulo"
+        [erro]="erros().titulo"
+        (valorChange)="erros.set({ prazo: erros().prazo })"
+      />
+      @if (tipo() === 'AVULSA') {
+        <app-campo-de-selecao
+          tipo="data"
+          rotulo="Prazo (opcional)"
+          nome="prazo"
+          semEscolha="Sem prazo"
+          [primeiraData]="lista.dia()"
+          [(valor)]="prazo"
+          [erro]="erros().prazo"
+          (valorChange)="erros.set({ titulo: erros().titulo })"
+        />
+      }
+    </fieldset>
+    @if (aviso(); as aviso) {
+      <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+    }
+    <div class="acoes">
+      <button
+        appBotao
+        type="button"
+        variante="contorno"
+        [attr.aria-disabled]="enviando() ? 'true' : null"
+        (click)="sair()"
+      >
+        Cancelar
+      </button>
+      <button
+        appBotao
+        type="submit"
+        variante="primario"
+        class="salvar"
+        [attr.aria-disabled]="enviando() ? 'true' : null"
+      >
+        {{ enviando() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  </form>
+</app-folha-inferior>

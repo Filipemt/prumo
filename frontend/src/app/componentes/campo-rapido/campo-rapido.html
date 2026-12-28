@@ -1,0 +1,49 @@
+<form novalidate (submit)="submeter($event)">
+  <div class="linha">
+    <div class="caixa" [class.invalida]="erroDoTitulo()">
+      @if (!valor()) {
+        <app-icone nome="adicionar" />
+      }
+      <input
+        #titulo
+        type="text"
+        name="titulo"
+        placeholder="Nova tarefa"
+        autocomplete="off"
+        enterkeyhint="done"
+        [value]="valor()"
+        [readOnly]="enviando()"
+        [attr.aria-label]="rotulo()"
+        [attr.aria-invalid]="erroDoTitulo() ? 'true' : null"
+        [attr.aria-describedby]="erroDoTitulo() ? id + '-titulo' : null"
+        (input)="digitar($event)"
+      />
+    </div>
+    @if (comPrazo()) {
+      <div class="prazo" [class.invalida]="erroDoPrazo()">
+        <app-icone nome="agenda" />
+        <span aria-hidden="true">{{ rotuloDoPrazo() }}</span>
+        <input
+          type="date"
+          name="prazo"
+          aria-label="Prazo (opcional)"
+          [attr.min]="primeiroDia()"
+          [value]="prazo()"
+          [readOnly]="enviando()"
+          [attr.aria-invalid]="erroDoPrazo() ? 'true' : null"
+          [attr.aria-describedby]="erroDoPrazo() ? id + '-prazo' : null"
+          (change)="escolher($event)"
+          (input)="escolher($event)"
+          (click)="abrirSeletor($event)"
+        />
+      </div>
+    }
+  </div>
+  <button type="submit" class="so-leitor" tabindex="-1">Adicionar</button>
+  @if (erroDoTitulo(); as mensagem) {
+    <p appErroDeCampo [id]="id + '-titulo'" [mensagem]="mensagem" role="alert"></p>
+  }
+  @if (erroDoPrazo(); as mensagem) {
+    <p appErroDeCampo [id]="id + '-prazo'" [mensagem]="mensagem" role="alert"></p>
+  }
+</form>

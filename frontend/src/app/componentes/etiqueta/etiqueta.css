@@ -1,0 +1,28 @@
+:host {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:host(.ajuste) {
+  background: var(--cor-esqueleto);
+  color: var(--cor-apoio);
+}
+
+:host(.investimento),
+:host(.diaria) {
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+}
+
+:host(.receita) {
+  background: var(--cor-sucesso-suave);
+  color: var(--cor-sucesso);
+}
+
+:host(.vence-hoje) {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}

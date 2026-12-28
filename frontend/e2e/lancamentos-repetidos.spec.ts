@@ -1,6 +1,6 @@
 import { Page, Request, Route, expect, test } from '@playwright/test';
-import type { Resumo } from '../src/app/financas/resumo';
-import { RESUMO, URL_DO_RESUMO, gasto } from '../src/app/testes/resumo';
+import type { Resumo } from '../src/app/areas/financas/dados/resumo';
+import { RESUMO, URL_DO_RESUMO, gasto } from '../src/app/areas/financas/dados/testes/resumo';
 import {
   abrirFinancas,
   comLancamentos,

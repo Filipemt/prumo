@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
-import { Usuario } from '../sessao/usuario';
+import { Usuario } from '@nucleo/sessao/usuario';
 
 export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
 
