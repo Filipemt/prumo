@@ -322,4 +322,24 @@ class SeguintesDaSerieTests extends TesteDeEventos {
     assertThat(comeco(enviado().get("start"))).isEqualTo("2027-01-11T09:00");
     assertThat(comeco(enviado().get("end"))).isEqualTo("2027-01-11T" + esperado + ":00");
   }
+
+  @ParameterizedTest(name = "movida para {0}, enviado {1}: série em {2}")
+  @CsvSource({
+    "2027-01-13T09:00, 2027-01-11T11:00, 2027-01-04T11:00",
+    "2027-01-11T15:00, 2027-01-12T15:00, 2027-01-05T09:00",
+    "2027-01-13T09:00, 2027-01-13T11:00, 2027-01-04T11:00"
+  })
+  @DisplayName("Todos: a série recebe só o que o dono mudou na ocorrência movida")
+  void movidaComTodos(String movida, String enviadoPeloDono, String serieEsperada) {
+    var hora = Integer.parseInt(enviadoPeloDono.substring(11, 13));
+    var fim = enviadoPeloDono.substring(0, 11) + (hora + 1) + ":00";
+    var fimMovido =
+        movida.substring(0, 11) + (Integer.parseInt(movida.substring(11, 13)) + 1) + ":00";
+    mover("s_2027-01-11", movida, fimMovido);
+
+    ok(editar("s_2027-01-11?alcance=TODOS", em(enviadoPeloDono, fim)));
+
+    assertThat(comeco(calendario.achar("s").get("start"))).isEqualTo(serieEsperada);
+    assertThat(calendario.escritas()).hasSize(1);
+  }
 }

@@ -88,15 +88,18 @@ final class EscritaDeSerie {
     var corpo = CorpoDoEvento.de(dados);
     Horario antes = HorariosDaSerie.de(serie);
     Horario depois = antes;
-    // Devolver a movida ao lugar é mudar só ela: a série já está certa.
-    boolean voltou =
-        alvo.recurringEventId() != null
-            && movida()
-            && dados.horario().equals(HorariosDaSerie.lugar(serie, alvo));
-    if (mantido(dados) || voltou) {
+    // Como em este e os seguintes, a série recebe só o que o dono mudou na escolhida.
+    if (!mantido(dados)) {
+      Horario atualDaEscolhida = HorariosDaSerie.de(alvo);
+      Horario lugar =
+          alvo.recurringEventId() == null ? atualDaEscolhida : HorariosDaSerie.lugar(serie, alvo);
+      depois =
+          HorariosDaSerie.deslocada(
+              antes, lugar, HorariosDaSerie.comMudancas(lugar, atualDaEscolhida, dados.horario()));
+    }
+    if (depois.equals(antes)) {
       corpo.keySet().removeAll(List.of("start", "end"));
     } else {
-      depois = HorariosDaSerie.deslocada(antes, HorariosDaSerie.de(alvo), dados.horario());
       corpo.horario(depois);
     }
     List<String> regras =
@@ -108,7 +111,13 @@ final class EscritaDeSerie {
     }
     Repeticao repeticao = mudou ? dados.repeticao() : atual;
     EventoDoGoogle gravado = agenda.alterar(serie.id(), corpo);
-    if (voltou && repeticao != Repeticao.NAO_REPETE) {
+    // Série parada e escolhida movida: o que o dono mudou é só dela (devolvê-la ao lugar).
+    boolean soAEscolhida =
+        alvo.recurringEventId() != null
+            && !mantido(dados)
+            && !corpo.containsKey("start")
+            && !corpo.containsKey("recurrence");
+    if (soAEscolhida) {
       gravado = agenda.alterar(alvo.id(), CorpoDoEvento.de(dados));
     }
     return TraducaoDeEventos.traduzir(gravado, repeticao);
