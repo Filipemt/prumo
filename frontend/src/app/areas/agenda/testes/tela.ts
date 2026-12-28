@@ -11,12 +11,17 @@ export const DA_SEMANA = `${URL_DOS_EVENTOS}?inicio=2026-12-20&fim=2026-12-26`;
 interface Opcoes {
   computador?: boolean;
   url?: string;
+  /** Para os testes em que o tempo passa. */
+  relogio?: () => Date;
 }
 
+const DOMINGO_DE_MANHA = () => new Date('2026-12-20T13:40:00Z');
+
 /** A tela da Agenda no domingo, 20/12/2026, às 10:40 de São Paulo. */
-export async function abrirAgenda({ computador = true, url = '/agenda' }: Opcoes = {}) {
+export async function abrirAgenda(opcoes: Opcoes = {}) {
+  const { computador = true, url = '/agenda', relogio = DOMINGO_DE_MANHA } = opcoes;
   const app = new Aplicacao([
-    { provide: RELOGIO, useValue: () => new Date('2026-12-20T13:40:00Z') },
+    { provide: RELOGIO, useValue: relogio },
     { provide: TELA_DE_COMPUTADOR, useValue: signal(computador) },
   ]);
   app.abrir(url);

@@ -20,6 +20,9 @@ describe('Agenda: conexão', () => {
       await responderSituacao(app, situacao);
 
       expect(conectar(app)?.textContent?.trim()).toBe('Conectar Google Agenda');
+      expect(app.elemento('app-conectar-agenda h2')?.textContent).toBe(
+        situacao === 'RECONECTAR' ? 'Reconecte sua agenda' : 'Conecte sua agenda',
+      );
       expect(app.elemento('app-seletor-de-visao')).toBeNull();
       app.http.expectNone((pedido) => pedido.url.startsWith(URL_DOS_EVENTOS));
     });
@@ -35,6 +38,8 @@ describe('Agenda: conexão', () => {
 
       expect(conectar(app)).not.toBeNull();
       expect(app.elemento('app-estado-de-erro')).toBeNull();
+      expect(app.elemento('app-seletor-de-visao')).toBeNull();
+      expect(app.elemento('app-troca-de-mes')).toBeNull();
     });
   }
 
