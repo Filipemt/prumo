@@ -11,12 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
-/** Leitura do calendário principal na API do Google Agenda. */
+/** O calendário principal na API do Google Agenda. */
 @Component
 class GoogleCalendario {
 
@@ -27,6 +28,9 @@ class GoogleCalendario {
 
   /** Impede que uma paginação que não acaba prenda a requisição. */
   private static final int MAXIMO_DE_PAGINAS = 50;
+
+  /** Quem foi convidado é avisado do que mudou. */
+  private static final String AVISAR = "sendUpdates=all";
 
   private final RestClient http;
 
@@ -72,6 +76,17 @@ class GoogleCalendario {
     } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Gone e) {
       return Optional.empty();
     }
+  }
+
+  EventoDoGoogle inserir(String token, CorpoDoEvento corpo) {
+    // Sem os dois últimos, o Google descartaria o Meet e os anexos copiados.
+    return http.post()
+        .uri(EVENTOS + "?" + AVISAR + "&conferenceDataVersion=1&supportsAttachments=true")
+        .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(corpo)
+        .retrieve()
+        .body(EventoDoGoogle.class);
   }
 
   private Pagina pagina(

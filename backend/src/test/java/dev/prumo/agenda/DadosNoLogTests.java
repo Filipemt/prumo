@@ -7,11 +7,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.logging.LogLevel;
 import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -92,5 +95,47 @@ class DadosNoLogTests extends TesteDeEventos {
 
     assertThat(saida).contains("status: 500").doesNotContain("segredo\"");
     semDados(saida);
+  }
+
+  @Test
+  @DisplayName("Em DEBUG a criação não escreve o token nem os dados do evento")
+  void criacao(CapturedOutput saida) {
+    assertThat(criar(sigiloso()).statusCode()).isEqualTo(201);
+
+    assertThat(saida).contains("DefaultRestClient", "Writing [");
+    semDados(saida);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "{\"titulo\":\"Titulo sigiloso\",\"cor\":\"Local sigiloso\",\"inicio\":\"Pauta sigilosa\"}",
+        "{\"titulo\":\"A\",\"diaInteiro\":\"Pauta sigilosa\"}",
+        "{\"titulo\":{\"x\":\"Titulo sigiloso\"}}",
+        "{\"titulo\":\"Titulo sigiloso\",\"local\":Local sigiloso}",
+        "[\"Titulo sigiloso\"]"
+      })
+  @DisplayName("Em DEBUG o pedido recusado não vai para o log")
+  void pedidoRecusado(String corpo, CapturedOutput saida) {
+    assertThat(navegador().post(ROTA, corpo).statusCode()).isEqualTo(400);
+
+    semDados(saida);
+  }
+
+  @Test
+  @DisplayName("Em DEBUG a falha do Google na escrita não escreve o corpo")
+  void falhaNaEscrita(CapturedOutput saida) {
+    calendario.metodoQueFalha = "POST";
+    calendario.statusDaFalha = 500;
+
+    assertThat(criar(sigiloso()).statusCode()).isEqualTo(503);
+
+    assertThat(saida).contains("status: 500");
+    semDados(saida);
+  }
+
+  private static Map<String, Object> sigiloso() {
+    return pedido(
+        "titulo", "Titulo sigiloso", "local", "Local sigiloso", "descricao", "Pauta sigilosa");
   }
 }
