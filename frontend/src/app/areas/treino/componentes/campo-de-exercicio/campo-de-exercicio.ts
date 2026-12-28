@@ -11,7 +11,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Campo } from '@componentes/campo/campo';
 import { MolduraDoCampo } from '@componentes/moldura-do-campo/moldura-do-campo';
 import { SugestoesDeExercicio } from '@componentes/sugestoes-de-exercicio/sugestoes-de-exercicio';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, map, of, startWith, switchMap, timer } from 'rxjs';
 import { TreinoApi } from '../../dados/treino-api';
 
 /** `nomes` é `null` enquanto a consulta não respondeu, ou se ela falhou. */
@@ -19,6 +19,9 @@ interface Consulta {
   nomes: string[] | null;
   falhou: boolean;
 }
+
+/** Uma pausa na digitação antes de consultar. */
+const ESPERA = 200;
 
 const SEM_RESPOSTA: Consulta = { nomes: null, falhou: false };
 const mesmo = (a: string, b: string) =>
@@ -39,7 +42,8 @@ export class CampoDeExercicio extends Campo {
       // Cada letra cancela a consulta anterior.
       switchMap((trecho) =>
         trecho
-          ? this.api.exercicios(trecho).pipe(
+          ? timer(ESPERA).pipe(
+              switchMap(() => this.api.exercicios(trecho)),
               map((nomes): Consulta => ({ nomes, falhou: false })),
               catchError(() => of({ nomes: null, falhou: true })),
               startWith(SEM_RESPOSTA),
