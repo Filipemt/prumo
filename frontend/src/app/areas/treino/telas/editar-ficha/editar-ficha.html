@@ -1,0 +1,237 @@
+<form novalidate (submit)="salvar($event)">
+  <div class="topo">
+    <a
+      appBotaoIcone
+      icone="chevron-esquerda"
+      [routerLink]="salvando() ? null : '/treino/fichas'"
+      [desativado]="salvando()"
+      aria-label="Voltar a Fichas"
+    ></a>
+    <app-cabecalho-de-tela
+      [rotulo]="id() ? 'Editar ficha' : 'Treino'"
+      [titulo]="id() ? nomeGravado() || 'Ficha' : 'Nova ficha'"
+    />
+  </div>
+  <p class="so-leitor" role="status">
+    {{ estado() === 'carregando' ? 'Carregando ficha' : anuncio() }}
+  </p>
+
+  @switch (estado()) {
+    @case ('erro') {
+      <app-estado-de-erro
+        titulo="Não foi possível carregar a ficha"
+        texto="Verifique a conexão e tente de novo."
+      >
+        <button appBotao type="button" icone="tentar-de-novo" (click)="carregar()">
+          Tentar de novo
+        </button>
+      </app-estado-de-erro>
+    }
+    @case ('sumiu') {
+      <app-estado-de-erro titulo="Ficha não encontrada" texto="Ela pode ter sido excluída.">
+        <a appLink routerLink="/treino/fichas">Ver fichas</a>
+      </app-estado-de-erro>
+    }
+    @case ('carregando') {
+      <div appPainel tamanho="da-tela" class="exercicios">
+        @for (linha of [1, 2, 3, 4]; track linha) {
+          <app-esqueleto class="esqueleto" />
+        }
+      </div>
+    }
+    @default {
+      @if (aviso(); as aviso) {
+        <app-alerta class="falha" [titulo]="aviso.titulo" [texto]="aviso.texto" />
+      }
+      <section
+        appPainel
+        tamanho="da-tela"
+        class="ficha"
+        aria-labelledby="painel-ficha"
+        [attr.inert]="salvando() ? '' : null"
+      >
+        <app-cabecalho-do-painel icone="treino" titulo="Ficha" idDoTitulo="painel-ficha" />
+        <app-campo-de-texto
+          rotulo="Nome"
+          nome="nome"
+          [valor]="rascunho().nome"
+          (valorChange)="mudar({ nome: $event })"
+          [erro]="erros()['nome']"
+        />
+        <app-campo-de-texto
+          rotulo="Descrição"
+          nome="descricao"
+          [valor]="rascunho().descricao"
+          (valorChange)="mudar({ descricao: $event })"
+          [erro]="erros()['descricao']"
+        />
+        <ul>
+          <li
+            appLinhaDeDetalhe
+            rotulo="Dias da semana"
+            [valor]="textoDosDias()"
+            [divisoria]="false"
+            [quebra]="true"
+          ></li>
+        </ul>
+        <p class="texto-apoio">Os dias são definidos na Semana, em Fichas.</p>
+        @if (id() && larga()) {
+          <div class="separado">
+            <button
+              appLink
+              icone="nenhum"
+              type="button"
+              class="excluir"
+              (click)="excluindo.set(true)"
+            >
+              Excluir ficha
+            </button>
+          </div>
+        }
+      </section>
+
+      <section
+        appPainel
+        tamanho="da-tela"
+        class="exercicios"
+        aria-labelledby="painel-exercicios"
+        [attr.inert]="salvando() ? '' : null"
+      >
+        <app-cabecalho-do-painel
+          icone="lista"
+          titulo="Exercícios"
+          idDoTitulo="painel-exercicios"
+          direita="texto"
+          [texto]="quantidade()"
+        />
+        @if (exercicios().length) {
+          <ul #linhas>
+            @for (e of exercicios(); track e.chave; let i = $index) {
+              <li
+                appLinhaDeExercicioDaFicha
+                [numero]="i + 1"
+                [nome]="e.nome"
+                [resumo]="resumo(e)"
+                [aberta]="aberta() === e.chave"
+                [arrastando]="arraste.atual()?.id === e.chave"
+                (abrir)="abrir(e.chave)"
+                (pegar)="pegar($event, e.chave)"
+                (mover)="moverPorTecla(e.chave, $event)"
+              >
+                <app-campo-de-exercicio
+                  class="nome-do-exercicio"
+                  rotulo="Exercício"
+                  [nome]="'exercicio-' + e.chave"
+                  [valor]="e.nome"
+                  (valorChange)="mudarExercicio(e.chave, { nome: $event })"
+                  [erro]="erros()[e.chave + '.nome']"
+                />
+                <div class="numeros">
+                  <app-campo-numerico
+                    rotulo="Séries"
+                    teclado="numeric"
+                    [nome]="'series-' + e.chave"
+                    [valor]="e.series"
+                    (valorChange)="mudarExercicio(e.chave, { series: $event })"
+                    [erro]="erros()[e.chave + '.series']"
+                  />
+                  <app-campo-numerico
+                    rotulo="Repetições"
+                    teclado="numeric"
+                    [nome]="'repeticoes-' + e.chave"
+                    [valor]="e.repeticoes"
+                    (valorChange)="mudarExercicio(e.chave, { repeticoes: $event })"
+                    [erro]="erros()[e.chave + '.repeticoes']"
+                  />
+                  <app-campo-numerico
+                    rotulo="Descanso"
+                    unidade="s"
+                    teclado="numeric"
+                    [sufixo]="true"
+                    [nome]="'descanso-' + e.chave"
+                    [valor]="e.descanso"
+                    (valorChange)="mudarExercicio(e.chave, { descanso: $event })"
+                    [erro]="erros()[e.chave + '.descanso']"
+                  />
+                </div>
+                <div class="rodape">
+                  <label>
+                    <input
+                      appInterruptor
+                      [checked]="e.pesoDoCorpo"
+                      (change)="
+                        mudarExercicio(e.chave, { pesoDoCorpo: $any($event.target).checked })
+                      "
+                    />
+                    Peso do corpo
+                  </label>
+                  <button
+                    appLink
+                    icone="nenhum"
+                    type="button"
+                    class="remover"
+                    (click)="remover(e.chave)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-vazio-compacto texto="Nenhum exercício nesta ficha" />
+        }
+        @if (erros()['exercicios']; as mensagem) {
+          <p appErroDeCampo [mensagem]="mensagem"></p>
+        }
+        @if (cheia()) {
+          <p class="texto-apoio">A ficha chegou ao limite de 100 exercícios.</p>
+        } @else {
+          <button
+            appLink
+            icone="inicio"
+            nome="adicionar"
+            type="button"
+            class="adicionar"
+            (click)="adicionar()"
+          >
+            Adicionar exercício
+          </button>
+        }
+      </section>
+
+      <div class="acoes">
+        <a
+          appBotao
+          variante="contorno"
+          class="cancelar"
+          [routerLink]="salvando() ? null : '/treino/fichas'"
+          [attr.aria-disabled]="salvando() || null"
+        >
+          Cancelar
+        </a>
+        <button
+          appBotao
+          variante="primario"
+          type="submit"
+          [attr.aria-disabled]="salvando() || null"
+        >
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+      @if (id() && !larga()) {
+        <button appLink icone="nenhum" type="button" class="excluir" (click)="excluindo.set(true)">
+          Excluir ficha
+        </button>
+      }
+    }
+  }
+</form>
+@if (excluindo()) {
+  <app-folha-de-excluir-ficha
+    [fichaId]="+id()!"
+    [efeito]="efeito()"
+    (excluida)="voltar()"
+    (voltar)="excluindo.set(false)"
+  />
+}

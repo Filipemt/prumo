@@ -8,7 +8,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { dataPorExtenso } from '@areas/hoje/telas/hoje/data-e-saudacao';
+import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
 import { Alerta } from '@componentes/alerta/alerta';
 import { Botao } from '@componentes/botao/botao';
 import { BotaoIcone } from '@componentes/botao-icone/botao-icone';

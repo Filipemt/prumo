@@ -1,0 +1,16 @@
+<button
+  type="button"
+  [attr.aria-pressed]="escolhida()"
+  [attr.aria-disabled]="desativada() || null"
+  [attr.data-foco-inicial]="escolhida() || null"
+  (click)="acionar.emit()"
+>
+  <span class="radio" aria-hidden="true"></span>
+  <span class="textos">
+    <span class="nome">{{ nome() }}</span>
+    <span class="apoio">{{ texto() }}</span>
+  </span>
+  @if (dias()) {
+    <span class="apoio dias">{{ dias() }}</span>
+  }
+</button>

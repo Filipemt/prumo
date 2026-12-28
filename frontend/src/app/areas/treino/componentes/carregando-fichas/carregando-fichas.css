@@ -1,0 +1,36 @@
+:host {
+  display: contents;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 60px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--cor-fio);
+}
+
+.sigla {
+  width: 32px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.nome {
+  width: 110px;
+  height: 14px;
+  border-radius: 6px;
+}
+
+.fichas .linha {
+  height: 79px;
+  padding-inline: 0;
+}
+
+.dias {
+  width: 48px;
+  height: 10px;
+  margin-left: auto;
+  border-radius: 5px;
+}

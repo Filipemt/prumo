@@ -14,7 +14,8 @@ import {
   ConteudoDoPainel,
   EstadoDoPainel,
 } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
-import { dataPorExtenso, saudacao } from './data-e-saudacao';
+import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
+import { saudacao } from './data-e-saudacao';
 import { PainelAgenda } from '../../componentes/painel-agenda/painel-agenda';
 import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheiro';
 import { PainelTarefas } from '../../componentes/painel-tarefas/painel-tarefas';

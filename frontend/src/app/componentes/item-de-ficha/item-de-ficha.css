@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--alvo-toque);
+  padding-block: 14px;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nome {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.apoio {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+.dias {
+  flex: 0 1 auto;
+  max-width: 40%;
+  text-align: right;
+}
+
+app-icone {
+  flex: none;
+  color: var(--cor-fraca);
+}

@@ -1,0 +1,48 @@
+/* O painel "Exercícios": a lista e o que a linha aberta mostra. */
+.nome-do-exercicio {
+  flex: 1;
+  min-width: 0;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.rodape label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--alvo-toque);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.remover {
+  min-height: var(--alvo-toque);
+  color: var(--cor-perigo);
+  font-size: 13px;
+}
+
+.adicionar {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  margin-block: -8px;
+}
+
+@media (width >= 900px) {
+  .numeros {
+    grid-template-columns: repeat(3, 88px);
+  }
+}

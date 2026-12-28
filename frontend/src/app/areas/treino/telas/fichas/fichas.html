@@ -1,0 +1,93 @@
+<div class="topo">
+  <a appBotaoIcone icone="chevron-esquerda" routerLink="/treino" aria-label="Voltar a Treino"></a>
+  <app-cabecalho-de-tela rotulo="Treino" titulo="Fichas" />
+</div>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@switch (estado()) {
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar suas fichas"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="carregar()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('carregando') {
+    <div class="paineis">
+      <app-carregando-fichas />
+    </div>
+  }
+  @default {
+    <div class="paineis" [class.sem-fichas]="!itens().length">
+      <section appPainel tamanho="da-tela" class="semana" aria-labelledby="semana">
+        <app-cabecalho-do-painel
+          icone="agenda"
+          titulo="Semana"
+          idDoTitulo="semana"
+          direita="texto"
+          texto="toque num dia para mudar"
+        />
+        <ul>
+          @for (linha of dias(); track linha.dia.dia) {
+            <li>
+              <app-dia-da-semana
+                [sigla]="linha.sigla"
+                [nome]="linha.nome"
+                [ficha]="linha.ficha"
+                [descricao]="linha.descricao"
+                [hoje]="linha.hoje"
+                (acionar)="escolhendo.set({ dia: linha.dia, origem: $event })"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+      @if (itens().length) {
+        <section appPainel tamanho="da-tela" class="fichas" aria-labelledby="fichas">
+          <div class="cabecalho">
+            <app-cabecalho-do-painel icone="treino" titulo="Fichas" idDoTitulo="fichas" />
+            <a appLink icone="inicio" nome="adicionar" routerLink="/treino/fichas/nova">
+              Nova ficha
+            </a>
+          </div>
+          <ul>
+            @for (item of itens(); track item.id) {
+              <li>
+                <app-item-de-ficha
+                  [rota]="['/treino/fichas', item.id]"
+                  [nome]="item.nome"
+                  [descricao]="item.descricao"
+                  [quantidade]="item.quantidade"
+                  [dias]="item.dias"
+                />
+              </li>
+            }
+          </ul>
+        </section>
+      } @else {
+        <app-estado-vazio
+          class="fichas"
+          icone="treino"
+          titulo="Nenhuma ficha cadastrada"
+          texto="Crie uma ficha com os exercícios e depois escolha em que dias da semana ela se repete."
+        >
+          <a appBotao variante="primario" icone="adicionar" routerLink="/treino/fichas/nova">
+            Criar primeira ficha
+          </a>
+        </app-estado-vazio>
+      }
+    </div>
+  }
+}
+@if (escolhendo(); as escolhendo) {
+  <app-folha-do-dia
+    [dia]="escolhendo.dia"
+    [fichas]="dados()!.fichas"
+    [semana]="dados()!.semana"
+    (gravado)="gravar($event)"
+    (fechar)="fechar()"
+    (desatualizada)="carregar()"
+  />
+}
