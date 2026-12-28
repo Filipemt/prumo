@@ -2,6 +2,8 @@
 const HTML =
   /<\/?(a|b|i|u|s|br|p|div|span|ul|ol|li|strong|em|h[1-6]|font|table|html-blob)\b[^<>]*>/i;
 const BLOCOS = 'p, div, li, ul, ol, h1, h2, h3, h4, h5, h6, table, tr';
+/** Marca a borda de um bloco até se saber se ali já há quebra de linha. */
+const BORDA = '\uE000';
 
 /**
  * A descrição como texto puro: o HTML do Google nunca é desenhado. O `DOMParser` monta um
@@ -19,10 +21,15 @@ export function textoDaDescricao(descricao: string | null): string {
       link.append(` (${endereco})`);
     }
   });
-  body.querySelectorAll('br').forEach((quebra) => quebra.replaceWith('\n'));
   body.querySelectorAll(BLOCOS).forEach((bloco) => {
-    bloco.before('\n');
-    bloco.after('\n');
+    bloco.before(BORDA);
+    bloco.after(BORDA);
   });
-  return (body.textContent ?? '').replace(/\n{2,}/g, '\n').trim();
+  body.querySelectorAll('br').forEach((quebra) => quebra.replaceWith('\n'));
+  return (body.textContent ?? '')
+    .replace(/\uE000+/g, BORDA)
+    .replace(/(^|\n)\uE000/g, '$1')
+    .replace(/\uE000(?=\n|$)/g, '')
+    .replaceAll(BORDA, '\n')
+    .trim();
 }
