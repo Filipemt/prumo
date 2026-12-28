@@ -85,7 +85,7 @@
             [primeiraData]="rascunho().dataInicial"
             [valor]="rascunho().dataFinal"
             [erro]="erros().dataFinal"
-            (valorChange)="mudar('dataFinal', $event)"
+            (valorChange)="mudarFinal($event)"
           />
           @if (!rascunho().diaInteiro) {
             <app-campo-de-texto

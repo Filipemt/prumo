@@ -129,3 +129,22 @@ test('pelo teclado: abre o evento, cria com cor e devolve o foco', async ({ page
     inicio: '2026-12-20',
   });
 });
+
+test.describe('digitando no campo', () => {
+  test.use({ locale: 'pt-BR' });
+
+  for (const dia of ['05', '09', '15']) {
+    test(`CA2: o dia "${dia}" digitado na data inicial leva a final junto`, async ({ page }) => {
+      await abrirAgenda(page, { tela: { width: 1360, height: 900 }, eventos: [CURTO] });
+      await abrirDetalhe(page);
+      await page.getByRole('button', { name: 'Editar' }).click();
+
+      // Em pt-BR o foco entra no dia.
+      await page.getByLabel('Data inicial').focus();
+      await page.keyboard.type(dia);
+
+      await expect(page.getByLabel('Data inicial')).toHaveValue(`2026-12-${dia}`);
+      await expect(page.getByLabel('Data final')).toHaveValue(`2026-12-${dia}`);
+    });
+  }
+});

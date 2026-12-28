@@ -78,6 +78,9 @@ export class FormularioDoEvento implements OnInit {
     return this.evento() ? 'Editar evento' : 'Novo evento';
   });
 
+  /** A inicial que o campo tinha antes de esvaziar: dela se mede o quanto a final anda. */
+  private inicialApagada = '';
+
   ngOnInit(): void {
     const evento = this.evento();
     this.rascunho.set(evento ? rascunhoDe(evento) : rascunhoNovo(this.dia(), this.agora()));
@@ -96,8 +99,17 @@ export class FormularioDoEvento implements OnInit {
   }
 
   protected mudarInicio(data: string): void {
-    this.rascunho.update((rascunho) => mudarDataInicial(rascunho, data));
+    // O `input type=date` informa "" no meio da digitação (o "0" de "05").
+    const antes = this.rascunho().dataInicial || this.inicialApagada;
+    this.inicialApagada = data ? '' : antes;
+    this.rascunho.update((rascunho) => mudarDataInicial({ ...rascunho, dataInicial: antes }, data));
     this.mudar('dataInicial', data);
+  }
+
+  /** A final escolhida à mão fica como está. */
+  protected mudarFinal(data: string): void {
+    this.inicialApagada = '';
+    this.mudar('dataFinal', data);
   }
 
   protected mudarRepeticao(valor: string): void {

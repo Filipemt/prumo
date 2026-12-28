@@ -156,6 +156,28 @@ describe('Agenda: formulário de evento', () => {
     expect(erroDe(app, 'horaFinal')).toBeUndefined();
   });
 
+  it('CA2: apagada no meio da digitação, a data inicial ainda leva a final junto', async () => {
+    const app = await comNovo();
+    await preencher(app, 'dataFinal', '2026-12-21');
+
+    // O `input type=date` informa "" enquanto o dia digitado é só "0".
+    await preencher(app, 'dataInicial', '');
+    await preencher(app, 'dataInicial', '');
+    await preencher(app, 'dataInicial', '2026-12-05');
+
+    expect(valorDe(app, 'dataFinal')).toBe('2026-12-06');
+  });
+
+  it('CA2: a data final escolhida com a inicial vazia fica como está', async () => {
+    const app = await comNovo();
+    await preencher(app, 'dataInicial', '');
+    await preencher(app, 'dataFinal', '2026-12-28');
+
+    await preencher(app, 'dataInicial', '2026-12-05');
+
+    expect(valorDe(app, 'dataFinal')).toBe('2026-12-28');
+  });
+
   it('CA6: a recusa da API vai para os campos, com o digitado mantido', async () => {
     const app = await comNovo();
     await preencher(app, 'titulo', 'Jantar');
