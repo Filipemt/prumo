@@ -2,3 +2,9 @@
   display: grid;
   justify-items: center;
 }
+
+:host(.no-painel) app-estado-vazio {
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+}

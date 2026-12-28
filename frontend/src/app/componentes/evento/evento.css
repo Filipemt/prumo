@@ -4,6 +4,9 @@
   overflow: hidden;
   color: var(--cor-texto);
   overflow-wrap: anywhere;
+}
+
+:host([role='button']) {
   cursor: pointer;
 }
 
