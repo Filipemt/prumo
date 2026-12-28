@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
       FichaController.class,
       ExercicioController.class,
       SemanaController.class,
-      SessaoController.class
+      SessaoController.class,
+      TreinoDoDiaController.class
     })
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class TreinoErros extends ErrosDeRequisicao {
