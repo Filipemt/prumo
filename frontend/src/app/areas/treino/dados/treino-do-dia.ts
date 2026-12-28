@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, catchError, forkJoin, of, switchMap, take } from 'rxjs';
+import { Observable, Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { exerciciosNaTela } from './exercicios-na-tela';
+import { EnvioDeMarcacoes } from './envio-de-marcacoes';
 import { Falha, Acao, superada } from './falha';
 import { Ficha, Semana } from './ficha';
 import { Gravado, GravacaoDeExercicios } from './gravacao-de-exercicios';
@@ -27,15 +28,13 @@ export class TreinoDoDia {
   private readonly dados = signal<{ hoje: Hoje; fichas: Ficha[]; semana: Semana } | null>(null);
   private readonly falhouAoLer = signal(false);
   private readonly lendo = signal(false);
+  private readonly envio = new EnvioDeMarcacoes(this.lendo, () => this.carregar());
   private readonly troca = new TrocaDeFicha();
   private readonly correcaoPedida = signal(false);
   private readonly andamento = signal<Acao | null>(null);
   private readonly aviso = signal<Falha | null>(null);
   private readonly leituras = new Subject<void>();
   private saiu = false;
-  /** As confirmadas durante uma leitura: só saem depois de ela trazer o que o servidor tem. */
-  private readonly adiadas = new Set<number>();
-  private readonly lidas = new Subject<void>();
 
   readonly estado = computed(() =>
     this.dados() ? 'conteudo' : this.falhouAoLer() ? 'erro' : 'carregando',
@@ -88,12 +87,11 @@ export class TreinoDoDia {
     const destruido = inject(DestroyRef);
     destruido.onDestroy(() => {
       this.saiu = true;
-      // A leitura morre com a tela; o que esperava por ela não pode ficar sem envio.
-      this.enviarAdiadas();
+      this.envio.sair();
     });
     relerAoVoltar(() => {
       if (this.dados()) {
-        this.carregar();
+        this.envio.voltou();
       }
     });
     this.leituras
@@ -119,8 +117,7 @@ export class TreinoDoDia {
             this.gravacao.rebasear(id, exercicios);
           }
         }
-        this.enviarAdiadas();
-        this.lidas.next();
+        this.envio.leu(!!dados);
       });
     this.gravacao.gravados.pipe(takeUntilDestroyed()).subscribe((gravado) => this.aplicar(gravado));
     this.gravacao.desatualizado.pipe(takeUntilDestroyed()).subscribe(({ detalhe }) => {
@@ -161,7 +158,7 @@ export class TreinoDoDia {
   /** Só volta ao resumo com tudo salvo. */
   terminarCorrecao(): void {
     const { id } = this.treino()!;
-    this.executar('corrigir', this.salvarTudo(id), (salvo) => {
+    this.executar('corrigir', this.envio.salvarTudo(id, this.exercicios()), (salvo) => {
       if (salvo) {
         this.correcaoPedida.set(false);
       } else {
@@ -191,16 +188,7 @@ export class TreinoDoDia {
 
   /** Envia o exercício, se houver o que salvar. Também é o "tentar de novo". */
   confirmar(posicao: number): void {
-    const { id } = this.treino()!;
-    // Depois de uma falha o campo não mexido pode estar velho: lê antes de reenviar.
-    if (this.gravacao.pendente(id, posicao)?.naoSalvou && !this.lendo()) {
-      this.carregar();
-    }
-    if (this.lendo()) {
-      this.adiadas.add(posicao);
-    } else {
-      this.gravacao.enviar(id, posicao);
-    }
+    this.envio.confirmar(this.treino()!.id, posicao);
   }
 
   iniciar(fichaId: number): void {
@@ -214,9 +202,9 @@ export class TreinoDoDia {
   /** Só conclui depois de salvar o que falta. */
   concluir(): void {
     const { id } = this.treino()!;
-    const conclusao = this.salvarTudo(id).pipe(
-      switchMap((salvo) => (salvo ? this.api.concluir(id) : of(null))),
-    );
+    const conclusao = this.envio
+      .salvarTudo(id, this.exercicios())
+      .pipe(switchMap((salvo) => (salvo ? this.api.concluir(id) : of(null))));
     this.executar('concluir', conclusao, (treino) => {
       if (treino) {
         this.mudarTreinos((treinos) => treinos.map((t) => (t.id === id ? treino : t)));
@@ -241,24 +229,6 @@ export class TreinoDoDia {
       this.gravacao.esquecer(id);
       this.mudarTreinos((treinos) => treinos.filter((treino) => treino.id !== id));
     });
-  }
-
-  /** Envia o que falta; havendo o que já falhou ou uma leitura em curso, lê primeiro. */
-  private salvarTudo(sessao: number): Observable<boolean> {
-    const falhou = this.exercicios().some((e) => e.situacao === 'falhou');
-    if (falhou && !this.lendo()) {
-      this.carregar();
-    }
-    const enviar = () => this.gravacao.enviarTudo(sessao);
-    return this.lendo() ? this.lidas.pipe(take(1), switchMap(enviar)) : enviar();
-  }
-
-  private enviarAdiadas(): void {
-    const id = this.treino()?.id;
-    for (const posicao of this.adiadas) {
-      this.gravacao.enviar(id!, posicao);
-    }
-    this.adiadas.clear();
   }
 
   private temPendencia(): boolean {

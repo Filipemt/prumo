@@ -59,6 +59,46 @@ describe('TreinoDoDia: a tela volta a ficar visível', () => {
     expect(t.um('PUT', URL_1).request.body).toEqual({ feito: true, carga: 35 });
   });
 
+  /** A releitura da volta não chega. */
+  function voltarSemRede(t: ReturnType<typeof aberto>) {
+    visibilidade('visible');
+    t.um('GET', URL_DE_HOJE).flush(null, { status: 503, statusText: 'erro' });
+    t.http.match(() => true);
+  }
+
+  it('CA4: se a releitura falhar, o que esperava por ela não vai com valor velho', () => {
+    const t = aberto();
+    visibilidade('visible');
+    t.estado.marcar(1, true);
+    t.um('GET', URL_DE_HOJE).flush(null, { status: 503, statusText: 'erro' });
+
+    t.http.expectNone(URL_1);
+    expect(t.estado.exercicios()[0]).toMatchObject({ feito: true, situacao: 'falhou' });
+  });
+
+  it('CA4: depois de uma releitura que falhou, a próxima marcação lê antes de enviar', () => {
+    const t = aberto();
+    voltarSemRede(t);
+    t.estado.marcar(1, true);
+
+    t.http.expectNone(URL_1);
+    t.reler(comPrimeiro(false, 35));
+    expect(t.um('PUT', URL_1).request.body).toEqual({ feito: true, carga: 35 });
+  });
+
+  it('CA4: concluir sem conseguir ler não envia nem conclui', () => {
+    const t = aberto();
+    t.estado.digitar(1, '40');
+    voltarSemRede(t);
+    t.estado.concluir();
+    t.um('GET', URL_DE_HOJE).flush(null, { status: 503, statusText: 'erro' });
+
+    t.http.expectNone(URL_1);
+    t.http.expectNone(CONCLUSAO);
+    expect(t.estado.falha()).toEqual({ acao: 'concluir', pendentes: true });
+    expect(t.estado.exercicios()[0]).toMatchObject({ carga: '40', situacao: 'falhou' });
+  });
+
   it('CA4: o que não foi salvo continua; o campo não mexido acompanha o servidor', () => {
     const t = aberto();
     t.estado.marcar(1, true);

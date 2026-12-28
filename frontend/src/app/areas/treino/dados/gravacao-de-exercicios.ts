@@ -119,6 +119,15 @@ export class GravacaoDeExercicios {
     this.gravar(chave, marcacao, { feito: marcacao.feito, carga: lida.valor });
   }
 
+  /** Sem ter lido o servidor, não se envia: fica como não salvo, para tentar de novo. */
+  naoEnviar(sessao: number, posicao: number): void {
+    const chave = chaveDe(sessao, posicao);
+    const marcacao = this.fila.value.get(chave);
+    if (marcacao && marcacao.situacao !== 'salvando') {
+      this.guardar(chave, { ...marcacao, naoSalvou: true });
+    }
+  }
+
   /** Envia tudo o que falta do treino; emite `true` se nada ficou sem salvar. */
   enviarTudo(sessao: number): Observable<boolean> {
     const doTreino = (fila: ReadonlyMap<string, Marcacao>) =>
