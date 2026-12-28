@@ -9,7 +9,7 @@ import { nomeDoDia } from '@areas/agenda/dados/periodo';
 /**
  * Componente do evento na Agenda. A "Forma" segue o lugar: `bloco` na grade de horas, `barra` na
  * faixa de dia todo, `linha` no mês do computador e `cartao` na lista do mês no celular. Na Agenda,
- * é um botão que abre o detalhe.
+ * é um botão que abre o detalhe; onde não há detalhe a abrir, como em Hoje, é só texto.
  */
 @Component({
   selector: 'app-evento',
@@ -17,8 +17,8 @@ import { nomeDoDia } from '@areas/agenda/dados/periodo';
     '[class]': 'forma()',
     '[class.curto]': 'curto()',
     '[style.--cor-do-evento]': 'cor()',
-    role: 'button',
-    tabindex: '0',
+    '[attr.role]': "abrivel ? 'button' : null",
+    '[attr.tabindex]': 'abrivel ? 0 : null',
     '(click)': 'abrir()',
     '(keydown.enter)': 'teclar($event)',
     '(keydown.space)': 'teclar($event)',
@@ -36,6 +36,7 @@ export class Evento {
 
   private readonly folha = inject(EventoAberto, { optional: true });
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+  protected readonly abrivel = this.folha !== null;
 
   protected abrir(): void {
     this.folha?.ver(this.evento(), this.elemento.nativeElement);
