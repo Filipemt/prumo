@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
       ExercicioController.class,
       SemanaController.class,
       SessaoController.class,
+      HistoricoDeTreinoController.class,
       TreinoDoDiaController.class
     })
 @Order(Ordered.HIGHEST_PRECEDENCE)
