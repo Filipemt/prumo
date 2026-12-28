@@ -64,6 +64,7 @@ class GoogleLoginConfig {
   OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> googleTokenClient() {
     var client = new RestClientAuthorizationCodeTokenResponseClient();
     client.setRestClient(clienteDeToken());
+    client.setParametersCustomizer(ParametrosOcultos::ocultar);
     return client;
   }
 
@@ -71,6 +72,7 @@ class GoogleLoginConfig {
   OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> googleRefreshTokenClient() {
     var client = new RestClientRefreshTokenTokenResponseClient();
     client.setRestClient(clienteDeToken());
+    client.setParametersCustomizer(ParametrosOcultos::ocultar);
     return client;
   }
 

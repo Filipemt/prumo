@@ -176,6 +176,23 @@ class UsoDaAgendaTests extends TesteDeAgenda {
   }
 
   @Test
+  @DisplayName("Os tokens copiados para a linha de outra conta não servem a ela")
+  void tokensDeOutraConta() {
+    conectada();
+    TestBrowser outra = entrar("outra@example.com");
+    jdbc.sql(
+            "insert into conexao_google_agenda"
+                + " (usuario_id, refresh_token, access_token, access_token_expira_em)"
+                + " select u.id, c.refresh_token, c.access_token, c.access_token_expira_em"
+                + " from conexao_google_agenda c, usuario u where u.email = 'outra@example.com'")
+        .update();
+
+    assertThat(situacao(outra)).isEqualTo(situacaoEsperada("RECONECTAR"));
+    assertThat(outra.get(ROTA).body()).contains("AGENDA_RECONECTAR");
+    assertThat(usados).isEmpty();
+  }
+
+  @Test
   @DisplayName("Google fora do ar na renovação não desconecta a agenda")
   void googleForaDoAr() {
     conectada();
