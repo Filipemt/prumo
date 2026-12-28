@@ -15,6 +15,7 @@ import { MolduraDoCampo } from '../moldura-do-campo/moldura-do-campo';
 export class CampoDeTexto extends Campo {
   readonly tipo = input<'text' | 'date'>('text');
   readonly multilinha = input(false);
+  readonly primeiraData = input<string>();
   readonly ultimaData = input<string>();
 
   protected digitar(evento: Event): void {

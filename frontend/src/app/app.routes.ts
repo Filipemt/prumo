@@ -8,9 +8,12 @@ const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/telas/financas/financas').then((m) => m.Financas);
 
 /** Áreas já construídas; as outras mostram a página provisória. */
-const TELAS: Record<string, typeof hoje | typeof financas> = {
+const tarefas = () => import('@areas/tarefas/telas/tarefas/tarefas').then((m) => m.Tarefas);
+
+const TELAS: Record<string, typeof hoje | typeof financas | typeof tarefas> = {
   [AREAS.hoje.caminho]: hoje,
   [AREAS.financas.caminho]: financas,
+  [AREAS.tarefas.caminho]: tarefas,
 };
 
 export const routes: Routes = [

@@ -6,7 +6,7 @@ export interface FalhaDeGravacao<Campo extends string> {
   erros: Partial<Record<Campo, string>>;
   /** Mensagem geral; `null` quando tudo coube nos campos. */
   aviso: Aviso | null;
-  /** O lançamento não existe mais: não adianta repetir. */
+  /** O registro não existe mais: não adianta repetir. */
   sumiu: boolean;
 }
 
