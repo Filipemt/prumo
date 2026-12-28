@@ -31,3 +31,9 @@ app-icone {
   background: var(--cor-botao-secundario);
   color: var(--cor-sobre-botao-secundario);
 }
+
+:host(.contorno) {
+  border: 1px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto);
+}
