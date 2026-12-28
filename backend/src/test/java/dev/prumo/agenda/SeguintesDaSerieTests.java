@@ -227,4 +227,99 @@ class SeguintesDaSerieTests extends TesteDeEventos {
         .satisfies(linhas ->
             assertThat(linhas.get(1)).isEqualTo("EXDATE;TZID=America/Sao_Paulo:" + esperada));
   }
+
+  @ParameterizedTest(name = "{0}: {1} para {2}")
+  @CsvSource({
+    // frequência trocada: a data excluída fica
+    "2027-01-11, 2027-01-12T09:00, MENSAL, 2027-01-25, 20270125T090000",
+    // semana de domingo a sábado
+    "2027-01-10, 2027-01-11T09:00, , 2027-01-24, 20270125T090000",
+    "2027-01-11, 2027-01-10T09:00, , 2027-01-25, 20270124T090000"
+  })
+  @DisplayName("A exclusão nunca cai no início da série nova nem noutra semana")
+  void excluidaNaSemanaCerta(
+      String lugar, String inicio, String repeticao, String excluida, String esperada) {
+    if (lugar.equals("2027-01-10")) {
+      // A série passa a ser aos domingos.
+      com(serie, "start", Map.of("dateTime", "2027-01-03T09:00:00-03:00"));
+      com(serie, "end", Map.of("dateTime", "2027-01-03T10:00:00-03:00"));
+      calendario.eventos.clear();
+      for (String dia : List.of("2027-01-03", "2027-01-10", "2027-01-17", "2027-01-24")) {
+        calendario.eventos.add(ocorrencia("s", dia));
+      }
+    }
+    apagar("s_" + excluida);
+
+    var fim = inicio.substring(0, 11) + "10:00";
+    ok(editar("s_" + lugar + "?alcance=ESTE_E_SEGUINTES", em(inicio, fim, "repeticao", repeticao)));
+
+    assertThat((List<?>) enviado().get("recurrence"))
+        .satisfies(linhas ->
+            assertThat(linhas.get(1)).isEqualTo("EXDATE;TZID=America/Sao_Paulo:" + esperada));
+  }
+
+  @Test
+  @DisplayName("Levar a escolhida para o dia excluído não a faz sumir")
+  void sobreAExcluida() {
+    apagar("s_2027-01-25");
+
+    ok(editar("s_2027-01-11?alcance=ESTE_E_SEGUINTES", em("2027-01-25T09:00", "2027-01-25T10:00")));
+
+    assertThat(enviado()).containsEntry("recurrence", List.of("RRULE:FREQ=WEEKLY"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "false, 2027-01-13T09:00, 2027-01-11T09:00",
+    "false, 2027-01-11T15:00, 2027-01-11T09:00",
+    "true, 2027-01-13, 2027-01-11"
+  })
+  @DisplayName("Todos: devolver a movida ao lugar não desloca a série")
+  void devolverComTodos(boolean diaInteiro, String movida, String lugar) {
+    if (diaInteiro) {
+      deDiaInteiro();
+    }
+    var fim = diaInteiro ? movida : movida.substring(0, 11) + "23:00";
+    mover("s_2027-01-11", movida, fim);
+    var fimDoLugar = diaInteiro ? lugar : lugar.substring(0, 11) + "10:00";
+
+    var resposta = editar("s_2027-01-11?alcance=TODOS", em(lugar, fimDoLugar));
+
+    ok(resposta);
+    assertThat(ler(resposta.body()).get("inicio").asString()).startsWith(lugar);
+    assertThat(calendario.escritas()).hasSize(2);
+    assertThat(enviado()).doesNotContainKeys("start", "end", "recurrence");
+    assertThat(comeco(calendario.achar("s_2027-01-11").get("start"))).isEqualTo(lugar);
+  }
+
+  @ParameterizedTest
+  @CsvSource({"s_2027-01-04, 2027-01-04", "s_2027-01-11, 2027-01-11"})
+  @DisplayName("Dia inteiro: devolver a movida ao lugar, primeira ou do meio, não desloca a série")
+  void devolverDiaInteiro(String id, String lugar) {
+    deDiaInteiro();
+    var movido = java.time.LocalDate.parse(lugar).plusDays(2).toString();
+    mover(id, movido, movido);
+
+    var resposta = editar(id + "?alcance=ESTE_E_SEGUINTES", em(lugar, lugar));
+
+    ok(resposta);
+    assertThat(ler(resposta.body()).get("inicio").asString()).isEqualTo(lugar);
+    assertThat(comeco(enviado().get("start"))).isEqualTo(lugar);
+    assertThat(calendario.achar(idNovo() + "_0")).isNull();
+  }
+
+  @ParameterizedTest(name = "atual até {0}h, enviado até {1}h: série até {2}h")
+  @CsvSource({"11, 11, 10", "11, 12, 12", "10, 12, 12", "11, 10, 10"})
+  @DisplayName("A duração segue a mesma regra: só vale para as seguintes se o dono a mudou")
+  void duracao(int atual, int enviado, int esperado) {
+    mover("s_2027-01-11", "2027-01-13T09:00", "2027-01-13T" + atual + ":00");
+
+    ok(
+        editar(
+            "s_2027-01-11?alcance=ESTE_E_SEGUINTES",
+            em("2027-01-13T09:00", "2027-01-13T" + enviado + ":00")));
+
+    assertThat(comeco(enviado().get("start"))).isEqualTo("2027-01-11T09:00");
+    assertThat(comeco(enviado().get("end"))).isEqualTo("2027-01-11T" + esperado + ":00");
+  }
 }

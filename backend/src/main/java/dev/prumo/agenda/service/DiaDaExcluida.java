@@ -21,9 +21,8 @@ final class DiaDaExcluida {
     }
     return switch (repeticao) {
       case NAO_REPETE, DIARIA -> excluido -> excluido;
-      case SEMANAL ->
-          excluido ->
-              excluido.plusDays(depois.getDayOfWeek().getValue() - antes.getDayOfWeek().getValue());
+      // Mesma semana, que no Prumo vai de domingo a sábado.
+      case SEMANAL -> excluido -> excluido.plusDays(naSemana(depois) - naSemana(antes));
       case MENSAL ->
           excluido ->
               antes.getDayOfMonth() == depois.getDayOfMonth()
@@ -42,6 +41,10 @@ final class DiaDaExcluida {
           excluido ->
               diasFixos ? excluido : excluido.plusDays(ChronoUnit.DAYS.between(antes, depois));
     };
+  }
+
+  private static int naSemana(LocalDate dia) {
+    return dia.getDayOfWeek().getValue() % 7;
   }
 
   private static LocalDate noDia(LocalDate mes, int dia) {

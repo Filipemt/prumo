@@ -4,6 +4,7 @@ import dev.prumo.agenda.model.Horario;
 import dev.prumo.comum.Calendario;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
@@ -27,6 +28,52 @@ final class HorariosDaSerie {
           diaInteiro(LocalDate.parse(original.date()), duracaoEmDias(dias));
       case Horario.ComHora horas -> {
         ZonedDateTime comeco = TraducaoDeEventos.emSaoPaulo(original.dateTime());
+        yield new Horario.ComHora(comeco, comeco.plus(duracao(horas)));
+      }
+    };
+  }
+
+  /**
+   * Onde a série passa a começar quando a escolhida, que ocupa {@code lugar} e está em {@code
+   * atual}, é salva em {@code enviado}. Só vale para as seguintes o que o dono mudou em relação ao
+   * que via: o dia, a hora e a duração que ficaram iguais seguem os da série. Assim, a ocorrência
+   * movida não arrasta as outras.
+   */
+  static Horario comMudancas(Horario lugar, Horario atual, Horario enviado) {
+    LocalDate visto = atual.comeco().toLocalDate();
+    LocalDate dia = enviado.comeco().toLocalDate();
+    if (dia.equals(visto)) {
+      dia = lugar.comeco().toLocalDate();
+    }
+    // Trocar entre dia inteiro e horário é uma mudança: vale o que foi enviado.
+    if (enviado.getClass() != atual.getClass()) {
+      return noDia(enviado, dia);
+    }
+    return switch (enviado) {
+      case Horario.ComHora novo
+          when lugar instanceof Horario.ComHora serie && atual instanceof Horario.ComHora era -> {
+        LocalTime hora =
+            (novo.comeco().toLocalTime().equals(era.comeco().toLocalTime()) ? serie : novo)
+                .comeco()
+                .toLocalTime();
+        ZonedDateTime comeco = dia.atTime(hora).atZone(Calendario.FUSO);
+        Duration duracao = duracao(duracao(novo).equals(duracao(era)) ? serie : novo);
+        yield new Horario.ComHora(comeco, comeco.plus(duracao));
+      }
+      case Horario.DiaInteiro novo
+          when atual instanceof Horario.DiaInteiro era
+              && duracaoEmDias(novo) != duracaoEmDias(era) ->
+          noDia(novo, dia);
+      // Sem mudança na duração, ou com a escolhida de outro tipo que a série: a forma é a dela.
+      default -> noDia(lugar, dia);
+    };
+  }
+
+  private static Horario noDia(Horario forma, LocalDate dia) {
+    return switch (forma) {
+      case Horario.DiaInteiro dias -> diaInteiro(dia, duracaoEmDias(dias));
+      case Horario.ComHora horas -> {
+        ZonedDateTime comeco = dia.atTime(horas.comeco().toLocalTime()).atZone(Calendario.FUSO);
         yield new Horario.ComHora(comeco, comeco.plus(duracao(horas)));
       }
     };

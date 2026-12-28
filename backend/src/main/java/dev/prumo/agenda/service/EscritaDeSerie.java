@@ -69,10 +69,11 @@ final class EscritaDeSerie {
       case SOMENTE_ESTE -> somenteEste(dados, atual, mudou);
       case TODOS -> todos(dados, atual, mudou);
       case ESTE_E_SEGUINTES ->
-          // Alterar a série inteira no lugar, só quando nada muda de horário nem de regra.
-          !mudou && daPrimeira() && dados.horario().equals(HorariosDaSerie.lugar(serie, alvo))
+          // Alterar a série inteira no lugar, só se a escolhida é a primeira, não está movida e
+          // nada muda de horário nem de regra.
+          !mudou && daPrimeira() && !movida() && mantido(dados)
               ? todos(dados, atual, false)
-              : new DivisaoDaSerie(agenda, serie, alvo, dados).dividir(dados, atual, mudou);
+              : new DivisaoDaSerie(agenda, serie, alvo).dividir(dados, atual, mudou);
     };
   }
 
@@ -87,7 +88,12 @@ final class EscritaDeSerie {
     var corpo = CorpoDoEvento.de(dados);
     Horario antes = HorariosDaSerie.de(serie);
     Horario depois = antes;
-    if (dados.horario().equals(HorariosDaSerie.de(alvo))) {
+    // Devolver a movida ao lugar é mudar só ela: a série já está certa.
+    boolean voltou =
+        alvo.recurringEventId() != null
+            && movida()
+            && dados.horario().equals(HorariosDaSerie.lugar(serie, alvo));
+    if (mantido(dados) || voltou) {
       corpo.keySet().removeAll(List.of("start", "end"));
     } else {
       depois = HorariosDaSerie.deslocada(antes, HorariosDaSerie.de(alvo), dados.horario());
@@ -96,12 +102,25 @@ final class EscritaDeSerie {
     List<String> regras =
         mudou
             ? RegrasDaSerie.nova(dados.repeticao())
-            : RegrasDaSerie.movida(serie.recurrence(), antes, depois, atual);
+            : RegrasDaSerie.movida(serie.recurrence(), antes, depois, atual, false);
     if (!regras.equals(serie.recurrence())) {
       corpo.put("recurrence", regras);
     }
-    return TraducaoDeEventos.traduzir(
-        agenda.alterar(serie.id(), corpo), mudou ? dados.repeticao() : atual);
+    Repeticao repeticao = mudou ? dados.repeticao() : atual;
+    EventoDoGoogle gravado = agenda.alterar(serie.id(), corpo);
+    if (voltou && repeticao != Repeticao.NAO_REPETE) {
+      gravado = agenda.alterar(alvo.id(), CorpoDoEvento.de(dados));
+    }
+    return TraducaoDeEventos.traduzir(gravado, repeticao);
+  }
+
+  private boolean mantido(DadosDoEvento dados) {
+    return dados.horario().equals(HorariosDaSerie.de(alvo));
+  }
+
+  /** A escolhida está fora do lugar que a série lhe dá. */
+  private boolean movida() {
+    return !HorariosDaSerie.de(alvo).equals(HorariosDaSerie.lugar(serie, alvo));
   }
 
   private void encerrar() {

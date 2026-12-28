@@ -42,22 +42,23 @@ final class DivisaoDaSerie {
   private final AgendaDoUsuario agenda;
   private final EventoDoGoogle serie;
   private final Horario lugar;
-  private final boolean horarioMantido;
+  private final Horario atualDaEscolhida;
 
   /** {@code alvo} é a ocorrência escolhida, a primeira das que mudam. */
-  DivisaoDaSerie(
-      AgendaDoUsuario agenda, EventoDoGoogle serie, EventoDoGoogle alvo, DadosDoEvento dados) {
+  DivisaoDaSerie(AgendaDoUsuario agenda, EventoDoGoogle serie, EventoDoGoogle alvo) {
     this.agenda = agenda;
     this.serie = serie;
     this.lugar = HorariosDaSerie.lugar(serie, alvo);
-    this.horarioMantido = dados.horario().equals(HorariosDaSerie.de(alvo));
+    this.atualDaEscolhida = HorariosDaSerie.de(alvo);
   }
 
   Evento dividir(DadosDoEvento dados, Repeticao atual, boolean mudou) {
     Repeticao repeticao = mudou ? dados.repeticao() : atual;
     boolean repete = repeticao != Repeticao.NAO_REPETE;
-    // Sem mudança de horário, a série continua no lugar dela, mesmo que a escolhida esteja movida.
-    Horario comeco = horarioMantido && repete ? lugar : dados.horario();
+    Horario comeco =
+        repete
+            ? HorariosDaSerie.comMudancas(lugar, atualDaEscolhida, dados.horario())
+            : dados.horario();
     var corpo = herdado();
     corpo.putAll(CorpoDoEvento.de(dados).semNulos());
     corpo.horario(comeco);
@@ -114,7 +115,7 @@ final class DivisaoDaSerie {
                 .toList()
             : herdadas;
     return RegrasDaSerie.movida(
-        RegrasDaSerie.excluindo(linhas, excluidas), lugar, comeco, repeticao);
+        RegrasDaSerie.excluindo(linhas, excluidas), lugar, comeco, repeticao, mudou);
   }
 
   /** A escolhida fica no horário enviado, como ocorrência própria da série nova. */

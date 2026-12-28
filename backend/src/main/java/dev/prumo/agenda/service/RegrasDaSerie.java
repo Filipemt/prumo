@@ -114,7 +114,11 @@ final class RegrasDaSerie {
    * personalizada fica como está.
    */
   static List<String> movida(
-      List<String> linhas, Horario antes, Horario depois, Repeticao repeticao) {
+      List<String> linhas,
+      Horario antes,
+      Horario depois,
+      Repeticao repeticao,
+      boolean trocouFrequencia) {
     boolean mesmoTipo = antes.getClass() == depois.getClass();
     if (mesmoTipo && antes.comeco().isEqual(depois.comeco())) {
       return linhas;
@@ -139,12 +143,24 @@ final class RegrasDaSerie {
     // Regra que fixa os dias continua neles: a data excluída muda só de horário.
     boolean diasFixos =
         regras.stream().anyMatch(linha -> linha.startsWith(REGRA) && linha.contains("BY"));
+    LocalDate primeiro = depois.comeco().toLocalDate();
+    // Noutra frequência não há período que corresponda: a data fica.
     UnaryOperator<LocalDate> dia =
-        DiaDaExcluida.de(
-            repeticao, antes.comeco().toLocalDate(), depois.comeco().toLocalDate(), diasFixos);
+        trocouFrequencia
+            ? excluida -> excluida
+            : DiaDaExcluida.de(repeticao, antes.comeco().toLocalDate(), primeiro, diasFixos);
+    LocalDateTime comecoAntigo = antes.comeco().toLocalDateTime();
     LocalTime novaHora = depois.comeco().toLocalTime();
     return porExclusao(
-        regras, depois, hora, data -> dia.apply(data.toLocalDate()).atTime(novaHora));
+        regras,
+        depois,
+        hora,
+        data -> {
+          LocalDate nova = dia.apply(data.toLocalDate());
+          // O que vinha depois do começo não pode cair nele: ali o dono não excluiu nada.
+          boolean sobreOComeco = data.isAfter(comecoAntigo) && !nova.isAfter(primeiro);
+          return sobreOComeco ? null : nova.atTime(novaHora);
+        });
   }
 
   private static String fim(LocalDateTime local, Horario tipo) {
