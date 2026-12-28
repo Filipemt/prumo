@@ -5,7 +5,7 @@ import { FolhaInferior } from '@componentes/folha-inferior/folha-inferior';
 import { OpcaoDeFicha } from '@componentes/opcao-de-ficha/opcao-de-ficha';
 import { falhaDeGravacao } from '@nucleo/envio/falha-de-gravacao';
 import { DiaDaSemana, Ficha, Semana } from '../../dados/ficha';
-import { diasDaFicha, emLista, nomeDoDia, quantidadeDeExercicios } from '../../dados/textos';
+import { nomeDoDia, opcoesDeFicha } from '../../dados/textos';
 import { TreinoApi } from '../../dados/treino-api';
 
 /** A folha de um dia: escolher a ficha ou descanso grava no toque. */
@@ -30,18 +30,7 @@ export class FolhaDoDia {
 
   protected readonly titulo = computed(() => nomeDoDia(this.dia().dia));
   protected readonly atual = computed(() => this.dia().ficha?.id ?? null);
-  protected readonly opcoes = computed(() =>
-    this.fichas().map((ficha) => {
-      const dias = diasDaFicha(this.semana(), ficha.id);
-      const quantidade = quantidadeDeExercicios(ficha.exercicios.length);
-      return {
-        id: ficha.id,
-        nome: ficha.nome,
-        texto: [ficha.descricao, quantidade].filter(Boolean).join(' · '),
-        dias: dias.length ? emLista(dias) : '',
-      };
-    }),
-  );
+  protected readonly opcoes = computed(() => opcoesDeFicha(this.fichas(), this.semana()));
 
   /** Com o pedido em curso a folha fica: fechada, a resposta se perderia. */
   protected sair(): void {

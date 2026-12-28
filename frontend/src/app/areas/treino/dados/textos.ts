@@ -1,5 +1,5 @@
 import { hojeEmSaoPaulo } from '@nucleo/formato/datas';
-import { Dia, Semana } from './ficha';
+import { Dia, Ficha, Semana } from './ficha';
 
 /** Na ordem da semana da API: segunda primeiro. */
 const DIAS: Record<Dia, { nome: string; curto: string }> = {
@@ -36,6 +36,28 @@ export function diasDaFicha(semana: Semana, fichaId: number): string[] {
 /** "quinta e domingo"; sem nenhum, "Sem dia". */
 export function emLista(dias: string[]): string {
   return dias.length ? LISTA.format(dias) : 'Sem dia';
+}
+
+/** Uma ficha na lista de escolha. */
+export interface Opcao {
+  id: number;
+  nome: string;
+  texto: string;
+  /** Os dias em que se repete; vazio quando em nenhum. */
+  dias: string;
+}
+
+export function opcoesDeFicha(fichas: Ficha[], semana: Semana): Opcao[] {
+  return fichas.map((ficha) => {
+    const dias = diasDaFicha(semana, ficha.id);
+    const quantidade = quantidadeDeExercicios(ficha.exercicios.length);
+    return {
+      id: ficha.id,
+      nome: ficha.nome,
+      texto: [ficha.descricao, quantidade].filter(Boolean).join(' · '),
+      dias: dias.length ? emLista(dias) : '',
+    };
+  });
 }
 
 export function quantidadeDeExercicios(total: number): string {
