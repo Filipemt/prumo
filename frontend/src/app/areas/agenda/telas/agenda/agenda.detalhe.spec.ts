@@ -99,6 +99,19 @@ describe('Agenda: detalhe e exclusão', () => {
     app.http.expectNone((pedido) => pedido.method === 'DELETE');
   });
 
+  it('CA4: o Esc na confirmação volta ao detalhe, sem excluir', async () => {
+    const app = await comDetalhe();
+    await tocar(app, 'Excluir');
+
+    app
+      .elemento('app-folha-inferior')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await app.assentar();
+
+    expect(tituloDaFolha(app)).toBe('Aula de inglês');
+    app.http.expectNone((pedido) => pedido.method === 'DELETE');
+  });
+
   it('CA4: confirmada, exclui, fecha, anuncia e atualiza a visão', async () => {
     const app = await comDetalhe();
     await tocar(app, 'Excluir');
