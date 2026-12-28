@@ -118,6 +118,16 @@ li {
   }
 }
 
+/* Dia no celular: título e horário do evento curto têm de caber nos 27 px de meia hora. */
+@media (width < 900px) {
+  :host(:not(.semana)) app-evento.bloco.curto {
+    padding-block: 0;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.15;
+  }
+}
+
 @media (width >= 900px) {
   .completa,
   :host(.semana) .completa {

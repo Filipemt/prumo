@@ -68,6 +68,28 @@ for (const largura of [320, 390, 899, 900, 1360]) {
   }
 }
 
+for (const largura of [320, 390, 899, 900]) {
+  test(`evento curto na visão Dia em ${largura} px: título e horário inteiros`, async ({
+    page,
+  }) => {
+    const curtos = [
+      evento({ id: 'meia', titulo: 'Meia hora', inicio: hora('09:00'), fim: hora('09:30') }),
+      evento({ id: 'quarenta', titulo: '45 minutos', inicio: hora('11:00'), fim: hora('11:45') }),
+    ];
+    await abrirAgenda(page, { tela: { width: largura, height: 844 }, eventos: curtos });
+    await visao(page, 'Dia');
+
+    for (const bloco of await page.locator('app-grade-de-horas app-evento').all()) {
+      const { y, height } = (await bloco.boundingBox())!;
+      for (const parte of ['.titulo', '.detalhe']) {
+        const caixa = (await bloco.locator(parte).boundingBox())!;
+        expect(caixa.y, parte).toBeGreaterThanOrEqual(y - 0.5);
+        expect(caixa.y + caixa.height, parte).toBeLessThanOrEqual(y + height + 0.5);
+      }
+    }
+  });
+}
+
 test('CA4: no navegador, os simultâneos não se sobrepõem', async ({ page }) => {
   await abrirAgenda(page, { tela: COMPUTADOR });
   const caixa = async (titulo: string) =>
