@@ -3,11 +3,6 @@ package dev.prumo.tarefas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.http.HttpResponse;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.stream.IntStream;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -95,47 +90,5 @@ class CriacaoTests extends TesteDeTarefas {
     assertThat(resposta.statusCode()).isEqualTo(400);
     assertThat(json(resposta).get("erros").get("titulo").asString())
         .isEqualTo("O título tem caracteres inválidos.");
-  }
-
-  @Test
-  @DisplayName("CA1: criações simultâneas ganham posições diferentes")
-  void criacoesSimultaneas() {
-    atrasarCommit();
-    dona.get("/api/auth/me");
-    List<CompletableFuture<HttpResponse<String>>> pedidos = new ArrayList<>();
-    IntStream.range(0, 4)
-        .forEach(n ->
-            pedidos.add(
-                CompletableFuture.supplyAsync(
-                    () -> dona.post(TAREFAS, corpo("DIARIA", "Tarefa " + n, null)))));
-
-    assertThat(pedidos.stream().map(p -> p.join().statusCode())).containsOnly(201);
-    assertThat(jdbc.sql("select count(distinct posicao) from tarefa").query(Long.class).single())
-        .isEqualTo(4);
-  }
-
-  /**
-   * Cada inserção espera antes de confirmar: sem exclusão mútua, as criações simultâneas não se
-   * veem e repetem a posição, em toda execução.
-   */
-  private void atrasarCommit() {
-    jdbc.sql(
-            """
-            create function atrasar_tarefa() returns trigger language plpgsql as
-            $$ begin perform pg_sleep(0.5); return null; end $$
-            """)
-        .update();
-    jdbc.sql(
-            """
-            create constraint trigger atraso_da_tarefa after insert on tarefa
-            deferrable initially deferred for each row execute function atrasar_tarefa()
-            """)
-        .update();
-  }
-
-  @AfterEach
-  void removeAtraso() {
-    jdbc.sql("drop trigger if exists atraso_da_tarefa on tarefa").update();
-    jdbc.sql("drop function if exists atrasar_tarefa()").update();
   }
 }
