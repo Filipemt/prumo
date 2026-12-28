@@ -1,0 +1,20 @@
+@for (letra of cabecalho; track $index) {
+  <span class="letra" aria-hidden="true">{{ letra }}</span>
+}
+@for (dia of botoes(); track dia.data) {
+  <button
+    type="button"
+    [class.hoje]="dia.data === hoje()"
+    [class.fora]="dia.fora"
+    [attr.aria-label]="dia.nome"
+    [attr.aria-pressed]="dia.data === escolhido()"
+    (click)="escolher.emit(dia.data)"
+  >
+    <span class="numero">{{ dia.numero }}</span>
+    <span class="pontos">
+      @for (ponto of dia.pontos; track ponto.id) {
+        <span class="ponto" [style.background]="ponto.cor"></span>
+      }
+    </span>
+  </button>
+}

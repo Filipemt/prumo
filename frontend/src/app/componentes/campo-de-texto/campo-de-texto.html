@@ -3,9 +3,10 @@
     <div class="cresce" [attr.data-valor]="valor()">
       <textarea
         #controle
-        rows="1"
+        [attr.rows]="quebraDeLinha() ? 3 : 1"
         [id]="id"
         [name]="nome()"
+        [attr.placeholder]="dica() ?? null"
         [attr.aria-invalid]="erro() ? 'true' : null"
         [attr.aria-describedby]="idDoErro()"
         [attr.data-foco-inicial]="focoInicial() || null"
@@ -19,6 +20,7 @@
       [type]="tipo()"
       [id]="id"
       [name]="nome()"
+      [attr.placeholder]="dica() ?? null"
       [attr.min]="primeiraData()"
       [attr.max]="ultimaData()"
       [attr.aria-invalid]="erro() ? 'true' : null"

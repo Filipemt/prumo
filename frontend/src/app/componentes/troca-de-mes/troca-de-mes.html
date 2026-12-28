@@ -2,7 +2,7 @@
   appBotaoIcone
   type="button"
   icone="chevron-esquerda"
-  aria-label="Mês anterior"
+  [attr.aria-label]="rotuloAnterior()"
   [desativado]="!podeVoltar()"
   (click)="podeVoltar() && anterior.emit()"
 ></button>
@@ -10,7 +10,7 @@
   appBotaoIcone
   type="button"
   icone="chevron-direita"
-  aria-label="Próximo mês"
+  [attr.aria-label]="rotuloProximo()"
   [desativado]="!podeAvancar()"
   (click)="podeAvancar() && proximo.emit()"
 ></button>

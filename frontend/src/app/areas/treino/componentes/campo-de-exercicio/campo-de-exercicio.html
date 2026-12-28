@@ -1,0 +1,30 @@
+<app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
+  <input
+    #controle
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [id]="id"
+    [name]="nome()"
+    [attr.aria-expanded]="aberta()"
+    [attr.aria-controls]="aberta() ? lista : null"
+    [attr.aria-activedescendant]="aberta() ? lista + '-' + ativa() : null"
+    [attr.aria-invalid]="erro() ? 'true' : null"
+    [attr.aria-describedby]="idDoErro()"
+    [attr.data-foco-inicial]="focoInicial() || null"
+    (input)="digitar($event)"
+    (keydown)="teclar($event)"
+    (blur)="fechar()"
+  />
+</app-moldura-do-campo>
+@if (aberta()) {
+  <app-sugestoes-de-exercicio
+    [id]="lista"
+    [nomes]="nomes()"
+    [criar]="criar()"
+    [aviso]="aviso()"
+    [ativa]="ativa()"
+    (escolher)="escolher($event)"
+  />
+}

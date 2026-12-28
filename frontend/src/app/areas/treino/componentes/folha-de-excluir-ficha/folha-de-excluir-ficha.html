@@ -1,0 +1,29 @@
+<app-folha-inferior titulo="Excluir ficha?" [texto]="efeito()" (fechar)="sair()">
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  <div class="acoes">
+    <button
+      appBotao
+      variante="contorno"
+      type="button"
+      data-foco-inicial
+      class="voltar"
+      [attr.aria-disabled]="enviando() || null"
+      (click)="sair()"
+    >
+      Voltar
+    </button>
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      class="confirmar"
+      aria-describedby="folha-texto"
+      [attr.aria-disabled]="enviando() || null"
+      (click)="excluir()"
+    >
+      {{ enviando() ? 'Excluindo…' : 'Excluir' }}
+    </button>
+  </div>
+</app-folha-inferior>

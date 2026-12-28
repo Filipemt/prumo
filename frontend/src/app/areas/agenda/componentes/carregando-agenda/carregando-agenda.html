@@ -1,0 +1,5 @@
+<div appPainel tamanho="da-tela">
+  @for (largura of linhas; track $index) {
+    <app-esqueleto [style.width.%]="largura" />
+  }
+</div>

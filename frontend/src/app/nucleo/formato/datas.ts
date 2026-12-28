@@ -29,9 +29,14 @@ export function tituloDoMes(mes: string): string {
   return `${nome.charAt(0).toUpperCase()}${nome.slice(1)} ${mes.slice(0, 4)}`;
 }
 
+/** `AAAA-MM` vira o nome curto do mês, sem ponto: "dez". */
+export function mesCurto(mes: string): string {
+  return MES_CURTO.format(primeiroDia(mes)).replace('.', '');
+}
+
 /** `2026-12-05` vira "05 dez". */
 export function diaEMes(data: string): string {
-  return `${data.slice(8, 10)} ${MES_CURTO.format(primeiroDia(data.slice(0, 7))).replace('.', '')}`;
+  return `${data.slice(8, 10)} ${mesCurto(data.slice(0, 7))}`;
 }
 
 /** `2026-12-05` vira "05 de dezembro". */

@@ -1,0 +1,95 @@
+<app-folha-inferior
+  [titulo]="titulo()"
+  [texto]="texto()"
+  [cor]="confirmando() ? null : cor()"
+  [fechavel]="!confirmando()"
+  (fechar)="sair()"
+>
+  @if (envio.aviso(); as aviso) {
+    <app-falha-do-evento [aviso]="aviso" [desconectada]="envio.desconectada()" />
+  }
+  @if (envio.sumiu()) {
+    <div class="acoes">
+      <button appBotao type="button" class="encerrar" (click)="fechar()">Fechar</button>
+    </div>
+  } @else if (confirmando()) {
+    @if (evento().repetido) {
+      <app-escolha-do-alcance [(valor)]="alcance" [parada]="envio.enviando()" />
+    }
+    <div class="acoes">
+      <button
+        appBotao
+        type="button"
+        class="voltar"
+        [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+        (click)="envio.enviando() || voltar()"
+      >
+        Voltar
+      </button>
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        class="principal"
+        [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+        (click)="excluir()"
+      >
+        {{ envio.enviando() ? 'Excluindo…' : 'Excluir' }}
+      </button>
+    </div>
+  } @else {
+    <ul>
+      <li
+        appLinhaDeDetalhe
+        rotulo="Repetição"
+        [valor]="repeticao()"
+        [divisoria]="!!evento().local"
+      ></li>
+      @if (evento().local; as local) {
+        <li
+          appLinhaDeDetalhe
+          rotulo="Local"
+          [valor]="local"
+          [quebravel]="true"
+          [divisoria]="false"
+        ></li>
+      }
+    </ul>
+    @if (descricao(); as descricao) {
+      <div class="descricao">
+        <h3 class="rotulo">Descrição</h3>
+        <p>{{ descricao }}</p>
+      </div>
+    }
+    @if (meet(); as meet) {
+      <a
+        appBotao
+        variante="contorno"
+        class="meet"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="meet"
+      >
+        Entrar no Google Meet
+      </a>
+    }
+    @if (evento().somenteLeitura) {
+      <p class="texto-apoio">Só quem organizou o evento pode mudá-lo ou excluí-lo.</p>
+    } @else {
+      <div class="rodape">
+        <button appLink icone="nenhum" type="button" class="excluir" (click)="pedirExclusao()">
+          Excluir
+        </button>
+        <button
+          appBotao
+          type="button"
+          variante="contorno"
+          icone="lapis"
+          (click)="editar.emit(envio.incerto)"
+        >
+          Editar
+        </button>
+      </div>
+    }
+  }
+</app-folha-inferior>

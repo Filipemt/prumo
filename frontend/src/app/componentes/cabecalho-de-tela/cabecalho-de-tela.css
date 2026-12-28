@@ -12,7 +12,9 @@
 }
 
 h1 {
+  min-width: 0;
   font-size: 34px;
+  overflow-wrap: anywhere;
 }
 
 @media (width >= 900px) {

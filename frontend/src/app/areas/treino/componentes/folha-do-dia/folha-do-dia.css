@@ -1,0 +1,8 @@
+:host {
+  display: contents;
+}
+
+.opcoes {
+  display: grid;
+  gap: 8px;
+}

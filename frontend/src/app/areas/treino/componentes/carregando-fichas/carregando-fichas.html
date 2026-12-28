@@ -1,0 +1,22 @@
+<div appPainel tamanho="da-tela" class="semana">
+  <app-cabecalho-do-painel icone="agenda" titulo="Semana" idDoTitulo="carregando-semana" />
+  <div>
+    @for (dia of dias; track dia) {
+      <div class="linha">
+        <app-esqueleto class="sigla" />
+        <app-esqueleto class="nome" />
+      </div>
+    }
+  </div>
+</div>
+<div appPainel tamanho="da-tela" class="fichas">
+  <app-cabecalho-do-painel icone="treino" titulo="Fichas" idDoTitulo="carregando-fichas" />
+  <div>
+    @for (ficha of fichas; track ficha) {
+      <div class="linha">
+        <app-esqueleto class="nome" />
+        <app-esqueleto class="dias" />
+      </div>
+    }
+  </div>
+</div>

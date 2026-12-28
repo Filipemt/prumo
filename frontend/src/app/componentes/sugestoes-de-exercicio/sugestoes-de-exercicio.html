@@ -1,0 +1,33 @@
+<!-- `mousedown` barrado: o clique não tira o foco do campo, que fecharia a lista antes. -->
+<!-- eslint-disable @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<ul
+  role="listbox"
+  aria-label="Exercícios cadastrados"
+  [id]="id()"
+  (mousedown)="$event.preventDefault()"
+>
+  @for (nome of nomes(); track nome) {
+    <li
+      role="option"
+      [id]="id() + '-' + $index"
+      [attr.aria-selected]="$index === ativa()"
+      (click)="escolher.emit($index)"
+    >
+      {{ nome }}
+    </li>
+  }
+  @if (criar()) {
+    <li
+      role="option"
+      class="criar"
+      [id]="id() + '-' + nomes().length"
+      [attr.aria-selected]="ativa() === nomes().length"
+      (click)="escolher.emit(nomes().length)"
+    >
+      Criar “{{ criar() }}”
+    </li>
+  }
+</ul>
+@if (aviso()) {
+  <p role="status">{{ aviso() }}</p>
+}

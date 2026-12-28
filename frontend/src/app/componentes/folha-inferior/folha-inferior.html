@@ -1,5 +1,6 @@
 <dialog
   #dialogo
+  [class.larga]="larga()"
   aria-labelledby="folha-titulo"
   [attr.aria-describedby]="texto() ? 'folha-texto' : null"
   (cancel)="cancelar($event)"
@@ -7,9 +8,24 @@
 >
   <span class="pegador" aria-hidden="true"></span>
   <div class="cabecalho">
-    <h2 id="folha-titulo">{{ titulo() }}</h2>
-    @if (texto()) {
-      <p id="folha-texto" class="texto-apoio">{{ texto() }}</p>
+    @if (cor(); as cor) {
+      <span class="cor" aria-hidden="true" [style.background]="cor"></span>
+    }
+    <div class="textos">
+      <h2 id="folha-titulo">{{ titulo() }}</h2>
+      @if (texto()) {
+        <p id="folha-texto" class="texto-apoio">{{ texto() }}</p>
+      }
+    </div>
+    @if (fechavel()) {
+      <button
+        appBotaoIcone
+        type="button"
+        class="fechar-folha"
+        icone="fechar"
+        aria-label="Fechar"
+        (click)="fechar.emit()"
+      ></button>
     }
   </div>
   <ng-content />

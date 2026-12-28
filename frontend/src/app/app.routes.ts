@@ -7,13 +7,22 @@ const paginaProvisoria = () =>
 const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/telas/financas/financas').then((m) => m.Financas);
 
-/** Áreas já construídas; as outras mostram a página provisória. */
+const treino = () => import('@areas/treino/telas/treino/treino').then((m) => m.Treino);
+const editarFicha = () =>
+  import('@areas/treino/telas/editar-ficha/editar-ficha').then((m) => m.EditarFicha);
 const tarefas = () => import('@areas/tarefas/telas/tarefas/tarefas').then((m) => m.Tarefas);
 
-const TELAS: Record<string, typeof hoje | typeof financas | typeof tarefas> = {
+const agenda = () => import('@areas/agenda/telas/agenda/agenda').then((m) => m.Agenda);
+
+type Tela = typeof hoje | typeof financas | typeof tarefas | typeof agenda | typeof treino;
+
+/** Áreas já construídas; as outras mostram a página provisória. */
+const TELAS: Record<string, Tela> = {
   [AREAS.hoje.caminho]: hoje,
   [AREAS.financas.caminho]: financas,
   [AREAS.tarefas.caminho]: tarefas,
+  [AREAS.agenda.caminho]: agenda,
+  [AREAS.treino.caminho]: treino,
 };
 
 export const routes: Routes = [
@@ -52,6 +61,22 @@ export const routes: Routes = [
           import('@areas/tarefas/telas/historico-de-tarefas/historico-de-tarefas').then(
             (m) => m.HistoricoDeTarefas,
           ),
+      },
+      {
+        path: `${AREAS.treino.caminho}/fichas`,
+        title: `${AREAS.treino.titulo} · Prumo`,
+        loadComponent: () => import('@areas/treino/telas/fichas/fichas').then((m) => m.Fichas),
+      },
+      // Antes de `:id`, que aceitaria "nova".
+      {
+        path: `${AREAS.treino.caminho}/fichas/nova`,
+        title: `${AREAS.treino.titulo} · Prumo`,
+        loadComponent: editarFicha,
+      },
+      {
+        path: `${AREAS.treino.caminho}/fichas/:id`,
+        title: `${AREAS.treino.titulo} · Prumo`,
+        loadComponent: editarFicha,
       },
     ],
   },
