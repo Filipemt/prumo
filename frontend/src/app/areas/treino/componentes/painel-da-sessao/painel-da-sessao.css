@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.descartar {
+  min-height: var(--alvo-toque);
+  margin-block: -6px -10px;
+  border: 0;
+  background: none;
+  color: var(--cor-perigo);
+  font-size: 13px;
+  font-weight: 600;
+}

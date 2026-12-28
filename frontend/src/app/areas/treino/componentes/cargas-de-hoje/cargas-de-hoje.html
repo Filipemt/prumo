@@ -1,0 +1,21 @@
+<section appPainel tamanho="da-tela" aria-labelledby="cargas">
+  <app-cabecalho-do-painel
+    icone="lista"
+    titulo="Cargas de hoje"
+    idDoTitulo="cargas"
+    direita="texto"
+    texto="comparado à última vez"
+  />
+  <ul>
+    @for (linha of linhas(); track linha.posicao; let ultima = $last) {
+      <li
+        appLinhaDeDetalhe
+        [rotulo]="linha.nome"
+        [valor]="linha.valor"
+        [tom]="linha.tom"
+        [divisoria]="!ultima"
+        [quebra]="true"
+      ></li>
+    }
+  </ul>
+</section>

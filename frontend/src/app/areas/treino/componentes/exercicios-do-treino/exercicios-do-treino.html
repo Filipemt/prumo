@@ -1,0 +1,40 @@
+<section appPainel tamanho="da-tela" aria-labelledby="exercicios">
+  <app-cabecalho-do-painel
+    icone="lista"
+    titulo="Exercícios"
+    idDoTitulo="exercicios"
+    direita="texto"
+    [texto]="meta()"
+  />
+  @if (falhou()) {
+    <div class="falha">
+      <app-alerta
+        titulo="Não foi possível salvar"
+        texto="A marcação e a carga continuam na tela."
+      />
+      <button appBotao variante="contorno" type="button" (click)="tentarDeNovo.emit()">
+        Tentar de novo
+      </button>
+    </div>
+  }
+  <ul>
+    @for (linha of linhas(); track linha.posicao) {
+      <li
+        appLinhaDeExercicio
+        [nome]="linha.nome"
+        [detalhe]="linha.detalhe"
+        [ultimaCarga]="linha.ultima"
+        [previa]="!!ficha()"
+        [ordem]="linha.posicao"
+        [pesoDoCorpo]="linha.pesoDoCorpo"
+        [feito]="linha.feito"
+        [carga]="linha.carga"
+        [erro]="linha.erro"
+        [desativada]="desativado()"
+        (marcar)="marcar.emit({ posicao: linha.posicao, feito: $event })"
+        (digitar)="digitar.emit({ posicao: linha.posicao, carga: $event })"
+        (confirmar)="confirmar.emit(linha.posicao)"
+      ></li>
+    }
+  </ul>
+</section>

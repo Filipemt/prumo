@@ -1,4 +1,206 @@
-<app-cabecalho-de-tela [rotulo]="data" titulo="Treino">
-  <a appLink class="fichas" routerLink="/treino/fichas">Fichas</a>
+<app-cabecalho-de-tela rotulo="Treino" [titulo]="titulo()">
+  @if (comLinks()) {
+    <a appLink class="fichas" routerLink="/treino/fichas">Fichas</a>
+  }
+  @if (computador()) {
+    @if (loja.situacao() === 'antes') {
+      <button
+        appBotao
+        variante="primario"
+        type="button"
+        class="acao"
+        [attr.aria-disabled]="loja.enviando() === 'iniciar' || null"
+        (click)="loja.iniciar(loja.previa()!.id)"
+      >
+        {{ loja.enviando() === 'iniciar' ? 'Iniciando…' : 'Iniciar treino' }}
+      </button>
+    } @else if (loja.situacao() === 'em-andamento') {
+      <button
+        appBotao
+        variante="primario"
+        type="button"
+        class="acao"
+        [attr.aria-disabled]="loja.enviando() === 'concluir' || null"
+        (click)="loja.concluir()"
+      >
+        {{ loja.enviando() === 'concluir' ? 'Concluindo…' : 'Concluir treino' }}
+      </button>
+    }
+  }
 </app-cabecalho-de-tela>
-<p class="texto-apoio">O treino do dia ainda não foi construído.</p>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@switch (loja.estado()) {
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar seu treino"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="loja.carregar()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('carregando') {
+    <div class="paineis">
+      <app-carregando-treino />
+    </div>
+  }
+  @default {
+    @switch (loja.situacao()) {
+      @case ('sem-fichas') {
+        <app-estado-vazio
+          class="sozinho"
+          icone="treino"
+          titulo="Nenhuma ficha cadastrada"
+          texto="Crie sua primeira ficha com os exercícios e escolha em que dias da semana ela se repete."
+        >
+          <a appBotao variante="primario" icone="adicionar" routerLink="/treino/fichas/nova">
+            Criar primeira ficha
+          </a>
+        </app-estado-vazio>
+      }
+      @case ('descanso') {
+        <div class="paineis">
+          <app-estado-vazio
+            class="principal"
+            icone="treino"
+            [titulo]="'Nenhuma ficha para ' + nomeDoDia()"
+            texto="Hoje é dia de descanso. Se quiser treinar mesmo assim, escolha uma ficha."
+          />
+          <section appPainel tamanho="da-tela" class="lateral" aria-labelledby="mesmo-assim">
+            <app-cabecalho-do-painel
+              icone="lista"
+              titulo="Treinar mesmo assim"
+              idDoTitulo="mesmo-assim"
+              direita="texto"
+              texto="escolha uma ficha"
+            />
+            <app-opcoes-de-ficha
+              [opcoes]="opcoes()"
+              [escolhida]="escolhidaNoDescanso().id"
+              [desativadas]="!!loja.enviando()"
+              (escolher)="noDescanso.set($event)"
+            />
+            @if (aviso(); as aviso) {
+              <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+            }
+            <button
+              appBotao
+              variante="primario"
+              type="button"
+              [attr.aria-disabled]="!!loja.enviando() || null"
+              (click)="loja.iniciar(escolhidaNoDescanso().id)"
+            >
+              {{ loja.enviando() ? 'Iniciando…' : 'Iniciar ' + escolhidaNoDescanso().nome }}
+            </button>
+          </section>
+        </div>
+      }
+      @case ('antes') {
+        <div class="paineis">
+          <app-painel-da-ficha
+            class="lateral"
+            [ficha]="loja.previa()!"
+            [dia]="loja.dia()"
+            [comBotao]="!computador()"
+            [iniciando]="loja.enviando() === 'iniciar'"
+            [aviso]="aviso()"
+            (iniciar)="loja.iniciar(loja.previa()!.id)"
+            (trocar)="abrir('trocar', $event)"
+          />
+          <app-exercicios-do-treino class="principal" [ficha]="loja.previa()" />
+        </div>
+      }
+      @case ('em-andamento') {
+        <div class="paineis">
+          <app-painel-da-sessao
+            class="lateral"
+            [inicio]="loja.treino()!.inicio"
+            [feitos]="loja.feitos()"
+            [total]="loja.exercicios().length"
+            [comBotao]="!computador()"
+            [concluindo]="loja.enviando() === 'concluir'"
+            [aviso]="folha() ? null : aviso()"
+            (concluir)="loja.concluir()"
+            (descartar)="abrir('descartar', $event)"
+          />
+          <app-exercicios-do-treino
+            class="principal"
+            [exercicios]="loja.exercicios()"
+            [desativado]="!!loja.enviando()"
+            (marcar)="loja.marcar($event.posicao, $event.feito)"
+            (digitar)="loja.digitar($event.posicao, $event.carga)"
+            (confirmar)="loja.confirmar($event)"
+            (tentarDeNovo)="loja.tentarDeNovo()"
+          />
+        </div>
+      }
+      @case ('concluido') {
+        <div class="paineis">
+          <app-painel-do-concluido
+            class="lateral"
+            [treino]="loja.treino()!"
+            [feitos]="loja.feitos()"
+            [corrigindo]="loja.corrigindo()"
+            [salvando]="loja.enviando() === 'corrigir'"
+            [aviso]="folha() ? null : aviso()"
+            (corrigir)="loja.corrigir()"
+            (pronto)="loja.terminarCorrecao()"
+            (treinarDeNovo)="abrir('de-novo', $event)"
+          />
+          @if (loja.corrigindo()) {
+            <app-exercicios-do-treino
+              class="principal"
+              [exercicios]="loja.exercicios()"
+              [desativado]="!!loja.enviando()"
+              (marcar)="loja.marcar($event.posicao, $event.feito)"
+              (digitar)="loja.digitar($event.posicao, $event.carga)"
+              (confirmar)="loja.confirmar($event)"
+              (tentarDeNovo)="loja.tentarDeNovo()"
+            />
+          } @else {
+            <app-cargas-de-hoje class="principal" [exercicios]="loja.exercicios()" />
+          }
+        </div>
+      }
+    }
+  }
+}
+@if (folha(); as folha) {
+  @switch (folha.tipo) {
+    @case ('trocar') {
+      <app-folha-de-escolher-ficha
+        titulo="Trocar ficha"
+        verbo="Usar"
+        andamento="Carregando…"
+        [opcoes]="opcoes()"
+        [inicial]="loja.previa()?.id ?? null"
+        [enviando]="loja.escolhendo() === 'carregando'"
+        [aviso]="avisoDaTroca()"
+        (confirmar)="trocar($event)"
+        (fechar)="fechar()"
+      />
+    }
+    @case ('de-novo') {
+      <app-folha-de-escolher-ficha
+        titulo="Treinar de novo"
+        verbo="Iniciar"
+        andamento="Iniciando…"
+        [opcoes]="opcoes()"
+        [enviando]="loja.enviando() === 'iniciar'"
+        [aviso]="aviso()"
+        (confirmar)="loja.iniciar($event)"
+        (fechar)="fechar()"
+      />
+    }
+    @case ('descartar') {
+      <app-folha-de-descartar
+        [inicio]="loja.treino()!.inicio"
+        [enviando]="loja.enviando() === 'descartar'"
+        [aviso]="aviso()"
+        (confirmar)="loja.descartar()"
+        (voltar)="fechar()"
+      />
+    }
+  }
+}
