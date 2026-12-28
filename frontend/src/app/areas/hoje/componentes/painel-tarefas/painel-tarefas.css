@@ -2,7 +2,10 @@
   display: contents;
 }
 
+/* O mesmo espaço que o painel tem entre o cabeçalho e a lista, como no design. */
 ul {
+  display: grid;
+  gap: 6px;
   min-width: 0;
   padding: 0;
   margin: 0;
@@ -41,6 +44,10 @@ ul {
 
 /* No computador o menu lateral já leva a Tarefas. */
 @media (width >= 900px) {
+  ul {
+    gap: 8px;
+  }
+
   .ver-tarefas {
     display: none;
   }
