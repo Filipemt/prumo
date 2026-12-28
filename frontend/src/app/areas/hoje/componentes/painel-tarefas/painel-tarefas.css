@@ -44,8 +44,10 @@ ul {
 
 /* No computador o menu lateral já leva a Tarefas. */
 @media (width >= 900px) {
+  /* A última linha avança na margem: senão, cinco tarefas passam dos 900 px do design. */
   ul {
     gap: 8px;
+    margin-bottom: -4px;
   }
 
   .ver-tarefas {
