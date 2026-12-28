@@ -1,0 +1,22 @@
+<section appPainel tamanho="da-tela" tabindex="-1" [attr.aria-labelledby]="'treino-' + treino().id">
+  <div class="cabecalho">
+    <h2 [id]="'treino-' + treino().id">{{ treino().fichaNome }}</h2>
+    <p class="quando">{{ quando() }}</p>
+  </div>
+  @if (linhas().length) {
+    <ul>
+      @for (linha of linhas(); track linha.posicao; let ultima = $last) {
+        <li
+          appLinhaDeDetalhe
+          [rotulo]="linha.nome"
+          [valor]="linha.carga"
+          [divisoria]="!ultima"
+          [acionavel]="true"
+          (acionar)="escolher.emit({ id: linha.id, nome: linha.nome, origem: $event })"
+        ></li>
+      }
+    </ul>
+  } @else {
+    <app-vazio-compacto texto="Nenhum exercício marcado." />
+  }
+</section>

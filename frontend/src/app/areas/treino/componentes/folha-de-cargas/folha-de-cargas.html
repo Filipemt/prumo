@@ -1,0 +1,61 @@
+<app-folha-inferior [titulo]="titulo()" texto="Carga por data" (fechar)="fechar.emit()">
+  <p class="so-leitor" role="status">{{ anuncio() }}</p>
+  <div class="conteudo">
+    @switch (cargas().estado()) {
+      @case ('carregando') {
+        <div class="esqueletos">
+          @for (largura of [251, 215, 233, 197]; track largura) {
+            <app-esqueleto [style.width.px]="largura" />
+          }
+        </div>
+      }
+      @case ('erro') {
+        <app-alerta
+          titulo="Não foi possível carregar as cargas"
+          texto="Verifique a conexão e tente de novo."
+        />
+        <button appBotao type="button" (click)="tentarDeNovo()">Tentar de novo</button>
+      }
+      @case ('vazio') {
+        <app-vazio-compacto texto="Nenhuma carga registrada." />
+      }
+      @default {
+        <ul>
+          @for (linha of linhas(); track linha.sessaoId; let ultima = $last) {
+            <li
+              appLinhaDeDetalhe
+              tabindex="-1"
+              [rotulo]="linha.data"
+              [valor]="linha.carga"
+              [divisoria]="!ultima"
+            ></li>
+          }
+        </ul>
+        @if (cargas().temMais()) {
+          @if (cargas().falhouMais()) {
+            <p class="falha" role="alert">Não foi possível carregar as cargas anteriores.</p>
+          }
+          <button
+            appBotao
+            class="mais"
+            variante="contorno"
+            type="button"
+            [attr.aria-disabled]="cargas().carregandoMais() || null"
+            (click)="carregarMais()"
+          >
+            {{
+              cargas().carregandoMais()
+                ? 'Carregando…'
+                : cargas().falhouMais()
+                  ? 'Tentar de novo'
+                  : 'Ver cargas anteriores'
+            }}
+          </button>
+        }
+      }
+    }
+  </div>
+  <button #botaoFechar appBotao variante="contorno" type="button" (click)="fechar.emit()">
+    Fechar
+  </button>
+</app-folha-inferior>

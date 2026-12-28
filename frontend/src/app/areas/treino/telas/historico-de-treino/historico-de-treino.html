@@ -1,0 +1,60 @@
+<div class="topo">
+  <a appBotaoIcone icone="chevron-esquerda" routerLink="/treino" aria-label="Voltar a Treino"></a>
+  <app-cabecalho-de-tela rotulo="Treino" titulo="Histórico" />
+</div>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@switch (treinos.estado()) {
+  @case ('carregando') {
+    <app-carregando-historico-de-treino />
+  }
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar o histórico"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="tentarDeNovo()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('vazio') {
+    <app-estado-vazio
+      icone="treino"
+      titulo="Nenhum treino ainda"
+      texto="Os treinos que você concluir aparecem aqui, do mais recente ao mais antigo."
+    />
+  }
+  @default {
+    @for (treino of treinos.itens(); track treino.id) {
+      <app-painel-do-treino-feito [treino]="treino" [hoje]="hoje" (escolher)="abrir($event)" />
+    }
+    @if (treinos.temMais()) {
+      <div class="mais">
+        @if (treinos.falhouMais()) {
+          <app-alerta
+            titulo="Não foi possível carregar os treinos anteriores."
+            texto="Verifique a conexão e tente de novo."
+          />
+        }
+        <button
+          appBotao
+          variante="contorno"
+          type="button"
+          [attr.aria-disabled]="treinos.carregandoMais() || null"
+          (click)="carregarMais()"
+        >
+          {{
+            treinos.carregandoMais()
+              ? 'Carregando…'
+              : treinos.falhouMais()
+                ? 'Tentar de novo'
+                : 'Ver treinos anteriores'
+          }}
+        </button>
+      </div>
+    }
+  }
+}
+@if (aberto(); as aberto) {
+  <app-folha-de-cargas [nome]="aberto.nome" [cargas]="aberto.cargas" (fechar)="fechar()" />
+}

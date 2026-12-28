@@ -67,6 +67,14 @@ export const routes: Routes = [
         title: `${AREAS.treino.titulo} · Prumo`,
         loadComponent: () => import('@areas/treino/telas/fichas/fichas').then((m) => m.Fichas),
       },
+      {
+        path: `${AREAS.treino.caminho}/historico`,
+        title: `${AREAS.treino.titulo} · Prumo`,
+        loadComponent: () =>
+          import('@areas/treino/telas/historico-de-treino/historico-de-treino').then(
+            (m) => m.HistoricoDeTreino,
+          ),
+      },
       // Antes de `:id`, que aceitaria "nova".
       {
         path: `${AREAS.treino.caminho}/fichas/nova`,

@@ -1,0 +1,67 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Como nas outras telas: cabeçalho abaixo do botão da conta, painéis a 16 px da borda. */
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.topo app-cabecalho-de-tela {
+  min-width: 0;
+}
+
+app-carregando-historico-de-treino,
+app-estado-de-erro,
+app-estado-vazio,
+app-painel-do-treino-feito,
+.mais {
+  margin-inline: -4px;
+}
+
+app-estado-de-erro,
+app-estado-vazio {
+  width: auto;
+  max-width: none;
+}
+
+.mais {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 20px;
+    /* A coluna do design. */
+    max-width: 640px;
+  }
+
+  .topo {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+
+  app-carregando-historico-de-treino,
+  app-estado-de-erro,
+  app-estado-vazio,
+  app-painel-do-treino-feito,
+  .mais {
+    margin-inline: 0;
+  }
+
+  .mais {
+    justify-items: center;
+  }
+
+  .mais button {
+    justify-self: center;
+    min-width: 220px;
+  }
+}

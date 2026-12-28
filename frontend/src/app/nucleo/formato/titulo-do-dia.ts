@@ -1,4 +1,4 @@
-import { diaDaSemana, diaPorExtenso } from '@nucleo/formato/datas';
+import { diaDaSemana, diaPorExtenso } from './datas';
 
 /** "Hoje, 20 de dezembro" ou "Sábado, 19 de dezembro"; de outro ano, com o ano. */
 export function tituloDoDia(dia: string, hoje: string): string {

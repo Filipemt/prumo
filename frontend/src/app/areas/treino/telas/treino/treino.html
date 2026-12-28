@@ -1,6 +1,9 @@
 <app-cabecalho-de-tela rotulo="Treino" [titulo]="titulo()">
   @if (comLinks()) {
-    <a appLink class="fichas" routerLink="/treino/fichas">Fichas</a>
+    <div class="links">
+      <a appLink routerLink="/treino/fichas">Fichas</a>
+      <a appLink routerLink="/treino/historico">Histórico</a>
+    </div>
   }
   @if (computador()) {
     @if (loja.situacao() === 'antes') {
