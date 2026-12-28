@@ -41,7 +41,8 @@ export class GradeDeHoras {
   private readonly limites = computed(() => {
     const horarios = this.colunas().flatMap((coluna) => coluna.horarios);
     const primeira = Math.min(PRIMEIRA_HORA, ...horarios.map((h) => Math.floor(h.inicio / 60)));
-    const ultima = Math.max(ULTIMA_HORA, ...horarios.map((h) => Math.ceil(h.fim / 60)));
+    // O bloco curto ocupa mais que a duração: a última hora é a do fim desenhado.
+    const ultima = Math.max(ULTIMA_HORA, ...horarios.map((h) => Math.ceil(naGrade(h).base / 60)));
     return { primeira, ultima };
   });
   protected readonly horas = computed(() => {
