@@ -31,6 +31,7 @@ class FichaTests extends TesteDeTreino {
     long id = criar("Treino A");
     assertThat(ler(dona, FICHAS + "/" + id).get("descricao").isNull()).isTrue();
 
+    editar(dona, id, ficha("Treino A", "Peito"));
     editar(dona, id, ficha("Treino A", "   "));
 
     assertThat(ler(dona, FICHAS + "/" + id).get("descricao").isNull()).isTrue();
@@ -40,6 +41,7 @@ class FichaTests extends TesteDeTreino {
   @DisplayName("CA1: a edição substitui nome, descrição e exercícios, na ordem nova")
   void edita() {
     long id = criar("Treino A", exercicio("Supino"), exercicio("Crucifixo"));
+    editar(dona, id, ficha("Treino A", "Peito", exercicio("Supino"), exercicio("Crucifixo")));
 
     HttpResponse<String> resposta =
         editar(
