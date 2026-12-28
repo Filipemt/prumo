@@ -22,6 +22,9 @@ public class SessaoRepository {
 
   private static final int LIMITE_DO_DIA = 50;
 
+  /** Concluído, ou de um dia que já virou. Vale para {@code sessao_treino s}. */
+  static final String ENCERRADA = "(s.fim is not null or s.dia < :hoje)";
+
   private static final String SESSOES =
       "select id, ficha_id, ficha_nome, dia, inicio, fim from sessao_treino"
           + " where usuario_id = :dono ";
