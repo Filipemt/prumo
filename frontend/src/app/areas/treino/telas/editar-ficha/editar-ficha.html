@@ -3,7 +3,8 @@
     <a
       appBotaoIcone
       icone="chevron-esquerda"
-      routerLink="/treino/fichas"
+      [routerLink]="salvando() ? null : '/treino/fichas'"
+      [desativado]="salvando()"
       aria-label="Voltar a Fichas"
     ></a>
     <app-cabecalho-de-tela
@@ -204,7 +205,8 @@
           appBotao
           variante="contorno"
           class="cancelar"
-          routerLink="/treino/fichas"
+          [routerLink]="salvando() ? null : '/treino/fichas'"
+          [attr.aria-disabled]="salvando() || null"
         >
           Cancelar
         </a>
