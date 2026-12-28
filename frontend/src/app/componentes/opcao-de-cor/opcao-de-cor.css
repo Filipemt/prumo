@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alvo-toque);
+  /* Folga curta: na coluna de 250 px, "Manjericão" escolhida precisa caber inteira. */
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-item);
+  position: relative;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Cobre a linha sem aparecer: é ele que recebe o toque e o teclado. */
+input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label:has(input:checked) {
+  border-color: var(--cor-destaque);
+  background: var(--cor-destaque-suave);
+  font-weight: 600;
+}
+
+label:has(input:focus-visible) {
+  outline: 2px solid var(--cor-destaque-texto);
+}
+
+.amostra {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--cor);
+}
+
+.nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

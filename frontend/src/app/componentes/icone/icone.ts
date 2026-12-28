@@ -20,7 +20,8 @@ export type NomeDoIcone =
   | 'categorias'
   | 'lista'
   | 'recibo'
-  | 'lapis';
+  | 'lapis'
+  | 'fechar';
 
 /**
  * Traçados do Penpot (caixa de 16 px, traço 1,5). `conta` e `erro` seguem o mesmo estilo: o

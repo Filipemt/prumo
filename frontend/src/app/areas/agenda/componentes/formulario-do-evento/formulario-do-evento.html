@@ -1,0 +1,162 @@
+<app-folha-inferior
+  [titulo]="titulo()"
+  [fechavel]="!pedido()"
+  [larga]="!pedido()"
+  (fechar)="sair()"
+>
+  @if (envio.aviso(); as aviso) {
+    <app-falha-do-evento class="falha" [aviso]="aviso" [desconectada]="envio.desconectada()" />
+  }
+  @if (pedido()) {
+    @if (mudaARepeticao()) {
+      <p class="texto-apoio">A repetição mudou, e ela não vale para um evento só.</p>
+    }
+    <app-escolha-do-alcance [(valor)]="alcance" [opcoes]="alcances()" [parada]="envio.enviando()" />
+    <p class="texto-apoio desfeitas" role="status">
+      @if (alcance() === 'ESTE_E_SEGUINTES') {
+        As alterações feitas individualmente nos eventos seguintes serão desfeitas.
+      }
+    </p>
+    <div class="acoes">
+      <button
+        appBotao
+        type="button"
+        class="voltar"
+        [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+        (click)="envio.enviando() || voltar()"
+      >
+        Voltar
+      </button>
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        class="principal"
+        [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+        (click)="confirmar()"
+      >
+        {{ envio.enviando() ? 'Salvando…' : 'Salvar' }}
+      </button>
+    </div>
+  } @else {
+    <form novalidate (submit)="salvar($event)">
+      <fieldset [disabled]="envio.enviando()">
+        <app-campo-de-texto
+          rotulo="Título"
+          nome="titulo"
+          dica="Adicione um título"
+          [multilinha]="true"
+          [focoInicial]="true"
+          [valor]="rascunho().titulo"
+          [erro]="erros().titulo"
+          (valorChange)="mudar('titulo', $event)"
+        />
+        <label class="dia-inteiro">
+          <input
+            appInterruptor
+            name="diaInteiro"
+            [checked]="rascunho().diaInteiro"
+            (change)="mudar('diaInteiro', $any($event.target).checked)"
+          />
+          Dia inteiro
+        </label>
+        <div class="quando" [class.so-datas]="rascunho().diaInteiro">
+          <app-campo-de-texto
+            rotulo="Data inicial"
+            nome="dataInicial"
+            tipo="date"
+            [valor]="rascunho().dataInicial"
+            [erro]="erros().dataInicial"
+            (valorChange)="mudarInicio($event)"
+          />
+          @if (!rascunho().diaInteiro) {
+            <app-campo-de-texto
+              rotulo="Início"
+              nome="horaInicial"
+              tipo="time"
+              [valor]="rascunho().horaInicial"
+              [erro]="erros().horaInicial"
+              (valorChange)="mudar('horaInicial', $event)"
+            />
+          }
+          <app-campo-de-texto
+            rotulo="Data final"
+            nome="dataFinal"
+            tipo="date"
+            [primeiraData]="rascunho().dataInicial"
+            [valor]="rascunho().dataFinal"
+            [erro]="erros().dataFinal"
+            (valorChange)="mudarFinal($event)"
+          />
+          @if (!rascunho().diaInteiro) {
+            <app-campo-de-texto
+              rotulo="Fim"
+              nome="horaFinal"
+              tipo="time"
+              [valor]="rascunho().horaFinal"
+              [erro]="erros().horaFinal"
+              (valorChange)="mudar('horaFinal', $event)"
+            />
+          }
+        </div>
+        <div class="par">
+          <app-campo-de-selecao
+            rotulo="Repetição"
+            nome="repeticao"
+            [opcoes]="repeticoes()"
+            [valor]="rascunho().repeticao"
+            [erro]="erros().repeticao"
+            (valorChange)="mudarRepeticao($event)"
+          />
+          <app-campo-de-cor
+            rotulo="Cor"
+            [opcoes]="cores"
+            [valor]="rascunho().cor"
+            [erro]="erros().cor"
+            (valorChange)="mudar('cor', $event)"
+          />
+        </div>
+        <app-campo-de-texto
+          rotulo="Local"
+          nome="local"
+          dica="Opcional"
+          [multilinha]="true"
+          [valor]="rascunho().local"
+          [erro]="erros().local"
+          (valorChange)="mudar('local', $event)"
+        />
+        <app-campo-de-texto
+          rotulo="Descrição"
+          nome="descricao"
+          dica="Opcional"
+          [multilinha]="true"
+          [quebraDeLinha]="true"
+          [valor]="rascunho().descricao"
+          [erro]="erros().descricao"
+          (valorChange)="mudar('descricao', $event)"
+        />
+      </fieldset>
+      <div class="acoes fim">
+        <button
+          appBotao
+          type="button"
+          variante="contorno"
+          class="encerrar"
+          [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+          (click)="envio.enviando() || fechar()"
+        >
+          Cancelar
+        </button>
+        <button
+          appBotao
+          type="submit"
+          variante="primario"
+          class="principal"
+          [attr.aria-disabled]="envio.enviando() || envio.sumiu() ? 'true' : null"
+        >
+          {{ envio.enviando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</app-folha-inferior>

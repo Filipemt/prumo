@@ -38,3 +38,15 @@
   text-align: right;
   white-space: normal;
 }
+
+:host(.quebravel) .rotulo-da-linha {
+  flex: none;
+}
+
+:host(.quebravel) .valor {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  white-space: normal;
+}

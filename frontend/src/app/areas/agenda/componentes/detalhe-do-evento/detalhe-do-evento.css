@@ -1,0 +1,43 @@
+:host {
+  display: contents;
+}
+
+.acoes {
+  display: flex;
+  gap: 10px;
+}
+
+.acoes button {
+  flex: 1;
+  min-width: 0;
+}
+
+.descricao {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.descricao p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.meet {
+  text-align: center;
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.excluir {
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  color: var(--cor-perigo);
+  font-size: 13px;
+}
