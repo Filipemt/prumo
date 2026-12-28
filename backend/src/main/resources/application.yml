@@ -10,6 +10,9 @@ spring:
   autoconfigure:
     # Sem usuário em memória com senha gerada e escrita no log.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  flyway:
+    # Cada área numera as suas migrações em uma faixa, e a faixa maior pode ser aplicada antes.
+    out-of-order: true
   mvc:
     problemdetails:
       enabled: true
@@ -43,6 +46,8 @@ server:
         max-age: 400d
 
 prumo:
+  agenda:
+    token-key: ${PRUMO_TOKEN_KEY:}
   auth:
     public-url: ${PRUMO_PUBLIC_URL:http://localhost:4200}
     allowed-emails: ${PRUMO_ALLOWED_EMAILS:}

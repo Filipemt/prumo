@@ -23,8 +23,10 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -43,6 +45,9 @@ public final class FakeGoogle {
   private final RSAKey outraChave;
   private final String base;
   volatile String lastIdToken;
+
+  /** Consentimento da agenda e renovação do acesso, no mesmo provedor do login. */
+  final AgendaSimulada agenda = new AgendaSimulada(this::assinarIdToken);
 
   private record Grant(Map<String, Object> claims, String nonce, String challenge) {}
 
@@ -100,7 +105,7 @@ public final class FakeGoogle {
     return Map.of("sub", "sub-" + email, "email", email, "email_verified", true, "name", nome);
   }
 
-  private static Map<String, String> parse(String query) {
+  static Map<String, String> parse(String query) {
     return Arrays.stream(query.split("&"))
         .map(pair -> pair.split("=", 2))
         .collect(
@@ -115,29 +120,19 @@ public final class FakeGoogle {
   private void token(HttpExchange exchange) throws IOException {
     Map<String, String> form =
         parse(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+    Optional<AgendaSimulada.Resposta> daAgenda = agenda.responder(form);
+    if (daAgenda.isPresent()) {
+      reply(exchange, daAgenda.get().status(), daAgenda.get().json());
+      return;
+    }
     Grant grant = grants.remove(form.get("code"));
     if (grant == null || !grant.challenge().equals(sha256(form.get("code_verifier")))) {
       reply(exchange, 400, "{\"error\":\"invalid_grant\"}");
       return;
     }
-    JWTClaimsSet.Builder claims =
-        new JWTClaimsSet.Builder()
-            .issuer("https://accounts.google.com")
-            .audience(List.of("cliente-de-teste"))
-            .issueTime(new Date())
-            .expirationTime(Date.from(Instant.now().plusSeconds(300)))
-            .claim("nonce", grant.nonce());
-    grant.claims().forEach(claims::claim);
-    RSAKey assinante = grant.claims().containsKey(ASSINATURA_FORJADA) ? outraChave : key;
-    try {
-      SignedJWT jwt =
-          new SignedJWT(
-              new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("teste").build(), claims.build());
-      jwt.sign(new RSASSASigner(assinante));
-      lastIdToken = jwt.serialize();
-    } catch (JOSEException e) {
-      throw new IllegalStateException(e);
-    }
+    Map<String, Object> claims = new HashMap<>(grant.claims());
+    claims.put("nonce", claims.getOrDefault("nonce", grant.nonce()));
+    lastIdToken = assinarIdToken(claims);
     reply(
         exchange,
         200,
@@ -148,7 +143,27 @@ public final class FakeGoogle {
             .formatted(ACCESS_TOKEN, REFRESH_TOKEN, lastIdToken));
   }
 
-  private static String sha256(String value) {
+  private String assinarIdToken(Map<String, Object> informadas) {
+    JWTClaimsSet.Builder claims =
+        new JWTClaimsSet.Builder()
+            .issuer("https://accounts.google.com")
+            .audience(List.of("cliente-de-teste"))
+            .issueTime(new Date())
+            .expirationTime(Date.from(Instant.now().plusSeconds(300)));
+    informadas.forEach(claims::claim);
+    RSAKey assinante = informadas.containsKey(ASSINATURA_FORJADA) ? outraChave : key;
+    try {
+      SignedJWT jwt =
+          new SignedJWT(
+              new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("teste").build(), claims.build());
+      jwt.sign(new RSASSASigner(assinante));
+      return jwt.serialize();
+    } catch (JOSEException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  static String sha256(String value) {
     try {
       byte[] digest =
           MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.US_ASCII));
