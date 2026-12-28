@@ -38,6 +38,10 @@ app-esqueleto.progresso {
   height: 29px;
 }
 
+/* No celular quem adiciona é o "+" da barra. */
+.acoes .adicionar {
+  display: none;
+}
 
 /* O conteúdo do Dinheiro ocupa a altura do painel, com o link no pé, como no design. */
 .dinheiro {
@@ -71,6 +75,10 @@ app-esqueleto.progresso {
   .progresso {
     width: 180px;
     margin-top: 0;
+  }
+
+  .acoes .adicionar {
+    display: inline-flex;
   }
 }
 

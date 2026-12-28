@@ -1,10 +1,13 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { BarraDeProgresso } from '@componentes/barra-de-progresso/barra-de-progresso';
+import { Botao } from '@componentes/botao/botao';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
 import { Esqueleto } from '@componentes/esqueleto/esqueleto';
 import { Painel } from '@componentes/painel/painel';
 import { ListaDeTarefas } from '@areas/tarefas/dados/lista-de-tarefas';
+import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
+import { AdicionarDeHoje } from '../../componentes/adicionar-de-hoje/adicionar-de-hoje';
 import {
   ConteudoDoPainel,
   EstadoDoPainel,
@@ -19,7 +22,9 @@ import { RELOGIO } from '@nucleo/formato/relogio';
 @Component({
   selector: 'app-hoje',
   imports: [
+    AdicionarDeHoje,
     BarraDeProgresso,
+    Botao,
     CabecalhoDeTela,
     CabecalhoDoPainel,
     ConteudoDoPainel,
@@ -49,7 +54,19 @@ export class Hoje {
     () => this.tarefas().filter((tarefa) => tarefa.concluida).length,
   );
 
+  private readonly cabecalho = viewChild.required(CabecalhoDeTela);
+  private readonly adicionar = viewChild.required(AdicionarDeHoje);
+
   constructor() {
     this.lista.carregar();
+    inject(AcaoDeAdicionar).usar((origem) => this.abrirAdicionar(origem));
+  }
+
+  protected abrirAdicionar(origem: HTMLElement): void {
+    this.adicionar().abrir(origem);
+  }
+
+  protected focarTitulo(): void {
+    this.cabecalho().focarTitulo();
   }
 }
