@@ -35,6 +35,12 @@ describe('Menu da conta', () => {
     });
   }
 
+  it('o botão do menu lateral mostra o nome da conta', async () => {
+    const app = await abrirMenu();
+
+    expect(app.elemento(`${RODAPE} .gatilho`)?.textContent?.trim()).toBe(USUARIO.nome);
+  });
+
   it('CA6: Sair encerra a sessão com CSRF e volta para Entrar', async () => {
     document.cookie = 'XSRF-TOKEN=token-de-teste; path=/';
     const app = await abrirMenu();

@@ -1,0 +1,7 @@
+<label class="marcar">
+  <input appCheckbox [checked]="concluida()" (click)="marcar($event)" />
+  <span class="titulo">{{ titulo() }}</span>
+</label>
+@if (etiqueta(); as etiqueta) {
+  <app-etiqueta [tipo]="etiqueta.tipo" [rotulo]="etiqueta.rotulo" />
+}

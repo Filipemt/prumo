@@ -1,0 +1,6 @@
+:host {
+  display: block;
+  color: var(--cor-perigo);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

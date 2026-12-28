@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+form {
+  display: grid;
+  gap: 6px;
+}
+
+.linha {
+  display: flex;
+  gap: 8px;
+}
+
+.caixa,
+.prazo {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-item);
+}
+
+.caixa {
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-apoio);
+}
+
+.prazo {
+  position: relative;
+  flex: none;
+  gap: 6px;
+  background: var(--cor-superficie);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+app-icone {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.caixa input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 14px;
+}
+
+.caixa input::placeholder {
+  color: var(--cor-apoio);
+}
+
+/* A data fica por cima do desenho, invisível: é ela que recebe o toque e o teclado. */
+.prazo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.caixa:focus-within,
+.prazo:focus-within {
+  outline: 1.5px solid var(--cor-destaque);
+  outline-offset: -1px;
+  border-color: var(--cor-destaque);
+}
+
+.invalida {
+  border-color: var(--cor-perigo);
+}

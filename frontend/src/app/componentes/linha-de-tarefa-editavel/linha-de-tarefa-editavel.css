@@ -1,0 +1,84 @@
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--cor-fio);
+  list-style: none;
+}
+
+/* 44 px de toque: a sobra avança pelo respiro do painel, e os pontos ficam onde o design os pôs. */
+.alca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  margin-left: -19px;
+  padding: 0 0 0 19px;
+  border: 0;
+  background: none;
+  color: var(--cor-fraca);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.alca svg {
+  width: 12px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.marcar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  cursor: pointer;
+}
+
+.titulo {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+:host(.feita) .titulo {
+  color: var(--cor-fraca);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+app-etiqueta {
+  flex: none;
+  margin-left: 8px;
+}
+
+/* A sobra dos 44 px avança pelo respiro do painel, como na alça. */
+.editar {
+  flex: none;
+  margin-left: 8px;
+  margin-right: -8px;
+}
+
+/* A moldura cresce para fora: o conteúdo não sai do lugar quando o arraste começa. */
+:host(.arrastando) {
+  z-index: 1;
+  margin-inline: -10px;
+  padding-inline: 8.5px;
+  border: 1.5px solid var(--cor-destaque);
+  border-radius: 12px;
+  background: var(--cor-superficie);
+  box-shadow: 0 8px 24px rgb(0 0 0 / var(--opacidade-sombra));
+}
+
+:host(.arrastando) .alca {
+  color: var(--cor-destaque);
+  cursor: grabbing;
+}

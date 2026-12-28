@@ -1,4 +1,4 @@
-import { TipoDaLinha } from '@componentes/linha-de-lancamento/linha-de-lancamento';
+import type { TipoDaLinha } from '@componentes/linha-de-lancamento/linha-de-lancamento';
 import { diaEMes } from '@nucleo/formato/datas';
 import { comSinal } from '@nucleo/formato/dinheiro';
 import { Lancamento, TipoDeLancamento } from './resumo';

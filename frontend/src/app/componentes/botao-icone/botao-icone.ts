@@ -7,7 +7,7 @@ import { Icone, NomeDoIcone } from '../icone/icone';
  * 36 px; aqui o botão tem 44 px, a área de toque mínima do projeto, como o dono aprovou na tela.
  */
 @Component({
-  selector: 'button[appBotaoIcone]',
+  selector: 'button[appBotaoIcone], a[appBotaoIcone]',
   imports: [Icone],
   host: { '[attr.aria-disabled]': 'desativado() || null' },
   templateUrl: './botao-icone.html',

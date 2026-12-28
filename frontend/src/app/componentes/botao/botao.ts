@@ -12,6 +12,6 @@ import { Icone, NomeDoIcone } from '../icone/icone';
   styleUrl: './botao.css',
 })
 export class Botao {
-  readonly variante = input<'primario' | 'secundario'>('secundario');
+  readonly variante = input<'primario' | 'secundario' | 'contorno'>('secundario');
   readonly icone = input<NomeDoIcone>();
 }
