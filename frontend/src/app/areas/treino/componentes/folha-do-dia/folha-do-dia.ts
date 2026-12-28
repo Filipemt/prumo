@@ -43,6 +43,13 @@ export class FolhaDoDia {
     }),
   );
 
+  /** Com o pedido em curso a folha fica: fechada, a resposta se perderia. */
+  protected sair(): void {
+    if (!this.enviando()) {
+      this.fechar.emit();
+    }
+  }
+
   protected escolher(fichaId: number | null): void {
     if (this.enviando()) {
       return;

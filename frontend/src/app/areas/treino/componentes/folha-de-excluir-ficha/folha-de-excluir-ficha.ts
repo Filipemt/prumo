@@ -22,6 +22,13 @@ export class FolhaDeExcluirFicha {
   protected readonly enviando = signal(false);
   protected readonly aviso = signal<Aviso | null>(null);
 
+  /** Com o pedido em curso a folha fica: fechada, a resposta se perderia. */
+  protected sair(): void {
+    if (!this.enviando()) {
+      this.voltar.emit();
+    }
+  }
+
   protected excluir(): void {
     if (this.enviando()) {
       return;

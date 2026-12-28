@@ -1,7 +1,7 @@
 <app-folha-inferior
   [titulo]="titulo()"
   texto="Escolha a ficha deste dia ou deixe como descanso."
-  (fechar)="fechar.emit()"
+  (fechar)="sair()"
 >
   @if (aviso(); as aviso) {
     <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />

@@ -1,4 +1,4 @@
-<app-folha-inferior titulo="Excluir ficha?" [texto]="efeito()" (fechar)="voltar.emit()">
+<app-folha-inferior titulo="Excluir ficha?" [texto]="efeito()" (fechar)="sair()">
   @if (aviso(); as aviso) {
     <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
   }
@@ -9,7 +9,8 @@
       type="button"
       data-foco-inicial
       class="voltar"
-      (click)="voltar.emit()"
+      [attr.aria-disabled]="enviando() || null"
+      (click)="sair()"
     >
       Voltar
     </button>
