@@ -21,8 +21,13 @@ const LONGOS = [
   }),
 ];
 
-const visao = (page: Page, nome: 'Dia' | 'Semana' | 'Mês') =>
-  page.getByRole('radio', { name: nome }).check();
+const TITULOS = { Dia: 'Domingo, 20', Semana: '20 – 26 dez', Mês: 'Dezembro 2026' };
+
+/** `check` volta antes de a tela redesenhar: o título diz que a visão já é a pedida. */
+async function visao(page: Page, nome: keyof typeof TITULOS): Promise<void> {
+  await page.getByRole('radio', { name: nome }).check();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITULOS[nome]);
+}
 
 /** O que passa das bordas da janela: a rolagem lateral e os elementos cortados. */
 const fora = (page: Page) =>
@@ -79,7 +84,9 @@ for (const largura of [320, 390, 899, 900]) {
     await abrirAgenda(page, { tela: { width: largura, height: 844 }, eventos: curtos });
     await visao(page, 'Dia');
 
-    for (const bloco of await page.locator('app-grade-de-horas app-evento').all()) {
+    const blocos = page.locator('app-grade-de-horas app-evento');
+    await expect(blocos).toHaveCount(2);
+    for (const bloco of await blocos.all()) {
       const { y, height } = (await bloco.boundingBox())!;
       for (const parte of ['.titulo', '.detalhe']) {
         const caixa = (await bloco.locator(parte).boundingBox())!;
@@ -127,6 +134,7 @@ test('CA2 e CA3: pelo teclado, troca a visão e o período', async ({ page }) =>
 test('área de toque: setas, visões, dias e botões têm 44 px', async ({ page }) => {
   await abrirAgenda(page, { tela: CELULAR });
   const medir = async (seletor: string) => {
+    await expect(page.locator(seletor).first()).toBeVisible();
     for (const alvo of await page.locator(seletor).all()) {
       const caixa = (await alvo.boundingBox())!;
       expect(caixa.height, seletor).toBeGreaterThanOrEqual(44);
