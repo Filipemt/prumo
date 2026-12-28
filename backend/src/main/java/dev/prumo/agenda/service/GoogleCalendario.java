@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -49,10 +51,29 @@ class GoogleCalendario {
    */
   List<EventoDoGoogle> listar(
       String token, ZonedDateTime de, ZonedDateTime ate, boolean ocorrencias) {
+    return todas(proxima -> pagina(token, de, ate, ocorrencias, proxima));
+  }
+
+  /** As ocorrências de uma série, inclusive as excluídas. */
+  List<EventoDoGoogle> ocorrencias(String token, String serieId) {
+    return todas(proxima ->
+        http.get()
+            .uri(
+                EVENTOS
+                    + "/{id}/instances?showDeleted=true&maxResults="
+                    + POR_PAGINA
+                    + (proxima == null ? "" : "&pageToken={pagina}"),
+                Map.of("id", serieId, "pagina", proxima == null ? "" : proxima))
+            .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
+            .retrieve()
+            .body(Pagina.class));
+  }
+
+  private static List<EventoDoGoogle> todas(Function<String, Pagina> buscarPagina) {
     List<EventoDoGoogle> eventos = new ArrayList<>();
     String proxima = null;
     for (int pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
-      Pagina resposta = pagina(token, de, ate, ocorrencias, proxima);
+      Pagina resposta = buscarPagina.apply(proxima);
       if (resposta.items() != null) {
         eventos.addAll(resposta.items());
       }
@@ -66,16 +87,12 @@ class GoogleCalendario {
 
   /** Vazio quando o evento já não existe. */
   Optional<EventoDoGoogle> buscar(String token, String id) {
-    try {
-      return Optional.ofNullable(
-          http.get()
-              .uri(EVENTOS + "/{id}", id)
-              .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
-              .retrieve()
-              .body(EventoDoGoogle.class));
-    } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Gone e) {
-      return Optional.empty();
-    }
+    return buscar(token, id, new ParameterizedTypeReference<EventoDoGoogle>() {});
+  }
+
+  /** Com todos os campos, para copiar os que o Prumo não lê. */
+  Optional<Map<String, Object>> buscarCompleto(String token, String id) {
+    return buscar(token, id, new ParameterizedTypeReference<Map<String, Object>>() {});
   }
 
   EventoDoGoogle inserir(String token, CorpoDoEvento corpo) {
@@ -87,6 +104,45 @@ class GoogleCalendario {
         .body(corpo)
         .retrieve()
         .body(EventoDoGoogle.class);
+  }
+
+  EventoDoGoogle alterar(String token, String id, CorpoDoEvento corpo) {
+    try {
+      return http.patch()
+          .uri(EVENTOS + "/{id}?" + AVISAR, id)
+          .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
+          .contentType(MediaType.APPLICATION_JSON)
+          .body(corpo)
+          .retrieve()
+          .body(EventoDoGoogle.class);
+    } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Gone e) {
+      throw new EventoNaoEncontradoException();
+    }
+  }
+
+  void excluir(String token, String id) {
+    try {
+      http.delete()
+          .uri(EVENTOS + "/{id}?" + AVISAR, id)
+          .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
+          .retrieve()
+          .toBodilessEntity();
+    } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Gone e) {
+      throw new EventoNaoEncontradoException();
+    }
+  }
+
+  private <T> Optional<T> buscar(String token, String id, ParameterizedTypeReference<T> formato) {
+    try {
+      return Optional.ofNullable(
+          http.get()
+              .uri(EVENTOS + "/{id}", id)
+              .headers(cabecalhos -> cabecalhos.setBearerAuth(token))
+              .retrieve()
+              .body(formato));
+    } catch (HttpClientErrorException.NotFound | HttpClientErrorException.Gone e) {
+      return Optional.empty();
+    }
   }
 
   private Pagina pagina(

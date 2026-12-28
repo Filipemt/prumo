@@ -49,6 +49,13 @@ class DadosNoLogTests extends TesteDeEventos {
     log.setLogLevel("org.springframework.web", null);
   }
 
+  private void semCorpos(CapturedOutput saida) {
+    DADOS.stream()
+        .filter(dado -> !"idsigiloso".equals(dado))
+        .forEach(dado -> assertThat(saida.getAll()).doesNotContain(dado));
+    tokensEmitidos().forEach(token -> assertThat(saida.getAll()).doesNotContain(token));
+  }
+
   private void semDados(CapturedOutput saida) {
     List<String> segredos = new ArrayList<>(tokensEmitidos());
     assertThat(segredos).isNotEmpty();
@@ -104,6 +111,18 @@ class DadosNoLogTests extends TesteDeEventos {
 
     assertThat(saida).contains("DefaultRestClient", "Writing [");
     semDados(saida);
+  }
+
+  @Test
+  @DisplayName("Em DEBUG a edição da série também não os escreve")
+  void edicaoDaSerie(CapturedOutput saida) {
+    calendario.mestres.getFirst().put("description", "Pauta sigilosa");
+    calendario.mestres.getFirst().put("attendees", List.of(Map.of("email", "meet-sigiloso")));
+
+    var resposta = editar("idsigiloso?alcance=ESTE_E_SEGUINTES", sigiloso());
+
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(200);
+    semCorpos(saida);
   }
 
   @ParameterizedTest

@@ -12,6 +12,7 @@ record EventoDoGoogle(
     String description,
     String hangoutLink,
     String recurringEventId,
+    Ponta originalStartTime,
     List<String> recurrence,
     Organizador organizer,
     Ponta start,

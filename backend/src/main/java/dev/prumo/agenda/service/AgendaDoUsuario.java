@@ -1,6 +1,9 @@
 package dev.prumo.agenda.service;
 
 import dev.prumo.conta.service.AcessoGoogleAgenda;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import org.springframework.web.client.RestClientException;
 
@@ -20,8 +23,33 @@ final class AgendaDoUsuario {
     this.usuarioId = usuarioId;
   }
 
+  /** Vazio quando o evento não existe ou já foi excluído. */
+  Optional<EventoDoGoogle> buscar(String id) {
+    return chamar(token -> google.buscar(token, id))
+        .filter(evento -> !"cancelled".equals(evento.status()));
+  }
+
+  Optional<Map<String, Object>> buscarCompleto(String id) {
+    return chamar(token -> google.buscarCompleto(token, id));
+  }
+
+  List<EventoDoGoogle> ocorrencias(String serieId) {
+    return chamar(token -> google.ocorrencias(token, serieId));
+  }
+
   EventoDoGoogle inserir(CorpoDoEvento corpo) {
     return chamar(token -> google.inserir(token, corpo));
+  }
+
+  EventoDoGoogle alterar(String id, CorpoDoEvento corpo) {
+    return chamar(token -> google.alterar(token, id, corpo));
+  }
+
+  void excluir(String id) {
+    chamar(token -> {
+      google.excluir(token, id);
+      return id;
+    });
   }
 
   private <T> T chamar(Function<String, T> chamada) {

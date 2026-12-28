@@ -60,6 +60,17 @@ class ValidacaoDeEventosTests extends TesteDeEventos {
     assertThat(calendario.pedidos).isEmpty();
   }
 
+  @ParameterizedTest(name = "{0}: {1}")
+  @MethodSource("invalidos")
+  @DisplayName("CA2: editar com dado inválido é recusado e nada vai ao Google")
+  void edicao(String campo, String mensagem, Map<String, Object> pedido) {
+    var resposta = editar("qualquer", pedido);
+
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(400);
+    assertThat(ler(resposta.body()).get("erros").get(campo).asString()).isEqualTo(mensagem);
+    assertThat(calendario.pedidos).isEmpty();
+  }
+
   @ParameterizedTest(name = "cor {0}")
   @MethodSource("cores")
   @DisplayName("CA6: as 11 cores do Google são aceitas")
@@ -99,5 +110,18 @@ class ValidacaoDeEventosTests extends TesteDeEventos {
     assertThat(resposta.statusCode()).isEqualTo(409);
     assertThat(ler(resposta.body()).get("codigo").asString()).isEqualTo("AGENDA_DESCONECTADA");
     assertThat(calendario.pedidos).isEmpty();
+  }
+
+  @ParameterizedTest
+  @MethodSource("idsEstranhos")
+  @DisplayName("Um id que não é de evento não vira outro caminho na API do Google")
+  void idEstranho(String id) {
+    assertThat(excluir(id).statusCode()).isIn(400, 404);
+
+    assertThat(calendario.pedidos).isEmpty();
+  }
+
+  static Stream<String> idsEstranhos() {
+    return Stream.of("a.b", "a%20b", "%2E%2E", "a~b");
   }
 }

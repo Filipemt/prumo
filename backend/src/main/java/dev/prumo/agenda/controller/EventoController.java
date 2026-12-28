@@ -4,6 +4,7 @@ import dev.prumo.agenda.dto.ConsultaDeEventosRequest;
 import dev.prumo.agenda.dto.EventoRequest;
 import dev.prumo.agenda.dto.EventoResponse;
 import dev.prumo.agenda.dto.EventosResponse;
+import dev.prumo.agenda.model.Alcance;
 import dev.prumo.agenda.service.EscritaDeEventosService;
 import dev.prumo.agenda.service.EventoService;
 import dev.prumo.comum.CamposInvalidosException;
@@ -13,10 +14,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,6 +50,24 @@ class EventoController {
       Principal usuario, @Valid @RequestBody EventoRequest pedido, BindingResult campos) {
     exigirValido(campos);
     return EventoResponse.de(escrita.criar(id(usuario), pedido.dados()));
+  }
+
+  @PutMapping("/{id}")
+  EventoResponse editar(
+      Principal usuario,
+      @PathVariable String id,
+      @RequestParam(required = false) Alcance alcance,
+      @Valid @RequestBody EventoRequest pedido,
+      BindingResult campos) {
+    exigirValido(campos);
+    return EventoResponse.de(escrita.editar(id(usuario), id, alcance, pedido.dados()));
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void excluir(
+      Principal usuario, @PathVariable String id, @RequestParam(required = false) Alcance alcance) {
+    escrita.excluir(id(usuario), id, alcance);
   }
 
   private static long id(Principal usuario) {
