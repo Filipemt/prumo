@@ -82,6 +82,17 @@ public class FichaRepository {
         .update();
   }
 
+  public boolean existe(long dono, long id) {
+    return jdbc.sql(
+            """
+            select exists (select 1 from ficha
+              where usuario_id = ? and id = ? and removida_em is null)
+            """)
+        .params(dono, id)
+        .query(Boolean.class)
+        .single();
+  }
+
   public Optional<Ficha> buscar(long dono, long id) {
     List<Ficha> achadas =
         comExercicios(dono, jdbc.sql(ATIVAS + "and id = :id").param("dono", dono).param("id", id));
