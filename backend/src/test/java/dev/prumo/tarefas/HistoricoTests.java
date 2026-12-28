@@ -144,11 +144,16 @@ class HistoricoTests extends TesteDeTarefas {
     jdbc.sql(
             """
             insert into conclusao (usuario_id, tarefa_id, dia, titulo)
-            select usuario_id, id, date '2026-12-21', titulo from tarefa
+            select usuario_id, id, dia, titulo
+            from tarefa, (values (date '2026-12-20'), (date '2026-12-21')) as dias (dia)
             """)
         .update();
 
-    assertThat(historico("").get("dias").get(0).get("tarefas")).hasSize(1000);
+    JsonNode dias = historico("").get("dias");
+
+    assertThat(dias).hasSize(2);
+    assertThat(dias.get(0).get("tarefas")).hasSize(1000);
+    assertThat(dias.get(1).get("tarefas")).hasSize(1000);
   }
 
   @Test
@@ -177,15 +182,29 @@ class HistoricoTests extends TesteDeTarefas {
   }
 
   @Test
-  @DisplayName("O histórico de um dono não mostra o de outro")
-  void outroDono() {
-    concluirEm(HOJE, diaria("Só da dona"));
+  @DisplayName("Em um dia concluído pelos dois donos, cada um vê só o seu")
+  void outroDonoNoMesmoDia() {
+    concluirEm(ONTEM, diaria("Só da dona"));
     TestBrowser outra = entrar("outra@example.com");
+    concluirEm(outra, ONTEM, diariaDe(outra, "Só da outra"));
 
-    HttpResponse<String> resposta = outra.get(HISTORICO);
+    assertThat(dias(historico(""))).containsExactly("2026-12-21: Só da dona");
+    assertThat(dias(json(outra.get(HISTORICO)))).containsExactly("2026-12-21: Só da outra");
+  }
 
-    assertThat(resposta.statusCode()).isEqualTo(200);
-    assertThat(json(resposta).get("dias")).isEmpty();
+  @Test
+  @DisplayName("Os dias mais recentes de outro dono não ocupam a página")
+  void diasDeOutroDonoForaDaPagina() {
+    concluirEm("2026-12-20", diaria("Só da dona"));
+    TestBrowser outra = entrar("outra@example.com");
+    long alheia = diariaDe(outra, "Só da outra");
+    concluirEm(outra, ONTEM, alheia);
+    concluirEm(outra, HOJE, alheia);
+
+    JsonNode pagina = historico("?tamanho=1");
+
+    assertThat(dias(pagina)).containsExactly("2026-12-20: Só da dona");
+    assertThat(pagina.get("proximo").isNull()).isTrue();
   }
 
   @ParameterizedTest
@@ -209,9 +228,20 @@ class HistoricoTests extends TesteDeTarefas {
     assertThat(json(resposta).get("erros").get(campo).asString()).isEqualTo(mensagem);
   }
 
+  private long diariaDe(TestBrowser browser, String titulo) {
+    HttpResponse<String> resposta =
+        escrever(browser, "POST", TAREFAS, corpo("DIARIA", titulo, null));
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(201);
+    return json(resposta).get("id").asLong();
+  }
+
   private void concluirEm(String dia, long id) {
+    concluirEm(dona, dia, id);
+  }
+
+  private void concluirEm(TestBrowser browser, String dia, long id) {
     irPara(dia);
-    HttpResponse<String> resposta = marcar(dona, id, dia);
+    HttpResponse<String> resposta = marcar(browser, id, dia);
     assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(200);
   }
 
