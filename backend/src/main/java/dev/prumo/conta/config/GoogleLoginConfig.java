@@ -18,7 +18,9 @@ import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.security.config.oauth2.client.CommonOAuth2Provider;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
+import org.springframework.security.oauth2.client.endpoint.OAuth2RefreshTokenGrantRequest;
 import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.RestClientRefreshTokenTokenResponseClient;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenDecoderFactory;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator;
@@ -36,7 +38,7 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.client.RestClient;
 
-/** Cliente OIDC do Google. As duas chamadas externas (token e chaves) têm timeout. */
+/** Cliente OIDC do Google. As chamadas externas (token e chaves) têm timeout. */
 @Configuration(proxyBeanMethods = false)
 class GoogleLoginConfig {
 
@@ -60,21 +62,31 @@ class GoogleLoginConfig {
 
   @Bean
   OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> googleTokenClient() {
+    var client = new RestClientAuthorizationCodeTokenResponseClient();
+    client.setRestClient(clienteDeToken());
+    return client;
+  }
+
+  @Bean
+  OAuth2AccessTokenResponseClient<OAuth2RefreshTokenGrantRequest> googleRefreshTokenClient() {
+    var client = new RestClientRefreshTokenTokenResponseClient();
+    client.setRestClient(clienteDeToken());
+    return client;
+  }
+
+  private static RestClient clienteDeToken() {
     JdkClientHttpRequestFactory factory =
         new JdkClientHttpRequestFactory(
             HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build());
     factory.setReadTimeout(READ_TIMEOUT);
-    var client = new RestClientAuthorizationCodeTokenResponseClient();
-    client.setRestClient(
-        RestClient.builder()
-            .requestFactory(factory)
-            .configureMessageConverters(converters ->
-                converters
-                    .addCustomConverter(new FormHttpMessageConverter())
-                    .addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter()))
-            .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler())
-            .build());
-    return client;
+    return RestClient.builder()
+        .requestFactory(factory)
+        .configureMessageConverters(converters ->
+            converters
+                .addCustomConverter(new FormHttpMessageConverter())
+                .addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter()))
+        .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler())
+        .build();
   }
 
   @Bean
