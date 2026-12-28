@@ -160,4 +160,24 @@ describe('Histórico de tarefas', () => {
     await app.assentar();
     expect(app.router.url).toBe('/tarefas');
   });
+
+  it('CA1 e CA4: da tela Tarefas, "Histórico" abre o histórico e o "voltar" retorna', async () => {
+    app = new Aplicacao([{ provide: RELOGIO, useValue: () => new Date(`${DIA}T15:00:00Z`) }]);
+    app.abrir('/tarefas');
+    await app.comSessao();
+    await responder(URL_DAS_TAREFAS, TAREFAS);
+
+    app.elemento('app-tarefas a[href="/tarefas/historico"]')!.click();
+    await app.assentar();
+    expect(app.router.url).toBe('/tarefas/historico');
+    (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
+    await responder(URL_DO_HISTORICO, pagina(RECENTES));
+    expect(titulos()).toHaveLength(3);
+
+    app.elemento('a[aria-label="Voltar a Tarefas"]')!.click();
+    await app.assentar();
+    expect(app.router.url).toBe('/tarefas');
+    expect(app.elemento('app-tarefas')).not.toBeNull();
+    (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
+  });
 });
