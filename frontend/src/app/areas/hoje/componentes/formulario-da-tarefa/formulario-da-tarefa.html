@@ -24,11 +24,8 @@
         />
       }
     </fieldset>
-    @if (falhou()) {
-      <app-alerta
-        titulo="Não foi possível salvar a tarefa"
-        texto="O que você escreveu foi mantido. Tente de novo."
-      />
+    @if (aviso(); as aviso) {
+      <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
     }
     <div class="acoes">
       <button

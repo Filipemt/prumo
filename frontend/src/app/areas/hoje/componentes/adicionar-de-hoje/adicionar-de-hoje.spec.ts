@@ -116,6 +116,18 @@ describe('Hoje: Adicionar', () => {
     app.http.expectNone(URL_DAS_TAREFAS);
   });
 
+  it('CA4: prazo anterior a hoje e título longo demais são recusados sem envio', async () => {
+    const { app, dialogo, digitar, salvar } = await abrirNovaTarefa();
+    await digitar('[name="titulo"]', 'a'.repeat(201));
+    await digitar('input[type="date"]', '2026-12-26');
+
+    await salvar();
+
+    expect(textoDe(dialogo())).toContain('Use até 200 caracteres.');
+    expect(textoDe(dialogo())).toContain('O prazo não pode ser uma data passada.');
+    app.http.expectNone(URL_DAS_TAREFAS);
+  });
+
   it('CA4: a recusa da API aparece junto do campo', async () => {
     const { app, dialogo, digitar, salvar } = await abrirNovaTarefa();
     await digitar('[name="titulo"]', 'Comprar pão');
