@@ -1,0 +1,34 @@
+@if (previa()) {
+  <span class="ordem" aria-hidden="true">{{ ordem() }}</span>
+} @else {
+  <label class="marca">
+    <input
+      appCheckbox
+      [attr.aria-label]="nome() + ': feito'"
+      [checked]="feito()"
+      [disabled]="desativada()"
+      (change)="marcar.emit($any($event.target).checked)"
+    />
+  </label>
+}
+<span class="texto">
+  <span class="nome">{{ nome() }}</span>
+  <span class="apoio">{{ detalhe() }}</span>
+  @if (ultima(); as ultima) {
+    <span class="apoio ultima">{{ ultima }}</span>
+  }
+</span>
+@if (!previa()) {
+  <app-campo-de-carga
+    [rotulo]="'Carga de ' + nome() + ', em kg'"
+    [carga]="carga()"
+    [pesoDoCorpo]="pesoDoCorpo()"
+    [erro]="erro() ? idDoErro : null"
+    [somenteLeitura]="desativada()"
+    (digitar)="digitar.emit($event)"
+    (confirmar)="confirmar.emit()"
+  />
+}
+@if (erro()) {
+  <p class="erro" [id]="idDoErro">{{ erro() }}</p>
+}

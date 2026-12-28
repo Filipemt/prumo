@@ -1,0 +1,79 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 75px;
+  padding-block: 12px;
+  list-style: none;
+}
+
+:host(:not(:last-child)) {
+  border-bottom: 1px solid var(--cor-fio);
+}
+
+.ordem {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  color: var(--cor-apoio);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 44 px de toque em volta do círculo de 20 px, sem mudar o desenho. */
+.marca {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  margin: -12px;
+  cursor: pointer;
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nome {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.apoio {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+:host(:has(app-campo-de-carga input:focus)) .ultima {
+  color: var(--cor-destaque-texto);
+  font-weight: 500;
+}
+
+.erro {
+  flex-basis: 100%;
+  margin-top: 6px;
+  color: var(--cor-perigo);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Em tela estreita o campo cede largura para o nome. */
+@media (width < 360px) {
+  :host {
+    column-gap: 10px;
+  }
+
+  app-campo-de-carga:not(.peso-do-corpo) {
+    width: 84px;
+  }
+}

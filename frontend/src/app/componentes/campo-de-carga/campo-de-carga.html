@@ -1,0 +1,21 @@
+@if (pesoDoCorpo()) {
+  <span class="sem-carga">Peso do corpo</span>
+} @else {
+  <label class="caixa">
+    <input
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      maxlength="10"
+      placeholder="—"
+      [attr.aria-label]="rotulo()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="erro()"
+      [readOnly]="somenteLeitura()"
+      [value]="carga()"
+      (input)="digitar.emit($any($event.target).value)"
+      (change)="confirmar.emit()"
+    />
+    <span class="unidade" aria-hidden="true">kg</span>
+  </label>
+}
