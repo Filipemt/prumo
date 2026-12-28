@@ -1,4 +1,16 @@
-import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Alerta, Aviso } from '@componentes/alerta/alerta';
 import { Botao } from '@componentes/botao/botao';
@@ -13,6 +25,7 @@ import { RELOGIO } from '@nucleo/formato/relogio';
 import { TELA_DE_COMPUTADOR } from '@nucleo/tela-larga/tela-larga';
 import { CarregandoAgenda } from '../../componentes/carregando-agenda/carregando-agenda';
 import { ConectarAgenda } from '../../componentes/conectar-agenda/conectar-agenda';
+import { DetalheDoEvento } from '../../componentes/detalhe-do-evento/detalhe-do-evento';
 import { FaixaDaSemana } from '../../componentes/faixa-da-semana/faixa-da-semana';
 import { GradeDeHoras } from '../../componentes/grade-de-horas/grade-de-horas';
 import { ListaDoDia } from '../../componentes/lista-do-dia/lista-do-dia';
@@ -20,6 +33,7 @@ import { MesCompacto } from '../../componentes/mes-compacto/mes-compacto';
 import { MesEmGrade } from '../../componentes/mes-em-grade/mes-em-grade';
 import { AgendaDoPeriodo } from '../../dados/agenda-do-periodo';
 import { avisoDaConexao } from '../../dados/conexao';
+import { Desfecho, EventoAberto } from '../../dados/evento-aberto';
 import { momento } from '../../dados/momento';
 import { eventosDoDia } from '../../dados/organizar';
 import {
@@ -43,7 +57,7 @@ const VAZIOS = {
   mes: 'Nenhum evento neste mês',
 };
 
-/** Conectar o Google Agenda e ver os eventos por dia, semana e mês. */
+/** Conectar o Google Agenda, ver os eventos por dia, semana e mês, e abrir e excluir. */
 @Component({
   selector: 'app-agenda',
   imports: [
@@ -52,6 +66,7 @@ const VAZIOS = {
     CabecalhoDeTela,
     CarregandoAgenda,
     ConectarAgenda,
+    DetalheDoEvento,
     EstadoDeErro,
     FaixaDaSemana,
     GradeDeHoras,
@@ -63,7 +78,7 @@ const VAZIOS = {
     TrocaDeMes,
     VazioCompacto,
   ],
-  providers: [AgendaDoPeriodo],
+  providers: [AgendaDoPeriodo, EventoAberto],
   templateUrl: './agenda.html',
   styleUrl: './agenda.css',
 })
@@ -72,6 +87,9 @@ export class Agenda implements OnInit {
   readonly conexao = input<string>();
 
   protected readonly agenda = inject(AgendaDoPeriodo);
+  protected readonly folha = inject(EventoAberto);
+  private readonly injetor = inject(Injector);
+  private readonly cabecalho = viewChild.required(CabecalhoDeTela);
   protected readonly computador = inject(TELA_DE_COMPUTADOR);
   private readonly relogio = inject(RELOGIO);
   private readonly router = inject(Router);
@@ -95,6 +113,11 @@ export class Agenda implements OnInit {
       : 'Google Agenda',
   );
   protected readonly troca = computed(() => NOMES_DA_TROCA[this.visao()]);
+  /** O que acabou de ser gravado, anunciado no lugar do estado da consulta. */
+  protected readonly confirmacao = signal('');
+  /** Os valores novos ainda vão chegar, e o foco pode estar num evento que some com eles. */
+  private reporFoco = false;
+
   protected readonly anuncio = computed(() => {
     const estado = this.agenda.estado();
     if (estado === 'carregando') {
@@ -116,6 +139,18 @@ export class Agenda implements OnInit {
   constructor() {
     const relogio = setInterval(() => this.instante.set(momento(this.relogio())), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(relogio));
+    effect(() => {
+      this.agenda.eventos();
+      this.agenda.estado();
+      if (this.reporFoco) {
+        this.reporFoco = false;
+        this.depoisDeDesenhar(() => {
+          if (document.activeElement === document.body) {
+            this.cabecalho().focarTitulo();
+          }
+        });
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -127,7 +162,29 @@ export class Agenda implements OnInit {
     this.agenda.abrir(periodoDaVisao(this.visao(), this.dia()));
   }
 
+  protected fechar({ mensagem, recarregar }: Desfecho): void {
+    const origem = this.folha.fechar();
+    if (recarregar) {
+      this.reporFoco = true;
+      this.agenda.recarregar();
+    }
+    // Só depois de a folha sair: enquanto ela está aberta, o resto da página não aceita foco.
+    this.depoisDeDesenhar(() => {
+      this.confirmacao.set(mensagem);
+      if (origem?.isConnected) {
+        origem.focus();
+      } else {
+        this.cabecalho().focarTitulo();
+      }
+    });
+  }
+
+  private depoisDeDesenhar(acao: () => void): void {
+    afterNextRender(acao, { injector: this.injetor });
+  }
+
   protected ir(visao: Visao, dia: string): void {
+    this.confirmacao.set('');
     this.visao.set(visao);
     this.dia.set(dia);
     this.agenda.mostrar(periodoDaVisao(visao, dia));

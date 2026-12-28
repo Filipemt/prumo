@@ -23,7 +23,7 @@
     </div>
   }
 </div>
-<p class="so-leitor" role="status">{{ anuncio() }}</p>
+<p class="so-leitor" role="status">{{ confirmacao() || anuncio() }}</p>
 @if (aviso(); as aviso) {
   <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
 }
@@ -102,5 +102,14 @@
         }
       </div>
     }
+  }
+}
+@if (folha.aberto(); as aberto) {
+  @if (!aberto.editando) {
+    <app-detalhe-do-evento
+      [evento]="aberto.evento!"
+      (editar)="folha.editar()"
+      (fechado)="fechar($event)"
+    />
   }
 }

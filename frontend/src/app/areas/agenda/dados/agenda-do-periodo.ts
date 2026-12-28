@@ -62,6 +62,13 @@ export class AgendaDoPeriodo {
     }
   }
 
+  /** Depois de uma escrita: o que está na tela fica até a resposta nova chegar. */
+  recarregar(): void {
+    if (this.conectada() && this.periodo) {
+      this.pedidos.next(this.periodo);
+    }
+  }
+
   tentarDeNovo(): void {
     if (this.conectada()) {
       this.consultar();
