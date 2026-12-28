@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+app-cabecalho-de-tela {
+  margin-top: 24px;
+}
+
+.fichas {
+  align-self: flex-end;
+  min-height: var(--alvo-toque);
+  margin-block-end: -8px;
+  margin-inline-start: auto;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 28px;
+  }
+
+  app-cabecalho-de-tela {
+    margin-top: 0;
+  }
+}

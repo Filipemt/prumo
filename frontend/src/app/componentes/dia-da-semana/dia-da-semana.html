@@ -1,0 +1,20 @@
+<button type="button" [class.hoje]="hoje()" (click)="acionar.emit($any($event.currentTarget))">
+  <span class="dia">
+    <span aria-hidden="true">{{ sigla() }}</span>
+    <span class="so-leitor">{{ nome() }}</span>
+    @if (hoje()) {
+      <span class="marca">Hoje</span>
+    }
+  </span>
+  <span class="textos">
+    @if (ficha()) {
+      <span class="ficha">{{ ficha() }}</span>
+      @if (descricao()) {
+        <span class="descricao">{{ descricao() }}</span>
+      }
+    } @else {
+      <span class="descanso">Descanso</span>
+    }
+  </span>
+  <app-icone nome="chevron-direita" />
+</button>

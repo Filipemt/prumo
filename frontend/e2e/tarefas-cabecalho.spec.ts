@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dataPorExtenso } from '../src/app/areas/hoje/telas/hoje/data-e-saudacao';
+import { dataPorExtenso } from '../src/app/nucleo/formato/data-por-extenso';
 import { abrirTarefas } from './api-de-tarefas';
 
 /** Todos os dias de um ano: cobre a data mais longa, qualquer que seja ela. */

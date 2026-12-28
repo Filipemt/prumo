@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--cor-fio);
+  background: none;
+  color: var(--cor-texto);
+  text-align: left;
+}
+
+button.hoje {
+  border-bottom-color: transparent;
+  border-radius: var(--raio-item);
+  background: var(--cor-destaque-suave);
+}
+
+.dia {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  width: 38px;
+  color: var(--cor-apoio);
+  font-family: var(--fonte-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.hoje .dia {
+  color: var(--cor-destaque-valor);
+  font-weight: 600;
+}
+
+.marca {
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ficha {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.descricao {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+.descanso {
+  color: var(--cor-apoio);
+  font-size: 14px;
+}
+
+app-icone {
+  flex: none;
+  color: var(--cor-fraca);
+}

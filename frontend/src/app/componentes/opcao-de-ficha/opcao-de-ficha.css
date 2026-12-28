@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-botao);
+  background: transparent;
+  color: var(--cor-texto);
+  text-align: left;
+}
+
+button[aria-pressed='true'] {
+  border: 1.5px solid var(--cor-destaque);
+  background: var(--cor-destaque-suave);
+}
+
+.radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--cor-fraca);
+  border-radius: 50%;
+}
+
+button[aria-pressed='true'] .radio {
+  border-color: var(--cor-destaque);
+  background: radial-gradient(circle, var(--cor-destaque) 0 4px, transparent 4.5px);
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nome {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.apoio {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}
+
+.dias {
+  max-width: 40%;
+  text-align: right;
+}

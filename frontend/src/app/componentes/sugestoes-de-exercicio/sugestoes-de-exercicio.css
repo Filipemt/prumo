@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  max-height: 260px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-botao);
+  background: var(--cor-superficie);
+  box-shadow: 0 12px 32px rgb(0 0 0 / var(--opacidade-sombra));
+}
+
+li {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  list-style: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+li[aria-selected='true'],
+li:hover {
+  background: var(--cor-destaque-suave);
+}
+
+.criar {
+  color: var(--cor-destaque-valor);
+  font-weight: 600;
+}
+
+p {
+  padding: 8px 10px;
+  color: var(--cor-apoio);
+  font-size: 12px;
+}

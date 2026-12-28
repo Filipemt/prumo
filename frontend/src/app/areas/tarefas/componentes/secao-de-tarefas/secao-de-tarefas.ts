@@ -16,11 +16,11 @@ import { CampoRapido } from '@componentes/campo-rapido/campo-rapido';
 import { LinhaDeTarefaEditavel } from '@componentes/linha-de-tarefa-editavel/linha-de-tarefa-editavel';
 import { Painel } from '@componentes/painel/painel';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
+import { Arrastar } from '@nucleo/arraste/arrastar';
+import { mover } from '@nucleo/arraste/arraste';
 import { etiquetaDoPrazo } from '../../dados/etiqueta-do-prazo';
 import { ListaDeTarefas } from '../../dados/lista-de-tarefas';
 import { Tarefa, TipoDeTarefa } from '../../dados/tarefa';
-import { Arrastar } from './arrastar';
-import { mover } from './arraste';
 import { EnvioRapido } from './envio-rapido';
 
 const TEXTOS = {

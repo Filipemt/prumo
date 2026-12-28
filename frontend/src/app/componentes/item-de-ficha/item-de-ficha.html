@@ -1,0 +1,11 @@
+<a [routerLink]="rota()">
+  <span class="textos">
+    <span class="nome">{{ nome() }}</span>
+    @if (descricao()) {
+      <span class="apoio">{{ descricao() }}</span>
+    }
+    <span class="apoio">{{ quantidade() }}</span>
+  </span>
+  <span class="apoio dias">{{ dias() }}</span>
+  <app-icone nome="chevron-direita" />
+</a>
