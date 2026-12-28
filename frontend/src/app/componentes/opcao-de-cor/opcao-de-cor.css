@@ -6,9 +6,10 @@
 label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: var(--alvo-toque);
-  padding: 8px 10px;
+  /* Folga curta: na coluna de 250 px, "Manjericão" escolhida precisa caber inteira. */
+  padding: 8px 6px;
   border: 1px solid transparent;
   border-radius: var(--raio-item);
   position: relative;

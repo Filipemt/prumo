@@ -148,3 +148,28 @@ test.describe('digitando no campo', () => {
     });
   }
 });
+
+for (const largura of [320, 390, 900, 1360]) {
+  test(`CA7: ${largura} px, nenhum nome de cor quebra no meio`, async ({ page }) => {
+    await abrirAgenda(page, { tela: { width: largura, height: 700 }, eventos: [CURTO] });
+    await abrirDetalhe(page);
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByRole('button', { name: /^Cor:/ }).click();
+    // Escolher fecha a lista, e a opção some: `check()` não teria o que conferir.
+    await page.getByRole('radio', { name: 'Manjericão' }).click();
+    await page.getByRole('button', { name: 'Cor: Manjericão' }).click();
+    await expect(page.locator('app-opcao-de-cor')).toHaveCount(12);
+
+    for (const nome of await page.locator('app-opcao-de-cor .nome').all()) {
+      const { linhas, sobra } = await nome.evaluate((no) => {
+        const altura = no.getBoundingClientRect().height;
+        const caixa = no.closest('label')!;
+        return {
+          linhas: Math.round(altura / parseFloat(getComputedStyle(no).fontSize)),
+          sobra: caixa.scrollWidth - caixa.clientWidth,
+        };
+      });
+      expect({ linhas, sobra }, await nome.innerText()).toEqual({ linhas: 1, sobra: 0 });
+    }
+  });
+}
