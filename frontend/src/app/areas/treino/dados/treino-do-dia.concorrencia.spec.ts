@@ -48,6 +48,7 @@ describe('TreinoDoDia: a correção reaberta por uma falha', () => {
     expect(t.tela.corrigindo()).toBe(true);
     t.tela.marcar(1, true);
     expect(t.tela.corrigindo()).toBe(true);
+    t.reler(hoje({ treinos: [CONCLUIDO] }));
     t.responder('PUT', URL_1, { ...comPrimeiro(true, 750), fim: CONCLUIDO.fim });
     expect(t.tela.corrigindo()).toBe(true);
   });
@@ -56,6 +57,7 @@ describe('TreinoDoDia: a correção reaberta por uma falha', () => {
     const t = reabertaPorFalha();
     t.tela.tentarDeNovo();
     expect(t.tela.corrigindo()).toBe(true);
+    t.reler(hoje({ treinos: [CONCLUIDO] }));
     t.responder('PUT', URL_1, { ...comPrimeiro(false, 75), fim: CONCLUIDO.fim });
 
     expect(t.tela.corrigindo()).toBe(true);
@@ -127,9 +129,9 @@ describe('TreinoDoDia: leituras e gravações ao mesmo tempo', () => {
     ['uma marcação', (e: TreinoDoDia) => e.marcar(1, true), 'PUT', URL_1],
   ])('%s gravada durante uma leitura pede a leitura de novo', (_, agir, metodo, url) => {
     const t = emAndamento();
+    agir(t.estado);
     t.estado.carregar();
     const antiga = t.um('GET', URL_DE_HOJE);
-    agir(t.estado);
     t.responder(metodo, url, CONCLUIDO);
 
     expect(antiga.cancelled).toBe(true);

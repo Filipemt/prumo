@@ -1,25 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
+import { Observable, Subject, catchError, forkJoin, of, switchMap, take } from 'rxjs';
 import { exerciciosNaTela } from './exercicios-na-tela';
+import { Falha, Acao, superada } from './falha';
 import { Ficha, Semana } from './ficha';
-import { fichaComUltimaCarga } from './ficha-com-ultima-carga';
 import { Gravado, GravacaoDeExercicios } from './gravacao-de-exercicios';
+import { relerAoVoltar } from './reler-ao-voltar';
 import { SessaoApi } from './sessao-api';
-import { FichaDeHoje, Hoje, Treino } from './sessao-de-treino';
+import { Hoje, Treino } from './sessao-de-treino';
 import { TreinoApi } from './treino-api';
+import { TrocaDeFicha } from './troca-de-ficha';
 
 export type Situacao = 'em-andamento' | 'concluido' | 'antes' | 'descanso' | 'sem-fichas';
-export type Acao = 'iniciar' | 'concluir' | 'descartar' | 'corrigir' | 'marcar';
-
-export interface Falha {
-  acao: Acao;
-  /** A mensagem da API, quando ela explica o que houve. */
-  detalhe?: string;
-  /** Há marcações que não foram salvas. */
-  pendentes?: true;
-}
+export type { Acao, Falha };
 
 /**
  * O treino do dia e o que se faz com ele. Não é global: a tela o declara em `providers`.
@@ -33,26 +27,31 @@ export class TreinoDoDia {
   private readonly dados = signal<{ hoje: Hoje; fichas: Ficha[]; semana: Semana } | null>(null);
   private readonly falhouAoLer = signal(false);
   private readonly lendo = signal(false);
-  private readonly escolhida = signal<FichaDeHoje | null>(null);
-  private readonly busca = signal<'carregando' | 'erro' | null>(null);
+  private readonly troca = new TrocaDeFicha();
   private readonly correcaoPedida = signal(false);
   private readonly andamento = signal<Acao | null>(null);
   private readonly aviso = signal<Falha | null>(null);
   private readonly leituras = new Subject<void>();
-  private readonly escolhas = new Subject<Ficha | null>();
   private saiu = false;
+  /** As confirmadas durante uma leitura: só saem depois de ela trazer o que o servidor tem. */
+  private readonly adiadas = new Set<number>();
+  private readonly lidas = new Subject<void>();
 
   readonly estado = computed(() =>
     this.dados() ? 'conteudo' : this.falhouAoLer() ? 'erro' : 'carregando',
   );
   readonly enviando = this.andamento.asReadonly();
-  readonly falha = this.aviso.asReadonly();
+  /** A falha da última ação, enquanto ainda for verdade. */
+  readonly falha = computed(() => {
+    const falha = this.aviso();
+    return falha && !superada(falha, this.situacao(), this.temPendencia()) ? falha : null;
+  });
   readonly fichas = computed(() => this.dados()?.fichas ?? []);
   readonly semana = computed(() => this.dados()?.semana ?? null);
   /** O dia de hoje, como a API o diz. */
   readonly dia = computed(() => this.dados()?.hoje.dia ?? '');
   /** Se a ficha trocada ainda está sendo buscada ou a busca falhou. */
-  readonly escolhendo = this.busca.asReadonly();
+  readonly escolhendo = this.troca.andamento;
   /** O em andamento ou, sem ele, o mais recente de hoje. */
   readonly treino = computed<Treino | null>(() => {
     const treinos = this.dados()?.hoje.treinos ?? [];
@@ -60,7 +59,7 @@ export class TreinoDoDia {
   });
   /** A ficha que "Iniciar treino" vai usar: a escolhida ou, sem treino hoje, a do dia. */
   readonly previa = computed(
-    () => this.escolhida() ?? (this.treino() ? null : (this.dados()?.hoje.ficha ?? null)),
+    () => this.troca.escolhida() ?? (this.treino() ? null : (this.dados()?.hoje.ficha ?? null)),
   );
   readonly situacao = computed<Situacao | null>(() => {
     if (!this.dados()) {
@@ -87,7 +86,16 @@ export class TreinoDoDia {
 
   constructor() {
     const destruido = inject(DestroyRef);
-    destruido.onDestroy(() => (this.saiu = true));
+    destruido.onDestroy(() => {
+      this.saiu = true;
+      // A leitura morre com a tela; o que esperava por ela não pode ficar sem envio.
+      this.enviarAdiadas();
+    });
+    relerAoVoltar(() => {
+      if (this.dados()) {
+        this.carregar();
+      }
+    });
     this.leituras
       .pipe(
         // Uma leitura nova cancela a anterior.
@@ -106,30 +114,13 @@ export class TreinoDoDia {
         this.falhouAoLer.set(!dados);
         if (dados) {
           this.dados.set(dados);
-          // A ficha trocada pode ter sido excluída em outro aparelho.
-          const trocada = this.escolhida()?.id;
-          if (trocada && !dados.fichas.some((ficha) => ficha.id === trocada)) {
-            this.escolhida.set(null);
+          this.troca.conferir(dados.fichas);
+          for (const { id, exercicios } of dados.hoje.treinos) {
+            this.gravacao.rebasear(id, exercicios);
           }
         }
-      });
-    this.escolhas
-      .pipe(
-        // A escolha mais nova cancela a anterior.
-        switchMap((ficha) =>
-          ficha
-            ? fichaComUltimaCarga(this.api, ficha).pipe(catchError(() => of('erro' as const)))
-            : of(null),
-        ),
-        takeUntilDestroyed(destruido),
-      )
-      .subscribe((resposta) => {
-        if (resposta === 'erro') {
-          this.busca.set('erro');
-        } else if (resposta) {
-          this.busca.set(null);
-          this.escolhida.set(resposta);
-        }
+        this.enviarAdiadas();
+        this.lidas.next();
       });
     this.gravacao.gravados.pipe(takeUntilDestroyed()).subscribe((gravado) => this.aplicar(gravado));
     this.gravacao.desatualizado.pipe(takeUntilDestroyed()).subscribe(({ detalhe }) => {
@@ -146,18 +137,16 @@ export class TreinoDoDia {
     this.leituras.next();
   }
 
-  /** Troca a ficha do dia. A anterior continua até a última carga da nova chegar. */
+  /** Troca a ficha do dia. */
   escolher(fichaId: number): void {
     const ficha = this.fichas().find((f) => f.id === fichaId);
     if (ficha) {
-      this.busca.set('carregando');
-      this.escolhas.next(ficha);
+      this.troca.pedir(ficha);
     }
   }
 
   cancelarEscolha(): void {
-    this.busca.set(null);
-    this.escolhas.next(null);
+    this.troca.cancelar();
   }
 
   dispensarFalha(): void {
@@ -172,7 +161,7 @@ export class TreinoDoDia {
   /** Só volta ao resumo com tudo salvo. */
   terminarCorrecao(): void {
     const { id } = this.treino()!;
-    this.executar('corrigir', this.gravacao.enviarTudo(id), (salvo) => {
+    this.executar('corrigir', this.salvarTudo(id), (salvo) => {
       if (salvo) {
         this.correcaoPedida.set(false);
       } else {
@@ -202,13 +191,21 @@ export class TreinoDoDia {
 
   /** Envia o exercício, se houver o que salvar. Também é o "tentar de novo". */
   confirmar(posicao: number): void {
-    this.gravacao.enviar(this.treino()!.id, posicao);
+    const { id } = this.treino()!;
+    // Depois de uma falha o campo não mexido pode estar velho: lê antes de reenviar.
+    if (this.gravacao.pendente(id, posicao)?.naoSalvou && !this.lendo()) {
+      this.carregar();
+    }
+    if (this.lendo()) {
+      this.adiadas.add(posicao);
+    } else {
+      this.gravacao.enviar(id, posicao);
+    }
   }
 
   iniciar(fichaId: number): void {
     this.executar('iniciar', this.api.iniciar(fichaId), (treino) => {
-      this.cancelarEscolha();
-      this.escolhida.set(null);
+      this.troca.esquecer();
       this.correcaoPedida.set(false);
       this.mudarTreinos((treinos) => [treino, ...treinos]);
     });
@@ -217,9 +214,9 @@ export class TreinoDoDia {
   /** Só conclui depois de salvar o que falta. */
   concluir(): void {
     const { id } = this.treino()!;
-    const conclusao = this.gravacao
-      .enviarTudo(id)
-      .pipe(switchMap((salvo) => (salvo ? this.api.concluir(id) : of(null))));
+    const conclusao = this.salvarTudo(id).pipe(
+      switchMap((salvo) => (salvo ? this.api.concluir(id) : of(null))),
+    );
     this.executar('concluir', conclusao, (treino) => {
       if (treino) {
         this.mudarTreinos((treinos) => treinos.map((t) => (t.id === id ? treino : t)));
@@ -246,6 +243,24 @@ export class TreinoDoDia {
     });
   }
 
+  /** Envia o que falta; havendo o que já falhou ou uma leitura em curso, lê primeiro. */
+  private salvarTudo(sessao: number): Observable<boolean> {
+    const falhou = this.exercicios().some((e) => e.situacao === 'falhou');
+    if (falhou && !this.lendo()) {
+      this.carregar();
+    }
+    const enviar = () => this.gravacao.enviarTudo(sessao);
+    return this.lendo() ? this.lidas.pipe(take(1), switchMap(enviar)) : enviar();
+  }
+
+  private enviarAdiadas(): void {
+    const id = this.treino()?.id;
+    for (const posicao of this.adiadas) {
+      this.gravacao.enviar(id!, posicao);
+    }
+    this.adiadas.clear();
+  }
+
   private temPendencia(): boolean {
     const id = this.treino()?.id;
     return [...this.gravacao.pendentes().values()].some((marcacao) => marcacao.sessao === id);
@@ -262,7 +277,12 @@ export class TreinoDoDia {
     this.fixarCorrecao();
     const atual = this.exercicios().find((e) => e.posicao === posicao)!;
     const { feito, carga } = { ...atual, ...mudanca };
-    this.gravacao.anotar(this.treino()!.id, posicao, { feito, carga });
+    this.gravacao.anotar(
+      this.treino()!.id,
+      posicao,
+      { feito, carga },
+      { ...('feito' in mudanca && { feito: true }), ...('carga' in mudanca && { carga: true }) },
+    );
   }
 
   private executar<Resposta>(

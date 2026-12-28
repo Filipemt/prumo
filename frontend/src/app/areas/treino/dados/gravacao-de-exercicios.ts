@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, Observable, Subject, filter, map, take } from 'rxjs';
-import { lerCarga } from './carga';
+import { lerCarga, textoDaCarga } from './carga';
 import { SessaoApi } from './sessao-api';
 import { ExercicioDoTreino, RegistroDeExercicio } from './sessao-de-treino';
 
@@ -17,6 +17,8 @@ export interface Marcacao {
   situacao: 'parada' | 'salvando' | 'invalida';
   /** O último envio falhou. Só um que dê certo apaga, mesmo que o usuário volte a digitar. */
   naoSalvou?: true;
+  /** O que o usuário mudou. O outro campo acompanha o servidor, para não voltar atrás. */
+  mudou: { feito?: boolean; carga?: boolean };
   /** A mensagem do campo, quando inválida. */
   erro?: string;
 }
@@ -62,12 +64,38 @@ export class GravacaoDeExercicios {
     this.mudancas.next(mudanca);
   }
 
+  pendente(sessao: number, posicao: number): Marcacao | undefined {
+    return this.pendentes().get(chaveDe(sessao, posicao));
+  }
+
+  /** Traz do servidor, lido agora, o que o usuário não mudou. */
+  rebasear(sessao: number, exercicios: ExercicioDoTreino[]): void {
+    for (const { posicao, feito, carga } of exercicios) {
+      const chave = chaveDe(sessao, posicao);
+      const marcacao = this.fila.value.get(chave);
+      if (marcacao) {
+        this.guardar(chave, {
+          ...marcacao,
+          feito: marcacao.mudou.feito ? marcacao.feito : feito,
+          carga: marcacao.mudou.carga ? marcacao.carga : textoDaCarga(carga),
+        });
+      }
+    }
+  }
+
   /** Guarda sem enviar: o usuário ainda está digitando. */
-  anotar(sessao: number, posicao: number, valores: Valores): void {
+  anotar(sessao: number, posicao: number, valores: Valores, mudou: Marcacao['mudou']): void {
     const chave = chaveDe(sessao, posicao);
     this.aReenviar.delete(chave);
-    const { naoSalvou } = this.fila.value.get(chave) ?? {};
-    this.guardar(chave, { sessao, posicao, ...valores, situacao: 'parada', naoSalvou });
+    const anterior = this.fila.value.get(chave);
+    this.guardar(chave, {
+      sessao,
+      posicao,
+      ...valores,
+      situacao: 'parada',
+      naoSalvou: anterior?.naoSalvou,
+      mudou: { ...anterior?.mudou, ...mudou },
+    });
   }
 
   /** Envia o que estiver guardado. Um envio por vez em cada exercício. */
@@ -144,7 +172,12 @@ export class GravacaoDeExercicios {
       const situacao = mudou ? atual.situacao : 'parada';
       this.guardar(chave, { ...atual, situacao, naoSalvou: true });
     } else if (mudou) {
-      this.guardar(chave, { ...atual, naoSalvou: undefined });
+      // O que já foi gravado deixa de contar como mudança do usuário.
+      const pendente = {
+        feito: atual.feito !== enviada.feito,
+        carga: atual.carga !== enviada.carga,
+      };
+      this.guardar(chave, { ...atual, naoSalvou: undefined, mudou: pendente });
     }
     if (this.aReenviar.delete(chave)) {
       this.enviar(atual.sessao, atual.posicao);

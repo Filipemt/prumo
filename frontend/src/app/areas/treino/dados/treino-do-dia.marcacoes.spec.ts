@@ -56,6 +56,7 @@ describe('TreinoDoDia: marcação e carga', () => {
     expect(t.linha()).toMatchObject({ feito: true, carga: '82,5', situacao: 'falhou' });
 
     t.estado.confirmar(1);
+    t.reler(hoje({ treinos: [treino()] }));
     const pedido = t.um('PUT', URL_1);
     expect(pedido.request.body).toEqual({ feito: true, carga: 82.5 });
     pedido.flush(comPrimeiro(true, 82.5));
@@ -154,12 +155,14 @@ describe('TreinoDoDia: marcação e carga', () => {
     t.estado.marcar(1, true);
     t.falhar('PUT', URL_1);
     t.estado.terminarCorrecao();
+    t.reler(hoje({ treinos: [CONCLUIDO] }));
     t.falhar('PUT', URL_1);
 
     expect(t.estado.corrigindo()).toBe(true);
     expect(t.estado.falha()).toEqual({ acao: 'corrigir', pendentes: true });
 
     t.estado.terminarCorrecao();
+    t.reler(hoje({ treinos: [CONCLUIDO] }));
     t.responder('PUT', URL_1, { ...comPrimeiro(true, null), fim: CONCLUIDO.fim });
     expect(t.estado.corrigindo()).toBe(false);
   });
@@ -169,6 +172,7 @@ describe('TreinoDoDia: marcação e carga', () => {
     t.estado.marcar(2, true);
     t.falhar('PUT', URL_2);
     t.estado.tentarDeNovo();
+    t.reler(hoje({ treinos: [treino()] }));
 
     t.http.expectNone(URL_1);
     t.um('PUT', URL_2);
@@ -190,6 +194,7 @@ describe('TreinoDoDia: marcação e carga', () => {
     t.estado.marcar(1, true);
     t.falhar('PUT', URL_1);
     t.estado.concluir();
+    t.reler(hoje({ treinos: [treino()] }));
     t.falhar('PUT', URL_1);
 
     t.http.expectNone(CONCLUSAO);

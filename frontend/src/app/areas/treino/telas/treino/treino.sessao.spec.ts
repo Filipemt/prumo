@@ -40,6 +40,7 @@ describe('Treino: a sessão', () => {
     await t.preencher(t.carga(0), '82,5');
     await t.falhar(URL_1);
     await t.acionar(t.marca(0));
+    await t.carregar(hoje({ treinos: [treino()] }));
     await t.falhar(URL_1);
 
     expect(t.texto()).toContain('Não foi possível salvar');
@@ -48,6 +49,7 @@ describe('Treino: a sessão', () => {
     expect(t.carga(0).value).toBe('82,5');
 
     await t.acionar(t.botao('Tentar de novo'));
+    await t.carregar(hoje({ treinos: [treino()] }));
     await t.responder(URL_1, comPrimeiro(true, 82.5));
     expect(t.texto()).not.toContain('Não foi possível salvar');
   });
