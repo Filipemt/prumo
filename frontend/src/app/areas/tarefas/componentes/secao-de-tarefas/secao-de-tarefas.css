@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* O respiro entre as partes é o do design, menor que o padrão do painel. */
+section {
+  gap: 8px;
+}
+
+app-campo-rapido {
+  scroll-margin-bottom: 96px;
+}
+
+/* A leitura para o leitor de tela não ocupa uma linha do painel. */
+p.so-leitor {
+  margin-block-start: -8px;
+}

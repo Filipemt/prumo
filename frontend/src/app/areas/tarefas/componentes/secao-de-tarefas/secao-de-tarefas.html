@@ -1,0 +1,43 @@
+<section appPainel tamanho="da-tela" [attr.aria-labelledby]="'secao-' + tipo()">
+  <app-cabecalho-do-painel
+    icone="tarefas"
+    [titulo]="textos().titulo"
+    [idDoTitulo]="'secao-' + tipo()"
+    [direita]="feitas() ? 'texto' : 'nenhum'"
+    [texto]="feitas()"
+  />
+  @if (tarefas().length) {
+    <ul #linhas>
+      @for (tarefa of tarefas(); track tarefa.id) {
+        <li
+          appLinhaDeTarefaEditavel
+          [titulo]="tarefa.titulo"
+          [concluida]="tarefa.concluida"
+          [etiqueta]="etiqueta(tarefa)"
+          [arrastando]="arraste.atual()?.id === tarefa.id"
+          (alternar)="lista.alternar(tarefa)"
+          (editar)="editar.emit({ tarefa, origem: $event })"
+          (pegar)="pegar($event, tarefa.id)"
+          (mover)="moverPorTecla(tarefa, $event)"
+        ></li>
+      }
+    </ul>
+  } @else {
+    <app-vazio-compacto [texto]="textos().vazio" />
+  }
+  <app-campo-rapido
+    [rotulo]="textos().campo"
+    [comPrazo]="tipo() === 'AVULSA'"
+    [primeiroDia]="lista.dia()"
+    [(valor)]="envio.titulo"
+    [(prazo)]="envio.prazo"
+    [erroDoTitulo]="envio.erros().titulo"
+    [erroDoPrazo]="envio.erros().prazo"
+    [enviando]="envio.enviando()"
+    (enviar)="envio.enviar()"
+  />
+  @if (envio.aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  <p class="so-leitor" aria-live="polite">{{ anuncio() }}</p>
+</section>

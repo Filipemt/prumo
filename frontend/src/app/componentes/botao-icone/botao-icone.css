@@ -16,3 +16,7 @@
   cursor: default;
   opacity: 0.6;
 }
+
+:host(a) {
+  text-decoration: none;
+}
