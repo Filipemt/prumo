@@ -1,5 +1,6 @@
 package dev.prumo.financas.service;
 
+import dev.prumo.comum.CamposInvalidosException;
 import dev.prumo.financas.model.Categoria;
 import dev.prumo.financas.model.Criacao;
 import dev.prumo.financas.model.DadosDoLancamento;

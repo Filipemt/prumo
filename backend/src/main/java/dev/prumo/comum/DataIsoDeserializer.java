@@ -1,4 +1,4 @@
-package dev.prumo.financas.dto;
+package dev.prumo.comum;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -12,11 +12,11 @@ import tools.jackson.databind.deser.std.StdDeserializer;
  * Só o texto AAAA-MM-DD. O padrão do Jackson também aceitaria número de dias, lista e data com
  * hora, que caem em outro dia conforme o fuso, e leria "" como data ausente.
  */
-class DataIsoDeserializer extends StdDeserializer<LocalDate> {
+public class DataIsoDeserializer extends StdDeserializer<LocalDate> {
 
   private static final Pattern FORMATO = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
-  DataIsoDeserializer() {
+  public DataIsoDeserializer() {
     super(LocalDate.class);
   }
 
