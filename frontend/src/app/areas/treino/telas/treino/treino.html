@@ -188,6 +188,7 @@
         andamento="Iniciando…"
         [opcoes]="opcoes()"
         [enviando]="loja.enviando() === 'iniciar'"
+        [semCancelar]="loja.enviando() === 'iniciar'"
         [aviso]="aviso()"
         (confirmar)="loja.iniciar($event)"
         (fechar)="fechar()"

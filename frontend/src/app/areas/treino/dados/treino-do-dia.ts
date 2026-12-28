@@ -11,7 +11,7 @@ import { FichaDeHoje, Hoje, Treino } from './sessao-de-treino';
 import { TreinoApi } from './treino-api';
 
 export type Situacao = 'em-andamento' | 'concluido' | 'antes' | 'descanso' | 'sem-fichas';
-export type Acao = 'iniciar' | 'concluir' | 'descartar' | 'corrigir';
+export type Acao = 'iniciar' | 'concluir' | 'descartar' | 'corrigir' | 'marcar';
 
 export interface Falha {
   acao: Acao;
@@ -40,6 +40,7 @@ export class TreinoDoDia {
   private readonly aviso = signal<Falha | null>(null);
   private readonly leituras = new Subject<void>();
   private readonly escolhas = new Subject<Ficha | null>();
+  private saiu = false;
 
   readonly estado = computed(() =>
     this.dados() ? 'conteudo' : this.falhouAoLer() ? 'erro' : 'carregando',
@@ -81,14 +82,12 @@ export class TreinoDoDia {
   readonly feitos = computed(() => this.exercicios().filter((e) => e.feito).length);
   /** O concluído fica aberto para correção enquanto houver o que não foi salvo. */
   readonly corrigindo = computed(
-    () =>
-      this.situacao() === 'concluido' &&
-      (this.correcaoPedida() ||
-        this.exercicios().some((e) => e.situacao === 'falhou' || e.situacao === 'invalida')),
+    () => this.situacao() === 'concluido' && (this.correcaoPedida() || this.temPendencia()),
   );
 
   constructor() {
     const destruido = inject(DestroyRef);
+    destruido.onDestroy(() => (this.saiu = true));
     this.leituras
       .pipe(
         // Uma leitura nova cancela a anterior.
@@ -107,6 +106,11 @@ export class TreinoDoDia {
         this.falhouAoLer.set(!dados);
         if (dados) {
           this.dados.set(dados);
+          // A ficha trocada pode ter sido excluída em outro aparelho.
+          const trocada = this.escolhida()?.id;
+          if (trocada && !dados.fichas.some((ficha) => ficha.id === trocada)) {
+            this.escolhida.set(null);
+          }
         }
       });
     this.escolhas
@@ -128,7 +132,12 @@ export class TreinoDoDia {
         }
       });
     this.gravacao.gravados.pipe(takeUntilDestroyed()).subscribe((gravado) => this.aplicar(gravado));
-    this.gravacao.recusados.pipe(takeUntilDestroyed()).subscribe(() => this.carregar());
+    this.gravacao.desatualizado.pipe(takeUntilDestroyed()).subscribe(({ detalhe }) => {
+      if (detalhe) {
+        this.aviso.set({ acao: 'marcar', detalhe });
+      }
+      this.carregar();
+    });
   }
 
   carregar(): void {
@@ -173,6 +182,7 @@ export class TreinoDoDia {
   }
 
   tentarDeNovo(): void {
+    this.fixarCorrecao();
     for (const { posicao, situacao } of this.exercicios()) {
       if (situacao === 'falhou') {
         this.confirmar(posicao);
@@ -236,7 +246,20 @@ export class TreinoDoDia {
     });
   }
 
+  private temPendencia(): boolean {
+    const id = this.treino()?.id;
+    return [...this.gravacao.pendentes().values()].some((marcacao) => marcacao.sessao === id);
+  }
+
+  /** Aberta por causa de uma falha, a correção não pode fechar sozinha no meio do uso. */
+  private fixarCorrecao(): void {
+    if (this.situacao() === 'concluido') {
+      this.correcaoPedida.set(true);
+    }
+  }
+
   private anotar(posicao: number, mudanca: { feito?: boolean; carga?: string }): void {
+    this.fixarCorrecao();
     const atual = this.exercicios().find((e) => e.posicao === posicao)!;
     const { feito, carga } = { ...atual, ...mudanca };
     this.gravacao.anotar(this.treino()!.id, posicao, { feito, carga });
@@ -257,6 +280,9 @@ export class TreinoDoDia {
       next: (resposta) => {
         this.andamento.set(null);
         aplicar(resposta);
+        if (this.saiu) {
+          this.gravacao.avisarMudanca();
+        }
         // Uma leitura pedida antes da gravação traria o estado antigo.
         if (this.lendo()) {
           this.carregar();
@@ -270,6 +296,9 @@ export class TreinoDoDia {
         // O pedido pode ter sido gravado, ou o treino mudou em outro aparelho.
         if (erro.status !== 401) {
           this.carregar();
+          if (this.saiu) {
+            this.gravacao.avisarMudanca();
+          }
         }
       },
     });

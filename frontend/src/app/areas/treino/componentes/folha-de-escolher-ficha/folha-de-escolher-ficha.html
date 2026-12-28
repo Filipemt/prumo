@@ -13,7 +13,14 @@
     (escolher)="escolhida.set($event)"
   />
   <div class="acoes">
-    <button appBotao variante="contorno" type="button" class="cancelar" (click)="fechar.emit()">
+    <button
+      appBotao
+      variante="contorno"
+      type="button"
+      class="cancelar"
+      [attr.aria-disabled]="semCancelar() || null"
+      (click)="fechar.emit()"
+    >
       Cancelar
     </button>
     <button

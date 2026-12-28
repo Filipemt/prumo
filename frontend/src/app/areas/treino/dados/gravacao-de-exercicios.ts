@@ -13,9 +13,17 @@ export interface Marcacao {
   feito: boolean;
   /** O texto do campo, como foi digitado. */
   carga: string;
-  situacao: 'digitando' | 'salvando' | 'falhou' | 'invalida';
+  /** `parada`: nenhum envio em curso nem carga recusada no campo. */
+  situacao: 'parada' | 'salvando' | 'invalida';
+  /** O último envio falhou. Só um que dê certo apaga, mesmo que o usuário volte a digitar. */
+  naoSalvou?: true;
   /** A mensagem do campo, quando inválida. */
   erro?: string;
+}
+
+/** O treino mudou no servidor sem a tela saber; `detalhe` é o que a API disse ao recusar. */
+export interface Mudanca {
+  detalhe?: string;
 }
 
 export interface Gravado {
@@ -37,7 +45,7 @@ export class GravacaoDeExercicios {
 
   private readonly fila = new BehaviorSubject<ReadonlyMap<string, Marcacao>>(new Map());
   private readonly confirmados = new Subject<Gravado>();
-  private readonly recusas = new Subject<void>();
+  private readonly mudancas = new Subject<Mudanca>();
   /** As que mudaram e foram confirmadas enquanto o envio anterior não respondia. */
   private readonly aReenviar = new Set<string>();
   private readonly enviando = new Set<string>();
@@ -46,14 +54,20 @@ export class GravacaoDeExercicios {
   /** Cada exercício que a API aceitou, como ficou. */
   readonly gravados = this.confirmados.asObservable();
 
-  /** A API diz que o treino não é mais o que a tela mostra (404 ou 409). */
-  readonly recusados = this.recusas.asObservable();
+  /** A tela precisa reler o treino. */
+  readonly desatualizado = this.mudancas.asObservable();
+
+  /** Uma ação terminou depois de a tela que a pediu ter saído. */
+  avisarMudanca(mudanca: Mudanca = {}): void {
+    this.mudancas.next(mudanca);
+  }
 
   /** Guarda sem enviar: o usuário ainda está digitando. */
   anotar(sessao: number, posicao: number, valores: Valores): void {
     const chave = chaveDe(sessao, posicao);
     this.aReenviar.delete(chave);
-    this.guardar(chave, { sessao, posicao, ...valores, situacao: 'digitando' });
+    const { naoSalvou } = this.fila.value.get(chave) ?? {};
+    this.guardar(chave, { sessao, posicao, ...valores, situacao: 'parada', naoSalvou });
   }
 
   /** Envia o que estiver guardado. Um envio por vez em cada exercício. */
@@ -111,7 +125,8 @@ export class GravacaoDeExercicios {
       error: (erro: HttpErrorResponse) => {
         this.concluirEnvio(chave, enviada, erro);
         if (erro.status === 404 || erro.status === 409) {
-          this.recusas.next();
+          const corpo = erro.error as { detail?: string } | null;
+          this.avisarMudanca({ detalhe: corpo?.detail });
         }
       },
     });
@@ -123,14 +138,17 @@ export class GravacaoDeExercicios {
     if (!atual) {
       return;
     }
+    const mudou = atual.feito !== enviada.feito || atual.carga !== enviada.carga;
+    if (erro) {
+      // Mesmo que já se digite outro valor, o que está na tela não foi salvo.
+      const situacao = mudou ? atual.situacao : 'parada';
+      this.guardar(chave, { ...atual, situacao, naoSalvou: true });
+    } else if (mudou) {
+      this.guardar(chave, { ...atual, naoSalvou: undefined });
+    }
     if (this.aReenviar.delete(chave)) {
       this.enviar(atual.sessao, atual.posicao);
-    } else if (atual.feito !== enviada.feito || atual.carga !== enviada.carga) {
-      // Mudou e ainda não foi confirmada: espera o usuário terminar.
-      return;
-    } else if (erro) {
-      this.guardar(chave, { ...atual, situacao: 'falhou' });
-    } else {
+    } else if (!erro && !mudou) {
       this.guardar(chave, null);
     }
   }

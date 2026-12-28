@@ -3,6 +3,11 @@
   min-width: 0;
 }
 
+.descartar[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .descartar {
   min-height: var(--alvo-toque);
   margin-block: -6px -10px;

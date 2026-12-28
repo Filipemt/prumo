@@ -142,6 +142,10 @@ export class Treino {
   }
 
   protected abrir(tipo: Folha['tipo'], origem: HTMLElement): void {
+    // Com um pedido em curso, a folha abriria sem responder a nada.
+    if (this.loja.enviando()) {
+      return;
+    }
     this.loja.dispensarFalha();
     this.folha.set({ tipo, origem });
   }

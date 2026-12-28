@@ -22,7 +22,12 @@
       {{ concluindo() ? 'Concluindo…' : 'Concluir treino' }}
     </button>
   }
-  <button type="button" class="descartar" (click)="descartar.emit($any($event.currentTarget))">
+  <button
+    type="button"
+    class="descartar"
+    [attr.aria-disabled]="concluindo() || null"
+    (click)="descartar.emit($any($event.currentTarget))"
+  >
     Descartar treino
   </button>
 </section>

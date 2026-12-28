@@ -6,6 +6,7 @@ const NAO_DEU: Record<Acao, string> = {
   concluir: 'Não foi possível concluir o treino',
   descartar: 'Não foi possível descartar o treino',
   corrigir: 'Não foi possível salvar a correção',
+  marcar: 'Não foi possível salvar',
 };
 
 /** A mensagem de uma ação que falhou. */

@@ -147,4 +147,51 @@ describe('Treino: a sessão', () => {
     expect(t.folha()).toBeNull();
     expect(t.texto()).toContain('Tempo decorrido');
   });
+
+  it('CA5: enquanto conclui, nada se edita e não dá para descartar', async () => {
+    const t = await emAndamento();
+    await t.acionar(t.botao('Concluir treino'));
+    await t.app.chamada(`${URL_DAS_SESSOES}/5/conclusao`);
+
+    expect(t.marca(0).disabled).toBe(true);
+    expect(t.carga(0).readOnly).toBe(true);
+    expect(t.botao('Descartar treino').getAttribute('aria-disabled')).toBe('true');
+    await t.acionar(t.botao('Descartar treino'));
+    expect(t.folha()).toBeNull();
+  });
+
+  it('CA9: falha ao trocar de ficha avisa na folha, e a anterior continua', async () => {
+    const t = await abrirTreinoDoDia();
+    await t.carregar();
+    await t.acionar(t.botao('Trocar ficha'));
+    await t.acionar(t.folha()!.querySelectorAll<HTMLElement>('app-opcao-de-ficha button')[1]);
+    await t.acionar(t.botao('Usar Treino B'));
+    await t.falhar('/api/treino/exercicios/14/ultima-carga');
+
+    expect(t.folha()!.textContent).toContain('Não foi possível trocar a ficha');
+    expect(t.titulo()).toBe('Treino A');
+  });
+
+  it('CA1: cancelar a troca abandona a busca', async () => {
+    const t = await abrirTreinoDoDia();
+    await t.carregar();
+    await t.acionar(t.botao('Trocar ficha'));
+    await t.acionar(t.folha()!.querySelectorAll<HTMLElement>('app-opcao-de-ficha button')[1]);
+    await t.acionar(t.botao('Usar Treino B'));
+    const busca = await t.app.chamada('/api/treino/exercicios/14/ultima-carga');
+    await t.acionar(t.botao('Cancelar'));
+
+    expect(t.folha()).toBeNull();
+    expect(busca.cancelled).toBe(true);
+    expect(t.titulo()).toBe('Treino A');
+  });
+
+  it('"Cancelar" aparece sem ação enquanto o novo treino é iniciado', async () => {
+    const t = await abrirTreinoDoDia();
+    await t.carregar(hoje({ treinos: [CONCLUIDO] }));
+    await t.acionar(t.botao('Treinar de novo'));
+    await t.acionar(t.botao('Iniciar Treino A'));
+
+    expect(t.botao('Cancelar').getAttribute('aria-disabled')).toBe('true');
+  });
 });

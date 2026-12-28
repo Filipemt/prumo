@@ -11,6 +11,13 @@ export interface ExercicioNaTela extends Omit<ExercicioDoTreino, 'carga'> {
   erro?: string;
 }
 
+function situacaoDe(pendente: Marcacao | undefined): ExercicioNaTela['situacao'] {
+  if (pendente && pendente.situacao !== 'parada') {
+    return pendente.situacao;
+  }
+  return pendente?.naoSalvou ? 'falhou' : null;
+}
+
 /** Os do treino, com o que ainda não foi salvo por cima do que a API tem. */
 export function exerciciosNaTela(
   treino: Treino | null,
@@ -18,13 +25,12 @@ export function exerciciosNaTela(
 ): ExercicioNaTela[] {
   return (treino?.exercicios ?? []).map((exercicio) => {
     const pendente = pendentes.get(`${treino!.id}/${exercicio.posicao}`);
-    const situacao = pendente?.situacao;
     return {
       ...exercicio,
       feito: pendente ? pendente.feito : exercicio.feito,
       carga: pendente ? pendente.carga : textoDaCarga(exercicio.carga),
       cargaGravada: exercicio.carga,
-      situacao: !situacao || situacao === 'digitando' ? null : situacao,
+      situacao: situacaoDe(pendente),
       erro: pendente?.erro,
     };
   });

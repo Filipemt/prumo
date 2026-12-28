@@ -22,6 +22,8 @@ export class FolhaDeEscolherFicha {
   /** O texto do botão com o pedido em curso. */
   readonly andamento = input.required<string>();
   readonly enviando = input(false);
+  /** Uma gravação em curso não se abandona; uma busca, sim. */
+  readonly semCancelar = input(false);
   readonly aviso = input<Aviso | null>(null);
   readonly confirmar = output<number>();
   readonly fechar = output<void>();
