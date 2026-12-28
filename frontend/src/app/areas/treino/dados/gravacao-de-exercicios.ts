@@ -6,6 +6,12 @@ import { lerCarga, textoDaCarga } from './carga';
 import { SessaoApi } from './sessao-api';
 import { ExercicioDoTreino, RegistroDeExercicio } from './sessao-de-treino';
 
+/** Quais campos o usuário mudou. A releitura muda valores, mas não conta aqui. */
+export interface Campos {
+  feito?: boolean;
+  carga?: boolean;
+}
+
 /** O que o usuário mudou num exercício e a API ainda não confirmou. */
 export interface Marcacao {
   sessao: number;
@@ -18,7 +24,11 @@ export interface Marcacao {
   /** O último envio falhou. Só um que dê certo apaga, mesmo que o usuário volte a digitar. */
   naoSalvou?: true;
   /** O que o usuário mudou. O outro campo acompanha o servidor, para não voltar atrás. */
-  mudou: { feito?: boolean; carga?: boolean };
+  mudou: Campos;
+  /** O que ele mudou depois do último envio: só isso o envio em curso não leva. */
+  depois: Campos;
+  /** Ficou sem sair com um envio em curso: o sucesso dele não o dá por salvo. */
+  retida?: true;
   /** A mensagem do campo, quando inválida. */
   erro?: string;
 }
@@ -84,7 +94,7 @@ export class GravacaoDeExercicios {
   }
 
   /** Guarda sem enviar: o usuário ainda está digitando. */
-  anotar(sessao: number, posicao: number, valores: Valores, mudou: Marcacao['mudou']): void {
+  anotar(sessao: number, posicao: number, valores: Valores, mudou: Campos): void {
     const chave = chaveDe(sessao, posicao);
     this.aReenviar.delete(chave);
     const anterior = this.fila.value.get(chave);
@@ -95,6 +105,8 @@ export class GravacaoDeExercicios {
       situacao: 'parada',
       naoSalvou: anterior?.naoSalvou,
       mudou: { ...anterior?.mudou, ...mudou },
+      depois: { ...anterior?.depois, ...mudou },
+      retida: anterior?.retida,
     });
   }
 
@@ -110,13 +122,21 @@ export class GravacaoDeExercicios {
       this.guardar(chave, { ...marcacao, situacao: 'invalida', erro: lida.erro });
       return;
     }
-    this.guardar(chave, { ...marcacao, situacao: 'salvando', erro: undefined });
+    const confirmada: Marcacao = {
+      ...marcacao,
+      situacao: 'salvando',
+      erro: undefined,
+      retida: undefined,
+    };
     if (this.enviando.has(chave)) {
+      this.guardar(chave, confirmada);
       this.aReenviar.add(chave);
       return;
     }
+    const enviada: Marcacao = { ...confirmada, depois: {} };
+    this.guardar(chave, enviada);
     this.enviando.add(chave);
-    this.gravar(chave, marcacao, { feito: marcacao.feito, carga: lida.valor });
+    this.gravar(chave, enviada, { feito: enviada.feito, carga: lida.valor });
   }
 
   /** Sem ter lido o servidor, não se envia: fica como não salvo, para tentar de novo. */
@@ -124,7 +144,8 @@ export class GravacaoDeExercicios {
     const chave = chaveDe(sessao, posicao);
     const marcacao = this.fila.value.get(chave);
     if (marcacao && marcacao.situacao !== 'salvando') {
-      this.guardar(chave, { ...marcacao, naoSalvou: true });
+      const retida = this.enviando.has(chave) || undefined;
+      this.guardar(chave, { ...marcacao, naoSalvou: true, retida });
     }
   }
 
@@ -171,27 +192,39 @@ export class GravacaoDeExercicios {
 
   private concluirEnvio(chave: string, enviada: Marcacao, erro: HttpErrorResponse | null): void {
     this.enviando.delete(chave);
+    const reenviar = this.aReenviar.delete(chave);
     const atual = this.fila.value.get(chave);
     if (!atual) {
       return;
     }
-    const mudou = atual.feito !== enviada.feito || atual.carga !== enviada.carga;
+    // Nada fica "salvando" sem um pedido em curso.
+    const situacao = atual.situacao === 'salvando' ? 'parada' : atual.situacao;
     if (erro) {
-      // Mesmo que já se digite outro valor, o que está na tela não foi salvo.
-      const situacao = mudou ? atual.situacao : 'parada';
-      this.guardar(chave, { ...atual, situacao, naoSalvou: true });
-    } else if (mudou) {
-      // O que já foi gravado deixa de contar como mudança do usuário.
-      const pendente = {
-        feito: atual.feito !== enviada.feito,
-        carga: atual.carga !== enviada.carga,
-      };
-      this.guardar(chave, { ...atual, naoSalvou: undefined, mudou: pendente });
+      // Depois de uma falha nada sai sozinho: o reenvio lê o servidor antes.
+      this.guardar(chave, { ...atual, situacao, naoSalvou: true, retida: undefined });
+      return;
     }
-    if (this.aReenviar.delete(chave)) {
-      this.enviar(atual.sessao, atual.posicao);
-    } else if (!erro && !mudou) {
+    const mudou = {
+      feito: !!atual.depois.feito && atual.feito !== enviada.feito,
+      carga: !!atual.depois.carga && atual.carga !== enviada.carga,
+    };
+    if (!mudou.feito && !mudou.carga) {
       this.guardar(chave, null);
+      return;
+    }
+    // O que o usuário não mudou desde o envio está no servidor como foi enviado.
+    this.guardar(chave, {
+      ...atual,
+      feito: mudou.feito ? atual.feito : enviada.feito,
+      carga: mudou.carga ? atual.carga : enviada.carga,
+      mudou,
+      depois: mudou,
+      situacao,
+      naoSalvou: atual.retida,
+      retida: undefined,
+    });
+    if (reenviar) {
+      this.enviar(atual.sessao, atual.posicao);
     }
   }
 

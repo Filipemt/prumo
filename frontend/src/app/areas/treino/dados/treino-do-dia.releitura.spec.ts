@@ -147,7 +147,7 @@ describe('TreinoDoDia: a tela volta a ficar visível', () => {
     t.um('POST', CONCLUSAO);
   });
 
-  it('sair da tela durante a releitura não deixa a marcação sem envio', () => {
+  it('sair da tela durante a releitura lê antes de enviar', () => {
     const t = aberto();
     const pai = TestBed.inject(EnvironmentInjector);
     const injetor = createEnvironmentInjector([TreinoDoDia], pai);
@@ -158,7 +158,10 @@ describe('TreinoDoDia: a tela volta a ficar visível', () => {
     tela.marcar(1, true);
     injetor.destroy();
 
-    t.um('PUT', URL_1);
+    t.http.expectNone(URL_1);
+    const leituras = t.http.match(URL_DE_HOJE).filter((leitura) => !leitura.cancelled);
+    leituras.at(-1)!.flush(comPrimeiro(false, 35));
+    expect(t.um('PUT', URL_1).request.body).toEqual({ feito: true, carga: 35 });
   });
 });
 

@@ -1,7 +1,8 @@
 import { Signal, inject } from '@angular/core';
-import { Observable, Subject, of, switchMap, take } from 'rxjs';
+import { Observable, Subject, catchError, of, switchMap, take } from 'rxjs';
 import { ExercicioNaTela } from './exercicios-na-tela';
 import { GravacaoDeExercicios } from './gravacao-de-exercicios';
+import { SessaoApi } from './sessao-api';
 
 /**
  * Quando as marcações de uma tela podem sair. O que ela mostra pode estar velho depois de uma
@@ -9,10 +10,11 @@ import { GravacaoDeExercicios } from './gravacao-de-exercicios';
  * Só na construção do estado do treino.
  */
 export class EnvioDeMarcacoes {
+  private readonly api = inject(SessaoApi);
   private readonly gravacao = inject(GravacaoDeExercicios);
   private readonly leituras = new Subject<boolean>();
-  /** As confirmadas à espera da leitura em curso. */
-  private readonly adiadas = new Map<number, number>();
+  /** As confirmadas à espera da leitura em curso, com a carga de quando o foram. */
+  private readonly adiadas = new Map<number, { sessao: number; carga: string }>();
   /** A tela voltou a ficar visível e ainda não leu. */
   private velho = false;
 
@@ -28,11 +30,13 @@ export class EnvioDeMarcacoes {
 
   leu(conseguiu: boolean): void {
     this.velho &&= !conseguiu;
-    for (const [posicao, sessao] of this.adiadas) {
-      if (conseguiu) {
-        this.gravacao.enviar(sessao, posicao);
-      } else {
+    for (const [posicao, { sessao, carga }] of this.adiadas) {
+      const atual = this.gravacao.pendente(sessao, posicao);
+      if (!conseguiu) {
         this.gravacao.naoEnviar(sessao, posicao);
+      } else if (!atual?.mudou.carga || atual.carga === carga) {
+        // Outra carga digitada depois: o usuário ainda está no campo e vai confirmar ao sair.
+        this.gravacao.enviar(sessao, posicao);
       }
     }
     this.adiadas.clear();
@@ -45,7 +49,10 @@ export class EnvioDeMarcacoes {
       this.ler();
     }
     if (this.lendo()) {
-      this.adiadas.set(posicao, sessao);
+      const { carga } = this.gravacao.pendente(sessao, posicao) ?? {};
+      if (carga !== undefined) {
+        this.adiadas.set(posicao, { sessao, carga });
+      }
     } else {
       this.gravacao.enviar(sessao, posicao);
     }
@@ -73,11 +80,20 @@ export class EnvioDeMarcacoes {
     );
   }
 
-  /** A tela saiu e a leitura morre com ela; o que esperava não pode ficar sem envio. */
+  /**
+   * A tela saiu e a leitura dela morre junto. Havendo o que espera por essa leitura, lê de novo por
+   * conta própria: não envia sem ler nem deixa de enviar o que foi pedido.
+   */
   sair(): void {
-    for (const [posicao, sessao] of this.adiadas) {
-      this.gravacao.enviar(sessao, posicao);
+    if (!this.adiadas.size && !this.leituras.observed) {
+      return;
     }
-    this.adiadas.clear();
+    this.api
+      .hoje()
+      .pipe(catchError(() => of(null)))
+      .subscribe((hoje) => {
+        hoje?.treinos.forEach(({ id, exercicios }) => this.gravacao.rebasear(id, exercicios));
+        this.leu(!!hoje);
+      });
   }
 }
