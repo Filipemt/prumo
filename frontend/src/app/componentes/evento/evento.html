@@ -3,6 +3,9 @@
   <span class="hora">{{ comeco() }}</span>
 }
 <span class="titulo">{{ evento().titulo }}</span>
+@if (forma() === 'barra' || forma() === 'linha') {
+  <span class="so-leitor">{{ quando() }}</span>
+}
 @if (forma() === 'bloco' || forma() === 'cartao') {
   <span class="detalhe">{{ horario() }}{{ evento().linkMeet ? ' · Google Meet' : '' }}</span>
 }
