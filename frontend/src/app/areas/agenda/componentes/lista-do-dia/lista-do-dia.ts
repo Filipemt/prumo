@@ -36,9 +36,14 @@ export class ListaDoDia {
     if (agora === null) {
       return -1;
     }
-    return this.lista().findIndex(
-      ({ diaInteiro, inicio }) => !diaInteiro && momento(inicio).minutos > agora,
-    );
+    return this.lista().findIndex(({ diaInteiro, inicio }) => {
+      if (diaInteiro) {
+        return false;
+      }
+      // Quem começou num dia anterior já passou, seja qual for a hora.
+      const comeco = momento(inicio);
+      return comeco.data === this.dia() && comeco.minutos > agora;
+    });
   });
   protected readonly textoDoAgora = computed(() => relogio(this.agora() ?? 0));
 }
