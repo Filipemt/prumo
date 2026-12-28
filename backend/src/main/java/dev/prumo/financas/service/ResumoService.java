@@ -1,5 +1,6 @@
 package dev.prumo.financas.service;
 
+import dev.prumo.comum.CamposInvalidosException;
 import dev.prumo.financas.model.GastoPorCategoria;
 import dev.prumo.financas.model.Resumo;
 import dev.prumo.financas.model.SomaPorTipo;

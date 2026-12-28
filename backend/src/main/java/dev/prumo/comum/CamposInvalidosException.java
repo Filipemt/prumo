@@ -1,4 +1,4 @@
-package dev.prumo.financas.service;
+package dev.prumo.comum;
 
 import java.util.Map;
 
