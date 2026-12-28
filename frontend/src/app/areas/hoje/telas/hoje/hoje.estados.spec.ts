@@ -4,8 +4,8 @@ import { Hoje } from './hoje';
 import { abrirHojeComAgenda } from '../../testes/agenda';
 
 /*
- * Os estados comuns aos painéis, exercitados num que ainda não busca dados: a carga e a falha são
- * simuladas escrevendo no estado. Os do painel Dinheiro estão em `painel-dinheiro.spec.ts`.
+ * Os estados comuns aos painéis, exercitados no do treino com a carga dele sem resposta: a carga e a
+ * falha são simuladas escrevendo no estado. Os do painel Dinheiro estão em `painel-dinheiro.spec.ts`.
  */
 async function abrirHoje() {
   const { app, conectar } = await abrirHojeComAgenda({

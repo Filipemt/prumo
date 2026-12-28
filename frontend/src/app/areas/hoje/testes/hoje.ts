@@ -16,6 +16,8 @@ export async function abrirHoje() {
   const pedido = await app.chamada(URL_DAS_TAREFAS);
   (await app.chamada(URL_DA_SITUACAO)).flush({ situacao: 'DESCONECTADA' });
   await app.assentar();
+  // O treino não é deste caso: sai da fila, sem resposta, e o painel dele fica carregando.
+  app.http.match((pedido) => pedido.url.startsWith('/api/treino/'));
 
   const painel = () => app.elemento('section.tarefas')!;
   const progresso = () => app.elemento('app-barra-de-progresso');

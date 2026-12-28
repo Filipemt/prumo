@@ -43,8 +43,9 @@ app-esqueleto.progresso {
   display: none;
 }
 
-/* O conteúdo do Dinheiro ocupa a altura do painel, com o link no pé, como no design. */
-.dinheiro {
+/* O conteúdo do Dinheiro e o do Treino ocupam a altura do painel, com a ação no pé. */
+.dinheiro,
+.treino {
   grid-template-rows: auto 1fr;
   align-content: stretch;
 }
