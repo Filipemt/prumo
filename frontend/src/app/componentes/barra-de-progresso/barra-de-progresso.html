@@ -1,0 +1,15 @@
+<p>
+  <span>{{ rotulo() }}</span>
+  <strong>{{ contagem() }}</strong>
+</p>
+<div
+  class="barra"
+  role="progressbar"
+  aria-valuemin="0"
+  [attr.aria-label]="rotulo()"
+  [attr.aria-valuemax]="total()"
+  [attr.aria-valuenow]="feitas()"
+  [attr.aria-valuetext]="contagem()"
+>
+  <span [style.width.%]="largura()"></span>
+</div>

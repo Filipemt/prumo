@@ -1,20 +1,38 @@
 <app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
-  <select
-    [id]="id"
-    [name]="nome()"
-    [attr.aria-invalid]="erro() ? 'true' : null"
-    [attr.aria-describedby]="idDoErro()"
-    [attr.data-foco-inicial]="focoInicial() || null"
-    (change)="escolher($event)"
-  >
-    @if (semEscolha(); as texto) {
-      <option value="" [selected]="!valor()">{{ texto }}</option>
-    }
-    @for (opcao of opcoes(); track opcao.valor) {
-      <option [value]="opcao.valor" [selected]="opcao.valor === valor()">
-        {{ opcao.rotulo }}
-      </option>
-    }
-  </select>
+  @if (tipo() === 'data') {
+    <div class="data">
+      <span aria-hidden="true">{{ dataMostrada() }}</span>
+      <input
+        #controle
+        type="date"
+        [id]="id"
+        [name]="nome()"
+        [attr.min]="primeiraData() || null"
+        [attr.aria-invalid]="erro() ? 'true' : null"
+        [attr.aria-describedby]="idDoErro()"
+        (change)="escolher($event)"
+        (input)="escolher($event)"
+        (click)="abrirSeletor($event)"
+      />
+    </div>
+  } @else {
+    <select
+      [id]="id"
+      [name]="nome()"
+      [attr.aria-invalid]="erro() ? 'true' : null"
+      [attr.aria-describedby]="idDoErro()"
+      [attr.data-foco-inicial]="focoInicial() || null"
+      (change)="escolher($event)"
+    >
+      @if (semEscolha(); as texto) {
+        <option value="" [selected]="!valor()">{{ texto }}</option>
+      }
+      @for (opcao of opcoes(); track opcao.valor) {
+        <option [value]="opcao.valor" [selected]="opcao.valor === valor()">
+          {{ opcao.rotulo }}
+        </option>
+      }
+    </select>
+  }
   <app-icone nome="chevron-baixo" />
 </app-moldura-do-campo>

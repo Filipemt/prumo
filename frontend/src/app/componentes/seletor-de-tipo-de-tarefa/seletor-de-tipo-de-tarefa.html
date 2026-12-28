@@ -1,0 +1,15 @@
+<fieldset>
+  <legend class="so-leitor">Tipo</legend>
+  @for (tipo of tipos; track tipo.valor) {
+    <label [class.ativo]="valor() === tipo.valor">
+      <input
+        type="radio"
+        [name]="nome"
+        [value]="tipo.valor"
+        [checked]="valor() === tipo.valor"
+        (change)="valor.set(tipo.valor)"
+      />
+      <span>{{ tipo.rotulo }}</span>
+    </label>
+  }
+</fieldset>
