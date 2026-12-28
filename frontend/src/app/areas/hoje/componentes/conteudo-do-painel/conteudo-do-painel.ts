@@ -24,6 +24,8 @@ export class ConteudoDoPainel {
   readonly estado = input.required<EstadoDoPainel>();
   /** Nome do painel, usado nas mensagens. */
   readonly titulo = input.required<string>();
+  /** O que o painel diz quando a área não tem nada a mostrar. */
+  readonly textoVazio = input('Nada por aqui');
 
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 

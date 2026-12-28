@@ -1,20 +1,39 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { BarraDeProgresso } from '@componentes/barra-de-progresso/barra-de-progresso';
+import { Botao } from '@componentes/botao/botao';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
+import { Esqueleto } from '@componentes/esqueleto/esqueleto';
 import { Painel } from '@componentes/painel/painel';
+import { ListaDeTarefas } from '@areas/tarefas/dados/lista-de-tarefas';
+import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
+import { AdicionarDeHoje } from '../../componentes/adicionar-de-hoje/adicionar-de-hoje';
 import {
   ConteudoDoPainel,
   EstadoDoPainel,
 } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { dataPorExtenso, saudacao } from './data-e-saudacao';
 import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheiro';
+import { PainelTarefas } from '../../componentes/painel-tarefas/painel-tarefas';
 import { PAINEIS, PainelNaTela } from '../../dados/paineis';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */
 @Component({
   selector: 'app-hoje',
-  imports: [CabecalhoDeTela, CabecalhoDoPainel, ConteudoDoPainel, Painel, PainelDinheiro],
+  imports: [
+    AdicionarDeHoje,
+    BarraDeProgresso,
+    Botao,
+    CabecalhoDeTela,
+    CabecalhoDoPainel,
+    ConteudoDoPainel,
+    Esqueleto,
+    Painel,
+    PainelDinheiro,
+    PainelTarefas,
+  ],
+  providers: [ListaDeTarefas],
   templateUrl: './hoje.html',
   styleUrl: './hoje.css',
 })
@@ -26,4 +45,28 @@ export class Hoje {
     ...painel,
     estado: signal<EstadoDoPainel>('em-breve'),
   }));
+
+  protected readonly lista = inject(ListaDeTarefas);
+  private readonly tarefas = computed(() => [...this.lista.diarias(), ...this.lista.avulsas()]);
+  /** A mesma contagem em "Feito hoje" e no painel, só de tarefas. */
+  protected readonly total = computed(() => this.tarefas().length);
+  protected readonly feitas = computed(
+    () => this.tarefas().filter((tarefa) => tarefa.concluida).length,
+  );
+
+  private readonly cabecalho = viewChild.required(CabecalhoDeTela);
+  private readonly adicionar = viewChild.required(AdicionarDeHoje);
+
+  constructor() {
+    this.lista.carregar();
+    inject(AcaoDeAdicionar).usar((origem) => this.abrirAdicionar(origem));
+  }
+
+  protected abrirAdicionar(origem: HTMLElement): void {
+    this.adicionar().abrir(origem);
+  }
+
+  protected focarTitulo(): void {
+    this.cabecalho().focarTitulo();
+  }
 }

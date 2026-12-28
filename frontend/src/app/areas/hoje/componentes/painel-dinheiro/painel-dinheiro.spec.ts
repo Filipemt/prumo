@@ -1,6 +1,9 @@
+import { TestBed } from '@angular/core/testing';
+import { LancamentosApi } from '@areas/financas/dados/lancamentos-api';
 import type { Resumo } from '@areas/financas/dados/resumo';
 import { Aplicacao } from '@testes/montar';
 import { RESUMO, SEM_GASTO_HOJE, URL_DO_RESUMO, gasto } from '@areas/financas/dados/testes/resumo';
+import { TAREFAS, URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
 
 const NAO_AUTORIZADO = { status: 401, statusText: 'Unauthorized' };
@@ -14,6 +17,8 @@ async function abrirHoje() {
   await app.comSessao();
   const painel = () => app.elemento('section.dinheiro')!;
   const pedido = await app.chamada(URL_DO_RESUMO);
+  // As tarefas não são deste painel: respondidas, só sobram as chamadas dele.
+  (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
   const responder = async (resumo: Resumo) => {
     pedido.flush(resumo);
     await app.assentar();
@@ -26,7 +31,12 @@ async function abrirHoje() {
     [...painel().querySelectorAll('li')].map((linha) => textoDe(linha).replace(/\s/g, ' '));
   const texto = () => textoDe(painel()).replace(/\s+/g, ' ');
   const repetir = () => painel().querySelector<HTMLButtonElement>('app-erro-compacto button')!;
-  return { app, painel, pedido, responder, falhar, linhas, texto, repetir };
+  /** O que o formulário do lançamento faz depois de gravar. */
+  const gravarLancamento = async () => {
+    TestBed.inject(LancamentosApi).atualizar();
+    await app.assentar();
+  };
+  return { app, painel, pedido, responder, falhar, linhas, texto, repetir, gravarLancamento };
 }
 
 describe('Hoje: painel Dinheiro', () => {
@@ -237,5 +247,53 @@ describe('Hoje: painel Dinheiro', () => {
 
     const guardado = JSON.stringify([localStorage, sessionStorage]);
     expect(guardado).not.toMatch(/Padaria|4280|38\.9/);
+  });
+
+  it('CA5: salvo um lançamento, o painel busca o resumo e mostra o novo saldo', async () => {
+    const { app, painel, responder, texto, gravarLancamento } = await abrirHoje();
+    await responder(RESUMO);
+
+    await gravarLancamento();
+    const novo = await app.chamada(URL_DO_RESUMO);
+
+    // Até a resposta chegar, o que estava na tela continua.
+    expect(texto()).toContain('R$ 38,90');
+    expect(painel().querySelector('app-esqueleto')).toBeNull();
+
+    novo.flush({ ...RESUMO, saldo: 100 });
+    await app.assentar();
+
+    expect(textoDe(painel().querySelector('app-valor-em-dinheiro'))).toBe('R$ 100 ,00');
+  });
+
+  it('CA5: se a releitura depois de salvar falhar, o valor antigo sai e vejo o erro', async () => {
+    const { app, painel, responder, texto, repetir, gravarLancamento } = await abrirHoje();
+    await responder(RESUMO);
+
+    await gravarLancamento();
+    (await app.chamada(URL_DO_RESUMO)).flush(null, INDISPONIVEL);
+    await app.assentar();
+
+    expect(painel().querySelector('[role=alert]')).not.toBeNull();
+    expect(texto()).not.toMatch(VALOR_OU_VAZIO);
+
+    repetir().click();
+    await app.assentar();
+    (await app.chamada(URL_DO_RESUMO)).flush(RESUMO);
+    await app.assentar();
+
+    expect(texto()).toContain('R$ 38,90');
+  });
+
+  it('CA5: salvo com a primeira consulta em curso, só a resposta da nova vale', async () => {
+    const { app, pedido, texto, gravarLancamento } = await abrirHoje();
+
+    await gravarLancamento();
+    const novo = await app.chamada(URL_DO_RESUMO);
+
+    expect(pedido.cancelled).toBe(true);
+    novo.flush(RESUMO);
+    await app.assentar();
+    expect(texto()).toContain('R$ 38,90');
   });
 });

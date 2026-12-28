@@ -71,14 +71,10 @@ test('CA6: em 1360 px a Agenda ocupa a esquerda e Tarefas fica sobre Treino e Di
   expect(agenda.y + agenda.height).toBeCloseTo(864, 0);
 });
 
-test('CA5: no celular, tocar em qualquer ponto do painel Tarefas leva a Tarefas', async ({
-  page,
-}) => {
+test('CA5: no celular, "Ver tarefas" no pé do painel leva a Tarefas', async ({ page }) => {
   await abrirHoje(page);
-  const caixa = (await painel(page, 'Tarefas').boundingBox())!;
 
-  // Perto do canto de baixo, longe do texto do link.
-  await page.mouse.click(caixa.x + 30, caixa.y + caixa.height - 8);
+  await page.getByRole('link', { name: 'Ver tarefas' }).click();
 
   await expect(page).toHaveURL(/\/tarefas$/);
 });

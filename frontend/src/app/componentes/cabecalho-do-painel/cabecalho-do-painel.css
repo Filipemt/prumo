@@ -23,7 +23,7 @@ button,
 }
 
 /* 44 px de toque sem mudar o desenho; posicionado para ficar acima do conteúdo vizinho. */
-:host(:not(.acesso-do-celular)) a,
+a,
 button {
   display: inline-flex;
   position: relative;
@@ -35,17 +35,4 @@ button {
 .texto {
   color: var(--cor-apoio);
   font-size: 12px;
-}
-
-/* O link cobre o painel inteiro, que é quem dá a posição de referência. */
-:host(.acesso-do-celular) a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-@media (width >= 900px) {
-  :host(.acesso-do-celular) a {
-    display: none;
-  }
 }

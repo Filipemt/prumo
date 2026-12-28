@@ -10,7 +10,6 @@ import { Link } from '../link/link';
 @Component({
   selector: 'app-cabecalho-do-painel',
   imports: [Icone, Link, RouterLink],
-  host: { '[class.acesso-do-celular]': 'acessoDoCelular()' },
   templateUrl: './cabecalho-do-painel.html',
   styleUrl: './cabecalho-do-painel.css',
 })
@@ -26,8 +25,6 @@ export class CabecalhoDoPainel {
   readonly rotuloDoLink = input<string>();
   /** Quando o texto da ação, sozinho, não diz sobre o quê ela é. */
   readonly nomeAcessivel = input<string>();
-  /** O link vale no painel inteiro e some no computador, onde o menu lateral já leva à área. */
-  readonly acessoDoCelular = input(false);
   /** A ação foi acionada; leva o botão, para o foco voltar a ele. */
   readonly acionar = output<HTMLElement>();
 }
