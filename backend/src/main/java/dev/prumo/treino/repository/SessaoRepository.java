@@ -1,5 +1,6 @@
 package dev.prumo.treino.repository;
 
+import dev.prumo.treino.model.Corte;
 import dev.prumo.treino.model.ExercicioDaFicha;
 import dev.prumo.treino.model.ExercicioDaSessao;
 import dev.prumo.treino.model.Sessao;
@@ -26,7 +27,7 @@ public class SessaoRepository {
   static final String ENCERRADA = "(s.fim is not null or s.dia < :hoje)";
 
   private static final String SESSOES =
-      "select id, ficha_id, ficha_nome, dia, inicio, fim from sessao_treino"
+      "select id, ficha_id, ficha_nome, dia, inicio, fim from sessao_treino s"
           + " where usuario_id = :dono ";
 
   private final JdbcClient jdbc;
@@ -89,6 +90,30 @@ public class SessaoRepository {
             .param("dono", dono)
             .param("dia", dia)
             .param("limite", LIMITE_DO_DIA));
+  }
+
+  /** Os encerrados anteriores ao corte, do mais recente para o mais antigo. */
+  public List<Sessao> encerradas(long dono, LocalDate hoje, Corte corte, int limite) {
+    return comExercicios(
+        dono,
+        jdbc.sql(
+                SESSOES
+                    + "and "
+                    + ENCERRADA
+                    + " and (inicio, id) < (:inicio, :sessao)"
+                    + " order by inicio desc, id desc limit :limite")
+            .param("dono", dono)
+            .param("hoje", hoje)
+            .param("inicio", Timestamp.from(corte.inicio()))
+            .param("sessao", corte.sessao())
+            .param("limite", limite));
+  }
+
+  public Optional<Instant> inicioDe(long dono, long id) {
+    return jdbc.sql("select inicio from sessao_treino where usuario_id = ? and id = ?")
+        .params(dono, id)
+        .query((row, n) -> row.getTimestamp("inicio").toInstant())
+        .optional();
   }
 
   /** Devolve falso quando o treino não tem a posição. */
