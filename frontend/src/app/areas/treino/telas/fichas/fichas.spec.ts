@@ -148,4 +148,21 @@ describe('Fichas: semana e lista', () => {
     expect(t.texto()).toContain('Ficha não encontrada.');
     expect(t.opcao('Treino B')).toBeUndefined();
   });
+
+  it('CA2: com o dia sendo gravado, Esc não fecha e outro toque não envia', async () => {
+    const t = await abrir();
+    await t.carregar();
+    await t.acionar(t.dia('Terça'));
+    await t.acionar(t.opcao('Treino B'));
+
+    await t.teclar(t.um('dialog'), 'Escape');
+    await t.acionar(t.opcao('Treino A'));
+
+    expect(t.app.tela.querySelector('dialog')).not.toBeNull();
+    const pedido = t.app.http.expectOne(`${URL_DA_SEMANA}/TERCA`);
+    expect(pedido.request.body).toEqual({ fichaId: 2 });
+    pedido.flush(semana({ TERCA: 2 }));
+    await t.app.assentar();
+    expect(textoDe(t.dia('Terça'))).toContain('Treino B');
+  });
 });

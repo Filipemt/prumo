@@ -1,44 +1,12 @@
 import { textoDe } from '@testes/texto';
-import {
-  FICHAS,
-  SEMANA,
-  URL_DAS_FICHAS,
-  URL_DA_SEMANA,
-  URL_DOS_EXERCICIOS,
-} from '../../dados/testes/treino';
-import { abrirTreino } from '../../testes/tela';
-
-const URL_A = `${URL_DAS_FICHAS}/1`;
-
-async function abrir(url = '/treino/fichas/1') {
-  const t = await abrirTreino(url);
-  const linhas = () => [...t.app.tela.querySelectorAll<HTMLElement>('li')];
-  const nomes = () =>
-    linhas().map((li) => li.querySelector('input')?.value ?? textoDe(li.querySelector('.nome')));
-  const campo = (nome: string) => t.um<HTMLInputElement>(`input[name="${nome}"]`);
-  const daLinha = (rotulo: string) => t.um<HTMLInputElement>(`li.aberta input[name^="${rotulo}-"]`);
-  const editar = (nome: string) => t.acionar(t.um(`[aria-label="Editar “${nome}”"]`));
-  const salvar = () => t.acionar(t.botao('Salvar'));
-  const carregar = async () => {
-    await t.responder(URL_A, FICHAS[0]);
-    await t.responder(URL_DA_SEMANA, SEMANA);
-  };
-  /** Responde a busca de sugestões feita pelo último texto digitado. */
-  const sugerir = async (nomesAchados: string[]) => {
-    const pedido = await t.app.chamada((r) => r.url === URL_DOS_EXERCICIOS);
-    pedido.flush({ exercicios: nomesAchados.map((nome, id) => ({ id, nome })) });
-    await t.app.assentar();
-    return pedido;
-  };
-  const opcoes = () => [...t.app.tela.querySelectorAll<HTMLElement>('[role="option"]')];
-  return { ...t, linhas, nomes, campo, daLinha, editar, salvar, carregar, sugerir, opcoes };
-}
+import { FICHAS, SEMANA, URL_DAS_FICHAS, URL_DA_SEMANA } from '../../dados/testes/treino';
+import { URL_A, abrirFicha } from '../../testes/ficha';
 
 const ORIGINAL = ['Supino reto', 'Crucifixo', 'Mergulho no banco'];
 
 describe('Ficha: edição', () => {
   it('CA3: nada é gravado antes de "Salvar", que manda a ficha inteira', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
 
     await t.digitar(t.campo('nome'), '  Treino A+  ');
@@ -88,7 +56,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA3: ficha nova é criada com POST', async () => {
-    const t = await abrir('/treino/fichas/nova');
+    const t = await abrirFicha('/treino/fichas/nova');
 
     await t.digitar(t.campo('nome'), 'Treino C');
     await t.salvar();
@@ -100,7 +68,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA3: "Cancelar" descarta', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
     await t.digitar(t.campo('nome'), 'Outro nome');
 
@@ -111,7 +79,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA3: campos inválidos não são enviados; cada um diz o que falta e a linha abre', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
     await t.editar('Crucifixo');
     await t.digitar(t.daLinha('series'), '0');
@@ -128,7 +96,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA4: as setas na alça mudam a ordem, que vai no "Salvar"', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
 
     await t.teclar(t.linhas()[0].querySelector<HTMLElement>('.alca')!, 'ArrowDown');
@@ -141,7 +109,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA4: na primeira linha, a seta para cima não muda nada', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
 
     await t.teclar(t.linhas()[0].querySelector<HTMLElement>('.alca')!, 'ArrowUp');
@@ -149,94 +117,8 @@ describe('Ficha: edição', () => {
     expect(t.nomes()).toEqual(ORIGINAL);
   });
 
-  it('CA5: sugere os cadastrados; Enter escolhe o ativo sem salvar a ficha', async () => {
-    const t = await abrir();
-    await t.carregar();
-    await t.acionar(t.botao('Adicionar exercício'));
-    const nome = t.daLinha('exercicio');
-
-    await t.digitar(nome, 'Sup');
-    expect(t.opcoes()).toHaveLength(0);
-    const pedido = await t.sugerir(['Supino reto', 'Supino inclinado']);
-    expect(pedido.request.params.get('trecho')).toBe('Sup');
-    expect(t.opcoes().map(textoDe)).toEqual(['Supino reto', 'Supino inclinado', 'Criar “Sup”']);
-
-    await t.teclar(nome, 'ArrowDown');
-    const enter = await t.teclar(nome, 'Enter');
-
-    expect(nome.value).toBe('Supino inclinado');
-    expect(enter.defaultPrevented).toBe(true);
-    expect(t.opcoes()).toHaveLength(0);
-  });
-
-  it('CA5: "Criar" mantém o digitado; nome igual a um cadastrado não oferece criar', async () => {
-    const t = await abrir();
-    await t.carregar();
-    await t.acionar(t.botao('Adicionar exercício'));
-    const nome = t.daLinha('exercicio');
-
-    await t.digitar(nome, 'Rosca');
-    await t.sugerir([]);
-    await t.acionar(t.opcoes()[0]);
-    expect(nome.value).toBe('Rosca');
-    expect(t.opcoes()).toHaveLength(0);
-
-    await t.digitar(nome, 'supino reto');
-    await t.sugerir(['Supino reto']);
-    expect(t.opcoes().map(textoDe)).toEqual(['Supino reto']);
-  });
-
-  it('CA5: se a busca falha, avisa e deixa criar o digitado', async () => {
-    const t = await abrir();
-    await t.carregar();
-    await t.acionar(t.botao('Adicionar exercício'));
-
-    await t.digitar(t.daLinha('exercicio'), 'Rosca');
-    (await t.app.chamada((r) => r.url === URL_DOS_EXERCICIOS)).flush(null, {
-      status: 500,
-      statusText: 'Falha',
-    });
-    await t.app.assentar();
-
-    expect(t.texto()).toContain('Não foi possível buscar as sugestões.');
-    expect(t.opcoes().map(textoDe)).toEqual(['Criar “Rosca”']);
-  });
-
-  it('CA6: excluir pede confirmação, diz os dias afetados e "Voltar" não apaga', async () => {
-    const t = await abrir();
-    await t.carregar();
-
-    await t.acionar(t.botao('Excluir ficha'));
-    expect(t.texto()).toContain(
-      'Treino A é apagado, e segunda e domingo ficam como descanso. O histórico de treinos não muda.',
-    );
-    await t.acionar(t.botao('Voltar'));
-    expect(t.app.tela.querySelector('dialog')).toBeNull();
-    t.app.http.expectNone(URL_A);
-
-    await t.acionar(t.botao('Excluir ficha'));
-    await t.acionar(t.botao('Excluir'));
-    const pedido = t.app.http.expectOne(URL_A);
-    expect(pedido.request.method).toBe('DELETE');
-    pedido.flush(null, { status: 204, statusText: 'No Content' });
-    await t.app.assentar();
-    expect(t.app.router.url).toBe('/treino/fichas');
-  });
-
-  it('CA6: se excluir falha, a confirmação fica e avisa', async () => {
-    const t = await abrir();
-    await t.carregar();
-
-    await t.acionar(t.botao('Excluir ficha'));
-    await t.acionar(t.botao('Excluir'));
-    await t.falhar(URL_A);
-
-    expect(t.texto()).toContain('Não foi possível excluir a ficha');
-    expect(t.app.router.url).toBe('/treino/fichas/1');
-  });
-
   it('CA7: carregando e erro não mostram a ficha vazia; "Tentar de novo" relê', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     const semDados = () => {
       for (const texto of ['Nenhum', 'Sem dia', 'Salvar']) {
         expect(t.texto()).not.toContain(texto);
@@ -256,7 +138,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA7: ficha que não existe diz isso, sem "Tentar de novo"', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.falhar(URL_A, 404);
 
     expect(t.texto()).toContain('Ficha não encontrada');
@@ -264,7 +146,7 @@ describe('Ficha: edição', () => {
   });
 
   it('CA7: falha ao salvar não perde o digitado e permite repetir', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
     await t.digitar(t.campo('nome'), 'Meu nome novo');
 
@@ -275,12 +157,13 @@ describe('Ficha: edição', () => {
 
     expect(t.texto()).toContain('Não foi possível salvar a ficha');
     expect(t.campo('nome').value).toBe('Meu nome novo');
+    expect(t.texto()).not.toContain('confira em Fichas');
     await t.salvar();
     t.app.http.expectOne(URL_A);
   });
 
   it('CA7: criação sem resposta manda conferir antes de repetir', async () => {
-    const t = await abrir('/treino/fichas/nova');
+    const t = await abrirFicha('/treino/fichas/nova');
     await t.digitar(t.campo('nome'), 'Treino C');
 
     await t.salvar();
@@ -290,7 +173,7 @@ describe('Ficha: edição', () => {
   });
 
   it('a recusa da API aparece no campo da linha enviada naquela posição', async () => {
-    const t = await abrir();
+    const t = await abrirFicha();
     await t.carregar();
 
     await t.salvar();
@@ -301,5 +184,33 @@ describe('Ficha: edição', () => {
 
     expect(textoDe(t.um('li.aberta'))).toContain('Use 1 ou mais.');
     expect(t.daLinha('exercicio').value).toBe('Crucifixo');
+  });
+
+  it('com o "Salvar" em curso, "Cancelar" e voltar não saem da tela', async () => {
+    const t = await abrirFicha();
+    await t.carregar();
+    await t.salvar();
+
+    await t.acionar(t.botao('Cancelar'));
+    await t.acionar(t.um('[aria-label="Voltar a Fichas"]'));
+
+    expect(t.app.router.url).toBe('/treino/fichas/1');
+    expect(t.botao('Cancelar').getAttribute('aria-disabled')).toBe('true');
+    await t.falhar(URL_A);
+    await t.acionar(t.botao('Cancelar'));
+    expect(t.app.router.url).toBe('/treino/fichas');
+  });
+
+  it('com 100 exercícios, o limite da API, não dá para adicionar outro', async () => {
+    const t = await abrirFicha();
+    const exercicios = Array.from({ length: 99 }, () => FICHAS[0].exercicios[0]);
+    await t.responder(URL_A, { ...FICHAS[0], exercicios });
+    await t.responder(URL_DA_SEMANA, SEMANA);
+
+    await t.acionar(t.botao('Adicionar exercício'));
+
+    expect(t.linhas()).toHaveLength(100);
+    expect(t.botao('Adicionar exercício')).toBeUndefined();
+    expect(t.texto()).toContain('A ficha chegou ao limite de 100 exercícios.');
   });
 });

@@ -147,7 +147,15 @@ for (const largura of [320, 390, 900, 1100, 1360]) {
       await abrirTreino(page, {
         tela: { width: largura, height: 844 },
         fichas: FICHAS_LONGAS,
-        semana: semana({ SEGUNDA: 1, TERCA: 2, QUARTA: 1, QUINTA: 1, SEXTA: 1, DOMINGO: 2 }),
+        semana: semana({
+          SEGUNDA: 1,
+          TERCA: 2,
+          QUARTA: 1,
+          QUINTA: 1,
+          SEXTA: 1,
+          SABADO: 1,
+          DOMINGO: 1,
+        }),
       });
       await expect(page.locator('app-item-de-ficha')).toHaveCount(2);
       await semRolagemLateral(page);
@@ -189,4 +197,13 @@ test('CA5: no celular, a lista de sugestões não fica atrás da barra inferior'
       return lista.y + lista.height <= barra.y;
     })
     .toBe(true);
+});
+
+test('no computador, "Cancelar" e "Salvar" ficam a 24 px, como no board', async ({ page }) => {
+  await abrirTreino(page, { tela: COMPUTADOR, url: '/treino/fichas/1' });
+
+  const cancelar = (await page.getByRole('link', { name: 'Cancelar' }).boundingBox())!;
+  const salvar = (await page.getByRole('button', { name: 'Salvar' }).boundingBox())!;
+
+  expect(salvar.x - (cancelar.x + cancelar.width)).toBeCloseTo(24, 0);
 });
