@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { dataPorExtenso } from '@areas/hoje/telas/hoje/data-e-saudacao';
+import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { Link } from '@componentes/link/link';
 import { RELOGIO } from '@nucleo/formato/relogio';

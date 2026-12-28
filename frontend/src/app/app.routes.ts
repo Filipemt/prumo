@@ -7,7 +7,6 @@ const paginaProvisoria = () =>
 const hoje = () => import('@areas/hoje/telas/hoje/hoje').then((m) => m.Hoje);
 const financas = () => import('@areas/financas/telas/financas/financas').then((m) => m.Financas);
 
-/** Áreas já construídas; as outras mostram a página provisória. */
 const treino = () => import('@areas/treino/telas/treino/treino').then((m) => m.Treino);
 const editarFicha = () =>
   import('@areas/treino/telas/editar-ficha/editar-ficha').then((m) => m.EditarFicha);
@@ -17,6 +16,7 @@ const agenda = () => import('@areas/agenda/telas/agenda/agenda').then((m) => m.A
 
 type Tela = typeof hoje | typeof financas | typeof tarefas | typeof agenda | typeof treino;
 
+/** Áreas já construídas; as outras mostram a página provisória. */
 const TELAS: Record<string, Tela> = {
   [AREAS.hoje.caminho]: hoje,
   [AREAS.financas.caminho]: financas,

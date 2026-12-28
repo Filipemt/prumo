@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { Arrastar } from '@areas/tarefas/componentes/secao-de-tarefas/arrastar';
 import { Alerta, Aviso } from '@componentes/alerta/alerta';
 import { Botao } from '@componentes/botao/botao';
 import { BotaoIcone } from '@componentes/botao-icone/botao-icone';
@@ -30,6 +29,7 @@ import { LinhaDeExercicioDaFicha } from '@componentes/linha-de-exercicio-da-fich
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
 import { VazioCompacto } from '@componentes/vazio-compacto/vazio-compacto';
+import { Arrastar } from '@nucleo/arraste/arrastar';
 import { falhaDeGravacao, semCerteza } from '@nucleo/envio/falha-de-gravacao';
 import { TELA_LARGA } from '@nucleo/tela-larga/tela-larga';
 import { forkJoin } from 'rxjs';

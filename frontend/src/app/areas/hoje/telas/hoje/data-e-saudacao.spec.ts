@@ -1,4 +1,5 @@
-import { dataPorExtenso, saudacao } from './data-e-saudacao';
+import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
+import { saudacao } from './data-e-saudacao';
 
 /** Instante dado no relógio de São Paulo (UTC−3, sem horário de verão). */
 const emSaoPaulo = (horario: string) => new Date(`${horario}-03:00`);
