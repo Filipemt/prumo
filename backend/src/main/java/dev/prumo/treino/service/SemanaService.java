@@ -28,7 +28,7 @@ public class SemanaService {
   @Transactional
   public List<FichaDoDia> escolher(long dono, DiaDaSemana dia, long ficha) {
     fichas.travarDono(dono);
-    if (fichas.buscar(dono, ficha).isEmpty()) {
+    if (!fichas.existe(dono, ficha)) {
       throw new FichaNaoEncontradaException();
     }
     semana.escolher(dono, dia, ficha);
