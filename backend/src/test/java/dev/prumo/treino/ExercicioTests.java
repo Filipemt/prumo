@@ -43,6 +43,16 @@ class ExercicioTests extends TesteDeTreino {
   }
 
   @Test
+  @DisplayName("CA4: o mesmo nome com o acento composto ou separado é o mesmo exercício")
+  void formasUnicode() {
+    long primeira = criar("Treino A", exercicio("Eleva\u00e7\u00e3o"));
+    long segunda = criar("Treino B", exercicio("ELEVAC\u0327A\u0303O"));
+
+    assertThat(idDoExercicio(segunda)).isEqualTo(idDoExercicio(primeira));
+    assertThat(sugestoes("?trecho=c%CC%A7a%CC%83")).containsExactly("Eleva\u00e7\u00e3o");
+  }
+
+  @Test
   @DisplayName("CA4: nomes diferentes são exercícios diferentes")
   void exerciciosDiferentes() {
     long primeira = criar("Treino A", exercicio("Supino reto"));

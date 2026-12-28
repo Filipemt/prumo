@@ -1,5 +1,6 @@
 package dev.prumo.treino.service;
 
+import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Map;
 
@@ -31,9 +32,9 @@ final class TextoDeTreino {
     return Character.isSpaceChar(c) || (c >= '\t' && c <= '\r') || c == '\u0085';
   }
 
-  /** O que identifica um nome, sem diferenciar maiúsculas nem pontas. */
+  /** O que identifica um nome, sem diferenciar maiúsculas, pontas nem a forma do acento. */
   static String chave(String nome) {
-    return limpar(nome).toLowerCase(Locale.ROOT);
+    return Normalizer.normalize(limpar(nome).toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
   }
 
   static String obrigatorio(String texto, String campo, Map<String, String> erros) {
