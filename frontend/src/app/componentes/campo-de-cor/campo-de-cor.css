@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  /* Cobre também a borda da "Caixa", para o alvo ter 44 px. */
+  min-height: var(--alvo-toque);
+  margin-block: -1px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  font-size: 14px;
+  text-align: left;
+}
+
+.amostra {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+}
+
+app-icone {
+  flex: none;
+  color: var(--cor-apoio);
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 4px;
+  padding: 8px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-botao);
+  background: var(--cor-superficie);
+}

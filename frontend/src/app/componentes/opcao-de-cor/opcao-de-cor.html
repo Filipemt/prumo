@@ -1,0 +1,11 @@
+<label>
+  <input
+    type="radio"
+    [name]="grupo()"
+    [value]="valor()"
+    [checked]="escolhida()"
+    (change)="escolher.emit(valor())"
+  />
+  <span class="amostra" aria-hidden="true" [style.--cor]="cor()"></span>
+  <span class="nome">{{ nome() }}</span>
+</label>

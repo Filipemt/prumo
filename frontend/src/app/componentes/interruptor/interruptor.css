@@ -1,0 +1,17 @@
+:host {
+  appearance: none;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 10px 10px, var(--cor-apoio) 0 7px, transparent 7.5px),
+    var(--cor-esqueleto);
+  cursor: pointer;
+}
+
+:host(:checked) {
+  background:
+    radial-gradient(circle at 26px 10px, var(--cor-sobre-destaque) 0 7px, transparent 7.5px),
+    var(--cor-destaque);
+}

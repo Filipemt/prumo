@@ -1,0 +1,38 @@
+<app-moldura-do-campo [rotulo]="rotulo()" [para]="id" [erro]="erro()">
+  <button
+    #botao
+    type="button"
+    name="cor"
+    [id]="id"
+    [attr.aria-expanded]="aberto()"
+    [attr.aria-controls]="aberto() ? id + '-opcoes' : null"
+    [attr.aria-label]="rotulo() + ': ' + atual().nome"
+    (click)="alternar()"
+  >
+    <span class="amostra" aria-hidden="true" [style.background]="atual().cor"></span>
+    <span class="nome">{{ atual().nome }}</span>
+    <app-icone nome="chevron-baixo" />
+  </button>
+</app-moldura-do-campo>
+@if (aberto()) {
+  <div
+    class="opcoes"
+    role="radiogroup"
+    tabindex="-1"
+    [id]="id + '-opcoes'"
+    [attr.aria-label]="rotulo()"
+    (click)="clicar($event)"
+    (keydown)="teclar($event)"
+  >
+    @for (opcao of opcoes(); track opcao.valor) {
+      <app-opcao-de-cor
+        [grupo]="id"
+        [valor]="opcao.valor"
+        [nome]="opcao.nome"
+        [cor]="opcao.cor"
+        [escolhida]="opcao.valor === atual().valor"
+        (escolher)="valor.set($event)"
+      />
+    }
+  </div>
+}

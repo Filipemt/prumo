@@ -8,6 +8,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { BotaoIcone } from '../botao-icone/botao-icone';
 
 const FOCAVEIS = 'button, input, select, textarea, a[href]';
 
@@ -17,6 +18,7 @@ const FOCAVEIS = 'button, input, select, textarea, a[href]';
  */
 @Component({
   selector: 'app-folha-inferior',
+  imports: [BotaoIcone],
   templateUrl: './folha-inferior.html',
   styleUrl: './folha-inferior.css',
   host: { '(keydown)': 'teclar($event)' },
@@ -24,6 +26,12 @@ const FOCAVEIS = 'button, input, select, textarea, a[href]';
 export class FolhaInferior {
   readonly titulo = input.required<string>();
   readonly texto = input('');
+  /** A barra colorida ao lado do título. */
+  readonly cor = input<string | null>(null);
+  /** Mostra o "Fechar" no alto da folha. */
+  readonly fechavel = input(false);
+  /** O diálogo mais largo dos formulários no computador. */
+  readonly larga = input(false);
   /** Esc, ou o gesto de voltar do sistema. */
   readonly fechar = output();
 

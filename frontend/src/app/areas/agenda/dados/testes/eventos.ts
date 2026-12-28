@@ -14,6 +14,7 @@ export function evento(campos: Partial<Evento> & Pick<Evento, 'id' | 'titulo'>):
     descricao: null,
     linkMeet: null,
     repetido: false,
+    repeticao: 'NAO_REPETE',
     somenteLeitura: false,
     ...campos,
   };

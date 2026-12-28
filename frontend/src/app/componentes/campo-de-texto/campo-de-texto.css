@@ -26,3 +26,7 @@ textarea {
   overflow: hidden;
   resize: none;
 }
+
+::placeholder {
+  color: var(--cor-fraca);
+}

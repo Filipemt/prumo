@@ -1,13 +1,15 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, ElementRef, computed, inject, input } from '@angular/core';
 import { corDoEvento } from '@areas/agenda/dados/cores';
 import type { Evento as DadosDoEvento } from '@areas/agenda/dados/evento';
+import { EventoAberto } from '@areas/agenda/dados/evento-aberto';
 import { momento, relogio } from '@areas/agenda/dados/momento';
 import { diasDoEvento, faixaDeHorario } from '@areas/agenda/dados/organizar';
 import { nomeDoDia } from '@areas/agenda/dados/periodo';
 
 /**
  * Componente do evento na Agenda. A "Forma" segue o lugar: `bloco` na grade de horas, `barra` na
- * faixa de dia todo, `linha` no mês do computador e `cartao` na lista do mês no celular.
+ * faixa de dia todo, `linha` no mês do computador e `cartao` na lista do mês no celular. Na Agenda,
+ * é um botão que abre o detalhe.
  */
 @Component({
   selector: 'app-evento',
@@ -15,6 +17,11 @@ import { nomeDoDia } from '@areas/agenda/dados/periodo';
     '[class]': 'forma()',
     '[class.curto]': 'curto()',
     '[style.--cor-do-evento]': 'cor()',
+    role: 'button',
+    tabindex: '0',
+    '(click)': 'abrir()',
+    '(keydown.enter)': 'teclar($event)',
+    '(keydown.space)': 'teclar($event)',
   },
   templateUrl: './evento.html',
   styleUrl: './evento.css',
@@ -26,6 +33,19 @@ export class Evento {
   readonly curto = input(false);
   /** Na forma `linha`, o dia da célula. */
   readonly dia = input<string>();
+
+  private readonly folha = inject(EventoAberto, { optional: true });
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected abrir(): void {
+    this.folha?.ver(this.evento(), this.elemento.nativeElement);
+  }
+
+  protected teclar(evento: Event): void {
+    // Sem isto a barra de espaço rola a página.
+    evento.preventDefault();
+    this.abrir();
+  }
 
   /** O Google aceita evento sem título, que a API entrega vazio. */
   protected readonly titulo = computed(() => this.evento().titulo.trim() || '(Sem título)');
