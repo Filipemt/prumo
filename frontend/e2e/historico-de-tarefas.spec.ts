@@ -74,6 +74,18 @@ for (const largura of [320, 390, 900, 1360]) {
       expect(voltar!.width).toBeGreaterThanOrEqual(44);
     }
 
+    // No celular, o link também não pode cruzar o botão da conta.
+    if (largura < 900) {
+      const conta = (await page.locator('.conta-no-topo button').boundingBox())!;
+      const link = (await historico.boundingBox())!;
+      const cruza =
+        link.x < conta.x + conta.width &&
+        link.x + link.width > conta.x &&
+        link.y < conta.y + conta.height &&
+        link.y + link.height > conta.y;
+      expect(cruza).toBe(false);
+    }
+
     await historico.click();
     await expect(page).toHaveURL('/tarefas/historico');
   });
