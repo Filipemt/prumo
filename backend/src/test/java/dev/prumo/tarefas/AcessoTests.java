@@ -76,10 +76,26 @@ class AcessoTests extends TesteDeTarefas {
   @DisplayName("Pedidos aceitos e recusados não escrevem o título no log")
   void logSemTitulo(CapturedOutput log) {
     long id = avulsa("marca-ficticia-um", null);
-    editar(dona, id, "marca-ficticia-dois", ONTEM);
-    dona.post(TAREFAS, corpo("DIARIA", "marca-ficticia-tres" + "a".repeat(200), null));
-    marcar(dona, id, ONTEM);
+    long outra = avulsa("marca-ficticia-dois", null);
+
+    assertStatus(editar(dona, id, "marca-ficticia-tres", null), 200);
+    assertStatus(marcar(dona, id, HOJE), 200);
+    assertStatus(desmarcar(dona, id, HOJE), 200);
+    assertStatus(reordenar(dona, "AVULSA", outra, id), 200);
+    assertThat(doDia(dona).get("avulsas")).hasSize(2);
+    assertStatus(remover(dona, id), 204);
+
+    assertStatus(editar(dona, outra, "marca-ficticia-quatro", ONTEM), 400);
+    assertStatus(
+        dona.post(TAREFAS, corpo("DIARIA", "marca-ficticia-" + "a".repeat(200), null)), 400);
+    assertStatus(marcar(dona, outra, ONTEM), 409);
+    assertStatus(reordenar(dona, "DIARIA", outra), 409);
+    assertStatus(editar(dona, id, "marca-ficticia-cinco", null), 404);
 
     assertThat(log).doesNotContain("marca-ficticia");
+  }
+
+  private static void assertStatus(HttpResponse<String> resposta, int status) {
+    assertThat(resposta.statusCode()).as(resposta.body()).isEqualTo(status);
   }
 }

@@ -29,6 +29,19 @@ class ConclusaoTests extends TesteDeTarefas {
   }
 
   @Test
+  @DisplayName("CA7: desmarcar hoje não apaga as conclusões dos outros dias")
+  void desmarcarPreservaOsOutrosDias() {
+    long id = diaria("Alongar");
+    marcar(dona, id, HOJE);
+    irPara(AMANHA);
+    marcar(dona, id, AMANHA);
+
+    assertThat(desmarcar(dona, id, AMANHA).statusCode()).isEqualTo(200);
+
+    assertThat(conclusoes(id)).containsExactly("2026-12-22 Alongar");
+  }
+
+  @Test
   @DisplayName("CA7: marcar ou desmarcar de novo devolve o mesmo resultado")
   void repetir() {
     long id = avulsa("Uma vez", null);
