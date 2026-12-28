@@ -48,7 +48,15 @@ abstract class TesteDeTreino {
 
   @BeforeEach
   void comecaDoZero() {
-    Stream.of("plano_semana", "ficha_exercicio", "ficha", "exercicio", "spring_session", "usuario")
+    Stream.of(
+            "sessao_exercicio",
+            "sessao_treino",
+            "plano_semana",
+            "ficha_exercicio",
+            "ficha",
+            "exercicio",
+            "spring_session",
+            "usuario")
         .forEach(tabela -> jdbc.sql("delete from " + tabela).update());
     dona = entrar("dona@example.com");
   }

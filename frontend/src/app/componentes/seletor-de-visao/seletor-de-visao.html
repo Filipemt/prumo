@@ -1,0 +1,15 @@
+<fieldset>
+  <legend class="so-leitor">Visão</legend>
+  @for (visao of visoes; track visao.valor) {
+    <label [class.ativo]="valor() === visao.valor">
+      <input
+        type="radio"
+        [name]="nome"
+        [value]="visao.valor"
+        [checked]="valor() === visao.valor"
+        (change)="valor.set(visao.valor)"
+      />
+      <span>{{ visao.rotulo }}</span>
+    </label>
+  }
+</fieldset>

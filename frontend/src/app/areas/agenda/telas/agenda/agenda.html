@@ -1,0 +1,106 @@
+<div class="topo">
+  <app-cabecalho-de-tela [rotulo]="rotulo()" [titulo]="titulo()">
+    @if (agenda.conectada()) {
+      <app-troca-de-mes
+        [rotulo]="troca().grupo"
+        [rotuloAnterior]="troca().anterior"
+        [rotuloProximo]="troca().proximo"
+        [podeVoltar]="true"
+        [podeAvancar]="true"
+        (anterior)="trocar(-1)"
+        (proximo)="trocar(1)"
+      />
+    }
+  </app-cabecalho-de-tela>
+  @if (agenda.conectada()) {
+    <div class="controles">
+      @if (computador()) {
+        <button appBotao type="button" variante="contorno" (click)="ir(visao(), hoje())">
+          Hoje
+        </button>
+      }
+      <app-seletor-de-visao [valor]="visao()" (valorChange)="ir($event, dia())" />
+    </div>
+  }
+</div>
+<p class="so-leitor" role="status">{{ anuncio() }}</p>
+@if (aviso(); as aviso) {
+  <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+}
+@switch (agenda.estado()) {
+  @case ('desconectada') {
+    <app-conectar-agenda [reconectar]="false" />
+  }
+  @case ('reconectar') {
+    <app-conectar-agenda [reconectar]="true" />
+  }
+  @case ('erro') {
+    <app-estado-de-erro
+      titulo="Não foi possível carregar sua agenda"
+      texto="Verifique a conexão e tente de novo."
+    >
+      <button appBotao type="button" icone="tentar-de-novo" (click)="agenda.tentarDeNovo()">
+        Tentar de novo
+      </button>
+    </app-estado-de-erro>
+  }
+  @case ('carregando') {
+    <app-carregando-agenda class="bloco" />
+  }
+  @default {
+    @if (visao() === 'mes' && !computador()) {
+      <div class="bloco" appPainel>
+        @if (vazio(); as texto) {
+          <app-vazio-compacto [texto]="texto" />
+        }
+        <app-mes-compacto
+          [dias]="dias()"
+          [eventos]="agenda.eventos()"
+          [hoje]="hoje()"
+          [mes]="mes()"
+          [escolhido]="dia()"
+          (escolher)="ir('mes', $event)"
+        />
+      </div>
+      <app-lista-do-dia
+        class="bloco"
+        [dia]="dia()"
+        [eventos]="agenda.eventos()"
+        [agora]="dia() === hoje() ? agora() : null"
+      />
+    } @else {
+      <div class="bloco" appPainel tamanho="da-tela">
+        @if (vazio(); as texto) {
+          <app-vazio-compacto [texto]="texto" />
+        }
+        @if (visao() === 'mes') {
+          <app-mes-em-grade
+            [dias]="dias()"
+            [eventos]="agenda.eventos()"
+            [hoje]="hoje()"
+            [mes]="mes()"
+            (abrirDia)="ir('dia', $event)"
+          />
+        } @else {
+          <div>
+            @if (visao() === 'dia') {
+              <app-faixa-da-semana
+                [dias]="dias()"
+                [eventos]="agenda.eventos()"
+                [escolhido]="dia()"
+                (escolher)="ir('dia', $event)"
+              />
+            }
+            <app-grade-de-horas
+              [dias]="visao() === 'dia' ? [dia()] : dias()"
+              [eventos]="agenda.eventos()"
+              [hoje]="hoje()"
+              [agora]="agora()"
+              (abrirDia)="ir('dia', $event)"
+            />
+          </div>
+        }
+      </div>
+    }
+  }
+}

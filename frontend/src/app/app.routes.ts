@@ -13,10 +13,15 @@ const editarFicha = () =>
   import('@areas/treino/telas/editar-ficha/editar-ficha').then((m) => m.EditarFicha);
 const tarefas = () => import('@areas/tarefas/telas/tarefas/tarefas').then((m) => m.Tarefas);
 
-const TELAS: Record<string, typeof hoje | typeof financas | typeof tarefas | typeof treino> = {
+const agenda = () => import('@areas/agenda/telas/agenda/agenda').then((m) => m.Agenda);
+
+type Tela = typeof hoje | typeof financas | typeof tarefas | typeof agenda | typeof treino;
+
+const TELAS: Record<string, Tela> = {
   [AREAS.hoje.caminho]: hoje,
   [AREAS.financas.caminho]: financas,
   [AREAS.tarefas.caminho]: tarefas,
+  [AREAS.agenda.caminho]: agenda,
   [AREAS.treino.caminho]: treino,
 };
 

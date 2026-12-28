@@ -1,0 +1,66 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+}
+
+.letra {
+  padding-bottom: 6px;
+  color: var(--cor-apoio);
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  text-align: center;
+}
+
+button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  border: 0;
+  border-radius: var(--raio-item);
+  background: none;
+  color: var(--cor-texto);
+}
+
+.numero {
+  display: grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  font-size: 15px;
+}
+
+button[aria-pressed='true'] .numero {
+  border-color: var(--cor-destaque);
+}
+
+button.hoje .numero {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 700;
+}
+
+.fora {
+  color: var(--cor-fraca);
+}
+
+.pontos {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.ponto {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+.fora .ponto {
+  opacity: 0.5;
+}

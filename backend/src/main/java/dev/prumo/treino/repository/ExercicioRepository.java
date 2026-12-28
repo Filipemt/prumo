@@ -30,6 +30,13 @@ public class ExercicioRepository {
         .single();
   }
 
+  public boolean existe(long dono, long id) {
+    return jdbc.sql("select exists (select 1 from exercicio where usuario_id = ? and id = ?)")
+        .params(dono, id)
+        .query(Boolean.class)
+        .single();
+  }
+
   /** O trecho é texto literal: {@code %} e {@code _} não são curingas. */
   public List<Exercicio> buscarPorTrecho(long dono, String trecho, int limite) {
     return jdbc.sql(
