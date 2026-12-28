@@ -90,3 +90,38 @@ for (const [estado, dados, acao] of [
     await expect(page).toHaveURL(/\/treino$/);
   });
 }
+
+/** Palavras dos nomes que o navegador partiu em mais de uma linha. */
+const partidas = (page: Page) =>
+  painel(page)
+    .locator('.rotulo-da-linha')
+    .evaluateAll((rotulos) =>
+      rotulos.flatMap((rotulo) => {
+        const texto = rotulo.firstChild as Text;
+        return [...texto.data.matchAll(/\S+/g)]
+          .filter(({ 0: palavra, index }) => {
+            const trecho = document.createRange();
+            trecho.setStart(texto, index);
+            trecho.setEnd(texto, index + palavra.length);
+            return trecho.getClientRects().length > 1;
+          })
+          .map(([palavra]) => palavra);
+      }),
+    );
+
+for (const width of [320, 390, 900, 1100, 1150, 1200, 1360]) {
+  test(`CA1: em ${width} px nenhum nome de exercício parte no meio da palavra`, async ({
+    page,
+  }) => {
+    const nomes = ['Mergulho no banco', 'Desenvolvimento', 'Agachamento livre'];
+    const exercicios = nomes.map((nome) => ({
+      ...FICHA_DE_HOJE.exercicios[2],
+      nome,
+    }));
+    const ficha = { ...FICHA_DE_HOJE, exercicios };
+    await abrirHoje(page, { width, height: 900 }, { dia: '2026-12-27', ficha, treinos: [] });
+    await expect(painel(page).getByRole('listitem')).toHaveCount(3);
+
+    expect(await partidas(page)).toEqual([]);
+  });
+}
