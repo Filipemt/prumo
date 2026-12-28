@@ -1,0 +1,12 @@
+@for (dia of botoes(); track dia.data) {
+  <button
+    type="button"
+    [attr.aria-label]="dia.nome"
+    [attr.aria-pressed]="dia.data === escolhido()"
+    (click)="escolher.emit(dia.data)"
+  >
+    <span class="inicial">{{ dia.inicial }}</span>
+    <span class="numero">{{ dia.numero }}</span>
+    <span class="ponto" [class.com-evento]="dia.quantos > 0"></span>
+  </button>
+}

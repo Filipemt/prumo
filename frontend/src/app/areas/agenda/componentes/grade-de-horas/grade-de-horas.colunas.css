@@ -1,0 +1,142 @@
+/* A grade: as colunas por hora, os eventos posicionados e a linha do agora. */
+.horas {
+  height: calc(var(--intervalos) * var(--hora));
+  margin-block: 8px;
+}
+
+.regua,
+.coluna {
+  position: relative;
+}
+
+.hora,
+.hora-de-agora {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  color: var(--cor-fraca);
+  font-family: var(--fonte-mono);
+  font-size: 10px;
+}
+
+.completa {
+  display: inline;
+}
+
+.curta {
+  display: none;
+}
+
+:host(.semana) .completa {
+  display: none;
+}
+
+:host(.semana) .curta {
+  display: inline;
+}
+
+.hora-de-agora {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+  font-weight: 700;
+}
+
+:host(.semana) .hora-de-agora {
+  display: none;
+}
+
+.coluna {
+  min-width: 0;
+  border-inline-start: 1px solid var(--cor-fio);
+  background: repeating-linear-gradient(var(--cor-fio) 0 1px, transparent 1px var(--hora));
+  box-shadow: 0 1px 0 var(--cor-fio);
+}
+
+:host(:not(.semana)) .coluna {
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+li {
+  position: absolute;
+  padding: 0 1px 1px;
+}
+
+.agora {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--cor-destaque);
+  pointer-events: none;
+}
+
+.agora::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--cor-destaque);
+}
+
+/* Na semana as colunas são estreitas: as palavras não se partem, o que não cabe é cortado. */
+:host(.semana) app-evento.bloco {
+  overflow-wrap: normal;
+}
+
+/* No evento curto da semana só cabe o título; o horário continua lido pelo leitor de tela. */
+:host(.semana) app-evento.curto ::ng-deep .detalhe {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (width < 900px) {
+  :host(.semana) app-evento.bloco {
+    padding: 3px min(3px, 8%);
+    border-radius: 6px;
+    font-size: 10px;
+    white-space: normal;
+  }
+
+  :host(.semana) app-evento.bloco ::ng-deep .detalhe {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+
+@media (width >= 900px) {
+  .completa,
+  :host(.semana) .completa {
+    display: inline;
+  }
+
+  .curta,
+  :host(.semana) .curta {
+    display: none;
+  }
+
+  :host(.semana) .hora-de-agora {
+    display: block;
+  }
+
+  /* No Dia há largura para o título e o horário do evento curto na mesma linha. */
+  :host(:not(.semana)) app-evento.curto {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

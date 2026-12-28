@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-botao);
+  background: var(--cor-superficie);
+}
+
+label {
+  display: grid;
+  position: relative;
+  place-content: center;
+  min-width: 72px;
+  min-height: 36px;
+  border-radius: var(--raio-item);
+  color: var(--cor-apoio);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+label.ativo {
+  background: var(--cor-destaque-suave);
+  color: var(--cor-destaque-texto);
+  font-weight: 600;
+}
+
+/* O círculo do navegador fica invisível por cima, com 44 px de toque sem mudar o desenho. */
+input {
+  position: absolute;
+  inset: -4px 0;
+  width: 100%;
+  height: calc(100% + 8px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label:has(input:focus-visible) {
+  outline: 1.5px solid var(--cor-destaque);
+}

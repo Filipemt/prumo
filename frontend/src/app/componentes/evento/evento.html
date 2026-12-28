@@ -1,0 +1,8 @@
+@if (forma() === 'linha') {
+  <span class="ponto" aria-hidden="true"></span>
+  <span class="hora">{{ comeco() }}</span>
+}
+<span class="titulo">{{ evento().titulo }}</span>
+@if (forma() === 'bloco' || forma() === 'cartao') {
+  <span class="detalhe">{{ horario() }}{{ evento().linkMeet ? ' · Google Meet' : '' }}</span>
+}

@@ -1,0 +1,55 @@
+<div class="cabecalho" aria-hidden="true">
+  @for (nomeCurto of cabecalho; track nomeCurto) {
+    <span class="rotulo">{{ nomeCurto }}</span>
+  }
+</div>
+@for (semana of semanas(); track semana.chave) {
+  <div class="semana">
+    @for (dia of semana.dias; track dia.data; let coluna = $index) {
+      <button
+        type="button"
+        class="numero"
+        [class.hoje]="dia.data === hoje()"
+        [class.fora]="dia.fora"
+        [attr.aria-label]="'Abrir ' + nome(dia.data)"
+        [style.grid-column]="coluna + 1"
+        (click)="abrirDia.emit(dia.data)"
+      >
+        {{ dia.numero }}
+      </button>
+      @for (item of dia.horarios; track item.evento.id) {
+        <app-evento
+          forma="linha"
+          [evento]="item.evento"
+          [class.fora]="dia.fora"
+          [style.grid-column]="coluna + 1"
+          [style.grid-row]="item.linha + 2"
+        />
+      }
+      @if (dia.ocultos > 0) {
+        <button
+          type="button"
+          class="mais"
+          [attr.aria-label]="'+' + dia.ocultos + ' mais em ' + nome(dia.data)"
+          [style.grid-column]="coluna + 1"
+          (click)="abrirDia.emit(dia.data)"
+        >
+          +{{ dia.ocultos }} mais
+        </button>
+      }
+    }
+    @for (barra of semana.barras; track barra.evento.id) {
+      <app-evento
+        forma="barra"
+        [evento]="barra.evento"
+        [class.fora]="
+          semana.dias[barra.coluna].fora && semana.dias[barra.coluna + barra.dias - 1].fora
+        "
+        [class.antes]="barra.continuaAntes"
+        [class.depois]="barra.continuaDepois"
+        [style.grid-column]="barra.coluna + 1 + ' / span ' + barra.dias"
+        [style.grid-row]="barra.linha + 2"
+      />
+    }
+  </div>
+}

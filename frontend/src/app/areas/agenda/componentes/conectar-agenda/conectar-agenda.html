@@ -1,0 +1,11 @@
+<app-estado-vazio
+  icone="agenda"
+  [titulo]="reconectar() ? 'Reconecte sua agenda' : 'Conecte sua agenda'"
+  [texto]="
+    reconectar()
+      ? 'O acesso ao Google Agenda expirou ou foi retirado.'
+      : 'Veja aqui os compromissos do seu Google Agenda.'
+  "
+>
+  <a appBotao variante="primario" [href]="url">Conectar Google Agenda</a>
+</app-estado-vazio>
