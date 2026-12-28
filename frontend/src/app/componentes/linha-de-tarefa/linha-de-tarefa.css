@@ -35,6 +35,19 @@
   text-decoration: line-through;
 }
 
+/* No histórico não há o que tocar, e o design separa também a última linha do fim do painel. */
+:host(.somente-leitura) {
+  border-bottom: 1px solid var(--cor-fio);
+}
+
+:host(.somente-leitura) .marcar {
+  cursor: default;
+}
+
+:host(.somente-leitura) .titulo {
+  font-weight: 400;
+}
+
 app-etiqueta {
   flex: none;
 }

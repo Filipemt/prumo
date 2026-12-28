@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Como em Tarefas e Finanças: cabeçalho abaixo do botão da conta, painéis a 16 px da borda. */
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.topo app-cabecalho-de-tela {
+  min-width: 0;
+}
+
+app-carregando-historico,
+app-estado-de-erro,
+app-estado-vazio,
+section,
+.mais {
+  margin-inline: -4px;
+}
+
+section[appPainel] {
+  gap: 8px;
+  min-width: 0;
+}
+
+ul {
+  display: grid;
+  gap: 8px;
+}
+
+app-estado-de-erro,
+app-estado-vazio {
+  width: auto;
+  max-width: none;
+}
+
+.mais {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+}
+
+@media (width >= 900px) {
+  :host {
+    gap: 20px;
+    /* A coluna do design. */
+    max-width: 640px;
+  }
+
+  .topo {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+
+  app-carregando-historico,
+  app-estado-de-erro,
+  app-estado-vazio,
+  section,
+  .mais {
+    margin-inline: 0;
+  }
+
+  .mais {
+    justify-items: center;
+  }
+
+  .mais button {
+    justify-self: center;
+    min-width: 220px;
+  }
+}

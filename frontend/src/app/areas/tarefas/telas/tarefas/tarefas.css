@@ -13,7 +13,16 @@
 }
 
 .topo app-cabecalho-de-tela {
+  flex: 1;
   min-width: 0;
+}
+
+/* À direita, na linha do título, sem que os 44 px de toque mudem o desenho. */
+.historico {
+  align-self: flex-end;
+  min-height: var(--alvo-toque);
+  margin-block-end: -8px;
+  margin-inline-start: auto;
 }
 
 .paineis,
@@ -56,7 +65,7 @@ app-estado-de-erro {
   }
 
   /* No computador quem leva a Hoje é o menu lateral. */
-  .topo a {
+  .topo a[appBotaoIcone] {
     display: none;
   }
 

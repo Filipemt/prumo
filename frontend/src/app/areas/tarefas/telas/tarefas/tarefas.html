@@ -1,6 +1,8 @@
 <div class="topo">
   <a appBotaoIcone icone="chevron-esquerda" routerLink="/" aria-label="Voltar a Hoje"></a>
-  <app-cabecalho-de-tela [rotulo]="data()" titulo="Tarefas" />
+  <app-cabecalho-de-tela [rotulo]="data()" titulo="Tarefas">
+    <a appLink class="historico" routerLink="/tarefas/historico">Histórico</a>
+  </app-cabecalho-de-tela>
 </div>
 <p class="so-leitor" role="status">{{ anuncio() }}</p>
 @if (lista.falha(); as falha) {

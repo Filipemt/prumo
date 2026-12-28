@@ -14,6 +14,7 @@ import { Botao } from '@componentes/botao/botao';
 import { BotaoIcone } from '@componentes/botao-icone/botao-icone';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
+import { Link } from '@componentes/link/link';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { CarregandoTarefas } from '../../componentes/carregando-tarefas/carregando-tarefas';
 import { FolhaDaTarefa } from '../../componentes/folha-da-tarefa/folha-da-tarefa';
@@ -35,6 +36,7 @@ import { TipoDeTarefa } from '../../dados/tarefa';
     CarregandoTarefas,
     EstadoDeErro,
     FolhaDaTarefa,
+    Link,
     RouterLink,
     SecaoDeTarefas,
   ],

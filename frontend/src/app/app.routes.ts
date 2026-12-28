@@ -45,6 +45,14 @@ export const routes: Routes = [
             (m) => m.LancamentosDoMes,
           ),
       },
+      {
+        path: `${AREAS.tarefas.caminho}/historico`,
+        title: `${AREAS.tarefas.titulo} · Prumo`,
+        loadComponent: () =>
+          import('@areas/tarefas/telas/historico-de-tarefas/historico-de-tarefas').then(
+            (m) => m.HistoricoDeTarefas,
+          ),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

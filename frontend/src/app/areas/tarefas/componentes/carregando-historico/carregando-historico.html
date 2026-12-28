@@ -1,0 +1,11 @@
+@for (linhas of dias; track $index) {
+  <div appPainel tamanho="da-tela">
+    <app-esqueleto class="titulo" />
+    @for (largura of linhas; track $index) {
+      <div class="linha">
+        <app-esqueleto class="circulo" />
+        <app-esqueleto class="texto" [style.width.px]="largura" />
+      </div>
+    }
+  </div>
+}
