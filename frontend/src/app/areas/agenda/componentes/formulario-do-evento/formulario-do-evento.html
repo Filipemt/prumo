@@ -7,11 +7,7 @@
   @if (envio.aviso(); as aviso) {
     <app-falha-do-evento class="falha" [aviso]="aviso" [desconectada]="envio.desconectada()" />
   }
-  @if (envio.sumiu()) {
-    <div class="acoes">
-      <button appBotao type="button" class="encerrar" (click)="fechar()">Fechar</button>
-    </div>
-  } @else if (pedido()) {
+  @if (pedido()) {
     @if (mudaARepeticao()) {
       <p class="texto-apoio">A repetição mudou, e ela não vale para um evento só.</p>
     }
@@ -140,6 +136,7 @@
           appBotao
           type="button"
           variante="contorno"
+          class="encerrar"
           [attr.aria-disabled]="envio.enviando() ? 'true' : null"
           (click)="envio.enviando() || fechar()"
         >
@@ -150,7 +147,7 @@
           type="submit"
           variante="primario"
           class="principal"
-          [attr.aria-disabled]="envio.enviando() ? 'true' : null"
+          [attr.aria-disabled]="envio.enviando() || envio.sumiu() ? 'true' : null"
         >
           {{ envio.enviando() ? 'Salvando…' : 'Salvar' }}
         </button>

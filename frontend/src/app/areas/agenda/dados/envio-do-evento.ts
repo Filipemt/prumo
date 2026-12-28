@@ -21,6 +21,8 @@ interface Respostas {
   gravado: () => void;
   /** A API recusou campos: quem usa mostra as mensagens. */
   recusado?: (erros: ErrosDaApi) => void;
+  /** O evento não existe mais. O foco vai depois ao `.encerrar`. */
+  sumiu?: () => void;
 }
 
 interface Problema {
@@ -66,7 +68,7 @@ export class EnvioDoEvento {
     );
   }
 
-  private falhar(erro: HttpErrorResponse, acao: string, { recusado }: Respostas): void {
+  private falhar(erro: HttpErrorResponse, acao: string, { recusado, sumiu }: Respostas): void {
     // O 401 leva a Entrar (interceptor), que desfaz a tela inteira.
     if (erro.status === 401) {
       return;
@@ -102,6 +104,7 @@ export class EnvioDoEvento {
     if (Object.keys(falha.erros).length > 0) {
       recusado?.(falha.erros);
     } else if (falha.sumiu) {
+      sumiu?.();
       this.focar('.encerrar');
     }
   }

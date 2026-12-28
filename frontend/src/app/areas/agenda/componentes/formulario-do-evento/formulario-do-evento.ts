@@ -158,7 +158,7 @@ export class FormularioDoEvento implements OnInit {
     if (this.envio.enviando()) {
       return;
     }
-    if (this.pedido() && !this.envio.sumiu()) {
+    if (this.pedido()) {
       this.voltar();
     } else {
       this.fechar();
@@ -173,6 +173,8 @@ export class FormularioDoEvento implements OnInit {
     this.envio.enviar(escrita, 'salvar', {
       gravado: () => this.fechado.emit({ mensagem: 'Evento salvo', recarregar: true }),
       recusado: (erros) => this.recusar(erros),
+      // O que foi digitado continua à vista, para quem quiser copiar.
+      sumiu: () => this.pedido.set(null),
     });
   }
 

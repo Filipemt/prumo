@@ -178,6 +178,36 @@ describe('Agenda: formulário de evento', () => {
     expect(valorDe(app, 'dataFinal')).toBe('2026-12-28');
   });
 
+  for (const [rotulo, dados, url] of [
+    ['avulso', AULA, `${URL_DE_ESCRITA}/aula`],
+    ['repetido', { ...AULA, repetido: true }, `${URL_DE_ESCRITA}/aula?alcance=SOMENTE_ESTE`],
+  ] as const) {
+    it(`CA6: o 404 ao salvar o ${rotulo} mantém o formulário e o digitado`, async () => {
+      const app = await comEdicao(dados);
+      await preencher(app, 'titulo', 'Conversação');
+      await tocar(app, 'Salvar');
+      if (dados.repetido) {
+        await tocar(app, 'Salvar');
+      }
+
+      (await app.chamada(url)).flush(
+        { codigo: 'EVENTO_NAO_ENCONTRADO', detail: 'O evento não existe mais.' },
+        { status: 404, statusText: 'Not Found' },
+      );
+      await app.assentar();
+
+      expect(app.elemento('app-alerta')?.textContent).toContain('O evento não existe mais.');
+      expect(tituloDaFolha(app)).toBe('Editar evento');
+      expect(valorDe(app, 'titulo')).toBe('Conversação');
+      // Repetir não adianta: o "Salvar" fica parado, e sair atualiza a visão.
+      await tocar(app, 'Salvar');
+      app.http.expectNone((pedido) => pedido.method === 'PUT');
+      await tocar(app, 'Cancelar');
+      await responderEventos(app, DA_SEMANA, []);
+      expect(folha(app)).toBeNull();
+    });
+  }
+
   it('CA6: a recusa da API vai para os campos, com o digitado mantido', async () => {
     const app = await comNovo();
     await preencher(app, 'titulo', 'Jantar');
