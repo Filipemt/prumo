@@ -14,6 +14,19 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CargaRepository {
 
+  private static final String ULTIMAS =
+      """
+      select distinct on (e.exercicio_id) e.exercicio_id, e.carga
+      from sessao_exercicio e
+      join sessao_treino s on s.id = e.sessao_id and s.usuario_id = e.usuario_id
+      where e.usuario_id = :dono and e.exercicio_id in (:exercicios)
+        and e.feito and e.carga is not null
+        and %s
+        and (s.inicio, s.id) < (:inicio, :sessao)
+      order by e.exercicio_id, s.inicio desc, s.id desc, e.posicao desc
+      """
+          .formatted(SessaoRepository.ENCERRADA);
+
   private final JdbcClient jdbc;
 
   CargaRepository(JdbcClient jdbc) {
@@ -32,17 +45,7 @@ public class CargaRepository {
     }
     record Carga(long exercicio, BigDecimal valor) {}
     return jdbc
-        .sql(
-            """
-            select distinct on (e.exercicio_id) e.exercicio_id, e.carga
-            from sessao_exercicio e
-            join sessao_treino s on s.id = e.sessao_id and s.usuario_id = e.usuario_id
-            where e.usuario_id = :dono and e.exercicio_id in (:exercicios)
-              and e.feito and e.carga is not null
-              and (s.fim is not null or s.dia < :hoje)
-              and (s.inicio, s.id) < (:inicio, :sessao)
-            order by e.exercicio_id, s.inicio desc, s.id desc, e.posicao desc
-            """)
+        .sql(ULTIMAS)
         .param("dono", dono)
         .param("exercicios", exercicios)
         .param("hoje", hoje)
