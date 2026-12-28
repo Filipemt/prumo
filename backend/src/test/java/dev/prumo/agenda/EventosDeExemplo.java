@@ -29,6 +29,7 @@ final class EventosDeExemplo {
     Map<String, Object> ocorrencia =
         comHorario(serie + "_" + dia, dia + "T09:00:00-03:00", dia + "T10:00:00-03:00");
     ocorrencia.put("recurringEventId", serie);
+    ocorrencia.put("originalStartTime", Map.of("dateTime", dia + "T09:00:00-03:00"));
     return ocorrencia;
   }
 
