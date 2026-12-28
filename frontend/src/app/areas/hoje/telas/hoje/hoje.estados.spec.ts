@@ -1,3 +1,4 @@
+import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { Aplicacao } from '@testes/montar';
 import { textoDe } from '@testes/texto';
 import { EstadoDoPainel } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
@@ -11,6 +12,9 @@ async function abrirHoje() {
   const app = new Aplicacao();
   app.abrir('/');
   await app.comSessao();
+  // Um dia sem tarefas, para o painel delas ficar parado enquanto os outros mudam.
+  (await app.chamada(URL_DAS_TAREFAS)).flush({ dia: '2026-12-27', diarias: [], avulsas: [] });
+  await app.assentar();
   const paineis = app.componente(Hoje)['paineis'];
   const painelDe = (area: string) => app.elemento(`section.${area}`)!;
   const mudar = async (area: string, estado: EstadoDoPainel) => {
@@ -24,7 +28,10 @@ async function abrirHoje() {
 /** Uma falha que ninguém repete, para os casos que só olham a tela. */
 const FALHA: EstadoDoPainel = { tentarDeNovo: () => undefined };
 
-const INTACTOS = ['Agenda Em breve', 'Tarefas Ver tarefas Em breve'];
+const INTACTOS = [
+  'Agenda Em breve',
+  'Tarefas Tarefas: nada por aqui Nenhuma tarefa para hoje Ver tarefas',
+];
 const botaoDeRepetir = (painel: HTMLElement) => painel.querySelector('button');
 
 describe('Hoje: estados de cada painel', () => {

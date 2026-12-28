@@ -1,0 +1,47 @@
+:host {
+  display: contents;
+}
+
+ul {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.esqueleto {
+  display: grid;
+  gap: 22px;
+}
+
+.esqueleto div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.circulo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+}
+
+.titulo {
+  flex: 1;
+  height: 14px;
+  border-radius: 6px;
+}
+
+/* 44 px de toque sem mudar o desenho. */
+.ver-tarefas {
+  justify-self: start;
+  min-height: var(--alvo-toque);
+  margin-block: 0 -13px;
+}
+
+/* No computador o menu lateral já leva a Tarefas. */
+@media (width >= 900px) {
+  .ver-tarefas {
+    display: none;
+  }
+}

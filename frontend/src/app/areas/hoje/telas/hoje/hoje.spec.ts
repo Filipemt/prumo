@@ -1,5 +1,6 @@
 import { Aplicacao } from '@testes/montar';
 import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
+import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
@@ -45,19 +46,15 @@ describe('Hoje', () => {
     ]);
   });
 
-  it('CA3: área sem dados mostra "Em breve", sem números nem ações, exceto o acesso a Tarefas', async () => {
+  it('CA3: área ainda não entregue mostra "Em breve", sem números nem ações', async () => {
     const app = await abrirHoje();
-    const semDados = paineis(app).slice(0, 3);
+    const semDados = [paineis(app)[0], paineis(app)[2]];
 
-    expect(semDados.map(textoDe)).toEqual([
-      'Agenda Em breve',
-      'Tarefas Ver tarefas Em breve',
-      'Treino de hoje Em breve',
-    ]);
+    expect(semDados.map(textoDe)).toEqual(['Agenda Em breve', 'Treino de hoje Em breve']);
     const acoes = semDados.flatMap((painel) => [
       ...painel.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
     ]);
-    expect(acoes.map((acao) => acao.getAttribute('href'))).toEqual(['/tarefas']);
+    expect(acoes).toEqual([]);
   });
 
   it('CA5: o acesso do painel Tarefas leva à rota de Tarefas', async () => {
@@ -70,9 +67,12 @@ describe('Hoje', () => {
     expect(app.router.url).toBe('/tarefas');
   });
 
-  it('a única chamada dos painéis é o resumo financeiro', async () => {
+  it('as únicas chamadas dos painéis são o resumo financeiro e as tarefas', async () => {
     const app = await abrirHoje();
 
-    expect(app.http.match(() => true).map((p) => p.request.url)).toEqual([URL_DO_RESUMO]);
+    expect(app.http.match(() => true).map((p) => p.request.url)).toEqual([
+      URL_DAS_TAREFAS,
+      URL_DO_RESUMO,
+    ]);
   });
 });

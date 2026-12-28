@@ -14,7 +14,7 @@
     </ng-content>
   }
   @case ('vazio') {
-    <app-vazio-compacto texto="Nada por aqui" />
+    <app-vazio-compacto [texto]="textoVazio()" />
   }
   @case ('conteudo') {
     <ng-content />

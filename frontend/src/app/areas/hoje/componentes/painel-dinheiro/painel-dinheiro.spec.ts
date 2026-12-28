@@ -3,6 +3,7 @@ import { LancamentosApi } from '@areas/financas/dados/lancamentos-api';
 import type { Resumo } from '@areas/financas/dados/resumo';
 import { Aplicacao } from '@testes/montar';
 import { RESUMO, SEM_GASTO_HOJE, URL_DO_RESUMO, gasto } from '@areas/financas/dados/testes/resumo';
+import { TAREFAS, URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
 
 const NAO_AUTORIZADO = { status: 401, statusText: 'Unauthorized' };
@@ -16,6 +17,8 @@ async function abrirHoje() {
   await app.comSessao();
   const painel = () => app.elemento('section.dinheiro')!;
   const pedido = await app.chamada(URL_DO_RESUMO);
+  // As tarefas não são deste painel: respondidas, só sobram as chamadas dele.
+  (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
   const responder = async (resumo: Resumo) => {
     pedido.flush(resumo);
     await app.assentar();

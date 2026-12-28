@@ -1,4 +1,17 @@
-<app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo" />
+<app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo">
+  <div class="acoes">
+    @if (lista.estado() === 'carregando') {
+      <app-esqueleto class="progresso" />
+    } @else if (total() > 0) {
+      <app-barra-de-progresso
+        class="progresso"
+        rotulo="Feito hoje"
+        [feitas]="feitas()"
+        [total]="total()"
+      />
+    }
+  </div>
+</app-cabecalho-de-tela>
 <div class="paineis">
   @for (painel of paineis; track painel.area) {
     <section
@@ -9,15 +22,13 @@
     >
       @if (painel.area === 'dinheiro') {
         <app-painel-dinheiro [painel]="painel" />
+      } @else if (painel.area === 'tarefas') {
+        <app-painel-tarefas [painel]="painel" [feitas]="feitas()" [total]="total()" />
       } @else {
         <app-cabecalho-do-painel
           [icone]="painel.icone"
           [titulo]="painel.titulo"
           [idDoTitulo]="'painel-' + painel.area"
-          [direita]="painel.acesso ? 'link' : 'nenhum'"
-          [rota]="painel.acesso?.rota"
-          [rotuloDoLink]="painel.acesso?.rotulo"
-          [acessoDoCelular]="!!painel.acesso"
         />
         <app-conteudo-do-painel [estado]="painel.estado()" [titulo]="painel.titulo" />
       }
