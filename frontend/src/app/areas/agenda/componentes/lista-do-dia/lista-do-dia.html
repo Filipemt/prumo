@@ -1,0 +1,23 @@
+<section appPainel aria-labelledby="titulo-do-dia-escolhido">
+  <app-cabecalho-do-painel
+    icone="agenda"
+    idDoTitulo="titulo-do-dia-escolhido"
+    direita="texto"
+    [titulo]="titulo()"
+    [texto]="quantos()"
+  />
+  @if (lista().length === 0) {
+    <app-vazio-compacto texto="Nenhum evento neste dia" />
+  } @else {
+    <ul>
+      @for (evento of lista(); track evento.id) {
+        @if ($index === proximo()) {
+          <li class="agora" aria-hidden="true">
+            <span>{{ textoDoAgora() }}</span>
+          </li>
+        }
+        <li><app-evento forma="cartao" [evento]="evento" /></li>
+      }
+    </ul>
+  }
+</section>

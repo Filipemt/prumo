@@ -1,0 +1,60 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cor-fio);
+}
+
+button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--raio-botao);
+  background: none;
+  color: var(--cor-texto);
+}
+
+.inicial {
+  color: var(--cor-apoio);
+  font-size: 11px;
+}
+
+.numero {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ponto {
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.ponto.com-evento {
+  background: var(--cor-destaque);
+}
+
+button[aria-pressed='true'] {
+  background: var(--cor-destaque);
+  color: var(--cor-sobre-destaque);
+}
+
+button[aria-pressed='true'] .inicial {
+  color: inherit;
+}
+
+button[aria-pressed='true'] .com-evento {
+  background: var(--cor-sobre-destaque);
+}
+
+@media (width >= 900px) {
+  :host {
+    grid-template-columns: repeat(7, 51px);
+    gap: 6px;
+  }
+}

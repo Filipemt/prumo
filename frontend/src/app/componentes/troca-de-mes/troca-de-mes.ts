@@ -5,11 +5,15 @@ import { BotaoIcone } from '../botao-icone/botao-icone';
 @Component({
   selector: 'app-troca-de-mes',
   imports: [BotaoIcone],
-  host: { role: 'group', 'aria-label': 'Trocar de mês' },
+  host: { role: 'group', '[attr.aria-label]': 'rotulo()' },
   templateUrl: './troca-de-mes.html',
   styleUrl: './troca-de-mes.css',
 })
 export class TrocaDeMes {
+  /** A Agenda troca também de dia e de semana. */
+  readonly rotulo = input('Trocar de mês');
+  readonly rotuloAnterior = input('Mês anterior');
+  readonly rotuloProximo = input('Próximo mês');
   readonly podeVoltar = input.required<boolean>();
   readonly podeAvancar = input.required<boolean>();
   readonly anterior = output();

@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cor-texto);
+  overflow-wrap: anywhere;
+}
+
+:host(.bloco),
+:host(.barra),
+:host(.cartao) {
+  border-inline-start: 3px solid var(--cor-do-evento);
+  background: color-mix(in srgb, var(--cor-do-evento) 16%, var(--cor-superficie));
+}
+
+@media (prefers-color-scheme: dark) {
+  :host(.bloco),
+  :host(.barra),
+  :host(.cartao) {
+    background: color-mix(in srgb, var(--cor-do-evento) 22%, var(--cor-superficie));
+  }
+}
+
+.titulo {
+  display: block;
+  font-weight: 600;
+}
+
+.detalhe {
+  display: block;
+  color: var(--cor-apoio);
+  font-weight: 400;
+}
+
+:host(.bloco) {
+  height: 100%;
+  /* Proporcional: entre muitos simultâneos o bloco é mais estreito que 8 px de cada lado. */
+  padding: 4px min(8px, 12%);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+:host(.bloco.curto) {
+  padding-block: 2px;
+  white-space: nowrap;
+}
+
+:host(.curto) .titulo,
+:host(.curto) .detalhe {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:host(.barra) {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+:host(.barra) .titulo,
+:host(.linha) .titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host(.linha) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 2px;
+  font-size: 11px;
+}
+
+:host(.linha) .titulo {
+  font-weight: 500;
+}
+
+.ponto {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cor-do-evento);
+}
+
+.hora {
+  flex: none;
+  white-space: nowrap;
+  color: var(--cor-apoio);
+  font-family: var(--fonte-mono);
+}
+
+:host(.cartao) {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+}
