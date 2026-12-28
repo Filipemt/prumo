@@ -43,6 +43,8 @@ server:
         max-age: 400d
 
 prumo:
+  agenda:
+    token-key: ${PRUMO_TOKEN_KEY:}
   auth:
     public-url: ${PRUMO_PUBLIC_URL:http://localhost:4200}
     allowed-emails: ${PRUMO_ALLOWED_EMAILS:}
