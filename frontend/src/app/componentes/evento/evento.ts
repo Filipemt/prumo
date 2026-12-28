@@ -27,6 +27,8 @@ export class Evento {
   /** Na forma `linha`, o dia da célula. */
   readonly dia = input<string>();
 
+  /** O Google aceita evento sem título, que a API entrega vazio. */
+  protected readonly titulo = computed(() => this.evento().titulo.trim() || '(Sem título)');
   protected readonly cor = computed(() => corDoEvento(this.evento().cor));
   protected readonly horario = computed(() => faixaDeHorario(this.evento()));
   /** No dia seguinte ao começo, quem vira a noite começa às 00:00, como na grade. */
