@@ -12,6 +12,11 @@
       <p class="texto-apoio">A repetição mudou, e ela não vale para um evento só.</p>
     }
     <app-escolha-do-alcance [(valor)]="alcance" [opcoes]="alcances()" [parada]="envio.enviando()" />
+    <p class="texto-apoio desfeitas" role="status">
+      @if (alcance() === 'ESTE_E_SEGUINTES') {
+        As alterações feitas individualmente nos eventos seguintes serão desfeitas.
+      }
+    </p>
     <div class="acoes">
       <button
         appBotao

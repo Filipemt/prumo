@@ -31,6 +31,22 @@ describe('Agenda: editar evento repetido', () => {
     });
   }
 
+  it('CA3: "Este e os seguintes" avisa, antes de salvar, o que será desfeito', async () => {
+    const app = await comEdicao(SERIE);
+    await tocar(app, 'Salvar');
+    const aviso = () => app.elemento('.desfeitas')!.textContent!.trim();
+    expect(aviso()).toBe('');
+
+    await marcar(app, 'input[value="ESTE_E_SEGUINTES"]');
+    expect(aviso()).toBe(
+      'As alterações feitas individualmente nos eventos seguintes serão desfeitas.',
+    );
+    app.http.expectNone((pedido) => pedido.method === 'PUT');
+
+    await marcar(app, 'input[value="TODOS"]');
+    expect(aviso()).toBe('');
+  });
+
   it('CA3: mudando a repetição, não oferece "Somente este"', async () => {
     const app = await comEdicao(SERIE);
     await preencher(app, 'repeticao', 'DIARIA');

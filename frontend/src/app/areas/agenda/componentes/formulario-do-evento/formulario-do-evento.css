@@ -37,6 +37,11 @@ fieldset {
   gap: 14px 12px;
 }
 
+/* Vazio, o aviso não ocupa o espaço entre os blocos, e o leitor de tela já o acompanha. */
+.desfeitas:empty {
+  position: absolute;
+}
+
 .acoes {
   display: flex;
   gap: 12px;

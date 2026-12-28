@@ -173,3 +173,20 @@ for (const largura of [320, 390, 900, 1360]) {
     }
   });
 }
+
+for (const largura of [320, 1360]) {
+  test(`CA3: ${largura} px, o aviso de "Este e os seguintes" cabe na folha`, async ({ page }) => {
+    await abrirAgenda(page, {
+      tela: { width: largura, height: 700 },
+      eventos: [{ ...CURTO, repetido: true, repeticao: 'SEMANAL' }],
+    });
+    await abrirDetalhe(page);
+    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByRole('button', { name: 'Salvar' }).click();
+    await page.getByRole('radio', { name: 'Este e os seguintes' }).check();
+
+    const aviso = page.getByText('nos eventos seguintes serão desfeitas');
+    await expect(aviso).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Salvar' })).toBeInViewport({ ratio: 1 });
+  });
+}
