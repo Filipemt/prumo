@@ -133,3 +133,38 @@ for (const largura of [320, 390, 900, 1100, 1360]) {
     });
   }
 }
+
+for (const largura of [320, 360, 390, 900, 1100, 1360]) {
+  test(`CA10: o campo de carga mostra o número inteiro em ${largura} px`, async ({ page }) => {
+    await abrirTreinoDoDia(page, { tela: { width: largura, height: 800 } });
+    await page.getByRole('button', { name: 'Iniciar treino' }).click();
+    const campo = carga(page, 'Supino reto');
+
+    for (const valor of ['102,25', '222,75', '9999,99', '8888,88', '0000,00']) {
+      await campo.fill(valor);
+      const sobra = await campo.evaluate((no) => no.scrollWidth - no.clientWidth);
+      expect(sobra, valor).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('CA4: voltar à tela mostra o que outro aparelho gravou, antes de marcar', async ({ page }) => {
+  const estado = await abrirTreinoDoDia(page);
+  await page.getByRole('button', { name: 'Iniciar treino' }).click();
+  await carga(page, 'Supino reto').fill('12');
+  await carga(page, 'Supino reto').press('Enter');
+  await expect.poll(() => estado.hoje.treinos[0].exercicios[0].carga).toBe(12);
+
+  // O outro aparelho grava 35 kg; o navegador avisa que a tela voltou a ficar visível.
+  estado.hoje.treinos[0].exercicios[0].carga = 35;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(carga(page, 'Supino reto')).toHaveValue('35');
+  await marca(page, 'Supino reto').check();
+
+  await expect
+    .poll(() => estado.hoje.treinos[0].exercicios[0])
+    .toMatchObject({
+      feito: true,
+      carga: 35,
+    });
+});

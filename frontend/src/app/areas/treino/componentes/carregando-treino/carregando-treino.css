@@ -58,7 +58,7 @@
 
 .carga {
   flex: none;
-  width: 96px;
+  width: 108px;
   height: 40px;
   border-radius: var(--raio-item);
 }

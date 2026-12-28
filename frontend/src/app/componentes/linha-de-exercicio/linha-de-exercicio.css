@@ -67,13 +67,9 @@
   text-align: right;
 }
 
-/* Em tela estreita o campo cede largura para o nome. */
+/* Em tela estreita o vão cede largura para o nome. */
 @media (width < 360px) {
   :host {
     column-gap: 10px;
-  }
-
-  app-campo-de-carga:not(.peso-do-corpo) {
-    width: 84px;
   }
 }

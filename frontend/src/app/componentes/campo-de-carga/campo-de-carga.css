@@ -3,7 +3,8 @@
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  width: 96px;
+  /* Mais largo que os 96 px do design para "9999,99" caber inteiro. */
+  width: 108px;
 }
 
 .sem-carga {
@@ -18,7 +19,7 @@
   gap: 3px;
   width: 100%;
   min-height: var(--alvo-toque);
-  padding-inline: 12px;
+  padding-inline: 10px;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-item);
   background: var(--cor-fundo);
@@ -50,6 +51,13 @@ input {
 
 input::placeholder {
   color: var(--cor-fraca);
+}
+
+/* Em tela estreita o respiro cede espaço ao número. */
+@media (width < 360px) {
+  .caixa {
+    padding-inline: 8px;
+  }
 }
 
 .unidade {
