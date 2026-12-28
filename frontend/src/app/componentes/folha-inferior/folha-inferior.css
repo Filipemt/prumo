@@ -45,9 +45,28 @@ dialog > * {
 }
 
 .cabecalho {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
   overflow-wrap: anywhere;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cor {
+  flex: none;
+  align-self: stretch;
+  width: 4px;
+  border-radius: 2px;
+}
+
+.cabecalho button {
+  flex: none;
 }
 
 h2 {
@@ -72,6 +91,10 @@ h2 {
     border-bottom: 1px solid var(--cor-borda);
     border-radius: var(--raio-painel);
     box-shadow: 0 16px 48px rgb(0 0 0 / var(--opacidade-sombra));
+  }
+
+  dialog.larga {
+    width: 560px;
   }
 
   .pegador {
