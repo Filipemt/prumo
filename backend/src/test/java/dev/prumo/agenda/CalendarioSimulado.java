@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import tools.jackson.core.type.TypeReference;
@@ -55,6 +56,15 @@ final class CalendarioSimulado {
   volatile String metodoQueFalha;
 
   volatile int statusDaFalha;
+
+  /** Faz falhar os pedidos que o teste escolher. */
+  volatile Predicate<Pedido> quebra;
+
+  /** O que quebra é gravado antes: o Google fez, e a resposta se perdeu. */
+  volatile boolean gravaAntesDeQuebrar;
+
+  /** Com atraso, o Google grava na hora e só a resposta demora. */
+  volatile long atrasoDaRespostaAoCriar;
 
   record Pedido(
       String metodo,
@@ -96,6 +106,9 @@ final class CalendarioSimulado {
     omitirMestresDaLista = false;
     metodoQueFalha = null;
     statusDaFalha = 0;
+    quebra = null;
+    gravaAntesDeQuebrar = false;
+    atrasoDaRespostaAoCriar = 0;
   }
 
   /** Os pedidos que mudam a agenda. */
@@ -111,8 +124,16 @@ final class CalendarioSimulado {
     byte[] recebido = exchange.getRequestBody().readAllBytes();
     Map<String, Object> corpo =
         recebido.length == 0 ? null : json.readValue(recebido, new TypeReference<>() {});
-    pedidos.add(new Pedido(metodo, caminho, parametros, corpo, autorizacao.replace("Bearer ", "")));
-    esperar();
+    var pedido = new Pedido(metodo, caminho, parametros, corpo, autorizacao.replace("Bearer ", ""));
+    pedidos.add(pedido);
+    esperar(atrasoEmMillis);
+    if (quebra != null && quebra.test(pedido)) {
+      if (gravaAntesDeQuebrar) {
+        gravar(metodo, caminho, corpo);
+      }
+      recusar(exchange, 500);
+      return;
+    }
     if (recusas > 0) {
       recusas--;
       responder(exchange, 401, Map.of("error", Map.of("code", 401)));
@@ -128,21 +149,65 @@ final class CalendarioSimulado {
       }
     } else if (caminho.endsWith("/instances")) {
       String serie = caminho.substring(EVENTOS.length() + 1, caminho.lastIndexOf('/'));
-      var itens = eventos.stream().filter(e -> serie.equals(e.get("recurringEventId"))).toList();
-      responder(exchange, 200, paginar(itens, parametros));
+      responder(exchange, 200, paginar(ocorrencias(serie, parametros), parametros));
     } else {
       um(exchange, metodo, caminho.substring(EVENTOS.length() + 1), corpo);
     }
   }
 
   private void inserir(HttpExchange exchange, Map<String, Object> corpo) throws IOException {
+    var evento = criado(corpo);
+    esperar(atrasoDaRespostaAoCriar);
+    responder(exchange, 200, evento);
+  }
+
+  private Map<String, Object> criado(Map<String, Object> corpo) {
     Map<String, Object> evento = new LinkedHashMap<>();
-    evento.put("id", "novo" + (pedidos.stream().filter(p -> "POST".equals(p.metodo())).count()));
+    evento.put("id", "novo" + pedidos.stream().filter(p -> "POST".equals(p.metodo())).count());
     evento.put("status", "confirmed");
     evento.put("organizer", Map.of("email", "dona@example.com", "self", true));
     mesclar(evento, corpo);
     (evento.containsKey("recurrence") ? mestres : eventos).add(evento);
-    responder(exchange, 200, evento);
+    return evento;
+  }
+
+  private void gravar(String metodo, String caminho, Map<String, Object> corpo) {
+    if (metodo.equals("POST")) {
+      criado(corpo);
+      return;
+    }
+    var alvo = achar(caminho.substring(EVENTOS.length() + 1));
+    if (metodo.equals("PATCH")) {
+      mesclar(alvo, corpo);
+    } else {
+      alvo.put("status", "cancelled");
+    }
+  }
+
+  /**
+   * As ocorrências cadastradas. A série criada durante o teste só ganha a primeira, que é a que o
+   * Prumo procura.
+   */
+  private List<Map<String, Object>> ocorrencias(String serie, Map<String, String> parametros) {
+    if (eventos.stream().noneMatch(e -> serie.equals(e.get("recurringEventId")))) {
+      var mestre = achar(serie);
+      Map<String, Object> primeira = new LinkedHashMap<>(mestre);
+      primeira.remove("recurrence");
+      primeira.put("id", serie + "_0");
+      primeira.put("recurringEventId", serie);
+      primeira.put("originalStartTime", mestre.get("start"));
+      eventos.add(primeira);
+    }
+    OffsetDateTime ate =
+        parametros.containsKey("timeMax")
+            ? OffsetDateTime.parse(parametros.get("timeMax"))
+            : OffsetDateTime.MAX;
+    boolean comExcluidas = "true".equals(parametros.get("showDeleted"));
+    return eventos.stream()
+        .filter(e -> serie.equals(e.get("recurringEventId")))
+        .filter(e -> comExcluidas || !"cancelled".equals(e.get("status")))
+        .filter(e -> instante(e, "originalStartTime").isBefore(ate))
+        .toList();
   }
 
   private void um(HttpExchange exchange, String metodo, String id, Map<String, Object> corpo)
@@ -248,9 +313,9 @@ final class CalendarioSimulado {
                 par -> par[0], par -> URLDecoder.decode(par[1], StandardCharsets.UTF_8)));
   }
 
-  private void esperar() {
+  private void esperar(long millis) {
     try {
-      Thread.sleep(atrasoEmMillis);
+      Thread.sleep(millis);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
