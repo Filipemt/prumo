@@ -219,7 +219,8 @@ export class GravacaoDeExercicios {
       carga: mudou.carga ? atual.carga : enviada.carga,
       mudou,
       depois: mudou,
-      situacao,
+      // Com reenvio na fila segue "salvando": quem espera o envio terminar não pode ver um intervalo.
+      situacao: reenviar ? atual.situacao : situacao,
       naoSalvou: atual.retida,
       retida: undefined,
     });

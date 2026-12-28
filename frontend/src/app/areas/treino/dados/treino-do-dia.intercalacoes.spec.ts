@@ -137,6 +137,40 @@ describe('TreinoDoDia: releitura durante um envio', () => {
   });
 });
 
+describe('TreinoDoDia: reenvio na fila com quem espera o envio terminar', () => {
+  it('concluir espera o reenvio e só então conclui', () => {
+    const t = aberto();
+    t.estado.marcar(1, true);
+    const envio = t.um('PUT', URL_1);
+    t.estado.marcar(1, false);
+    t.estado.concluir();
+    envio.flush(comPrimeiro(true, 12));
+
+    t.http.expectNone(CONCLUSAO);
+    expect(t.estado.enviando()).toBe('concluir');
+    t.um('PUT', URL_1).flush(comPrimeiro(false, 12));
+    t.um('POST', CONCLUSAO);
+    expect(t.estado.falha()).toBeNull();
+  });
+
+  it('a correção espera o reenvio e volta ao resumo sem avisar falha', () => {
+    const t = montarTreino();
+    t.abrir(hoje({ treinos: [CONCLUIDO] }));
+    t.estado.corrigir();
+    t.estado.marcar(1, false);
+    const envio = t.um('PUT', URL_1);
+    t.estado.marcar(1, true);
+    t.estado.terminarCorrecao();
+    envio.flush(CONCLUIDO);
+
+    expect(t.estado.falha()).toBeNull();
+    expect(t.estado.corrigindo()).toBe(true);
+    t.um('PUT', URL_1).flush(CONCLUIDO);
+    expect(t.estado.corrigindo()).toBe(false);
+    expect(t.estado.falha()).toBeNull();
+  });
+});
+
 describe('TreinoDoDia: digitação enquanto a releitura não chega', () => {
   afterEach(() => Reflect.deleteProperty(document, 'visibilityState'));
 
