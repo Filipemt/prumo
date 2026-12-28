@@ -160,6 +160,49 @@ describe('Hoje: Adicionar', () => {
     expect(campo('[name="titulo"]').value).toBe('Comprar pão');
   });
 
+  it('CA4: com o envio em curso, Cancelar e Esc não fecham a folha', async () => {
+    const { app, dialogo, botao, acionar, digitar, salvar } = await abrirNovaTarefa();
+    await digitar('[name="titulo"]', 'Comprar pão');
+    await salvar();
+    const pedido = await app.chamada(URL_DAS_TAREFAS);
+
+    await acionar(botao('Cancelar'));
+    dialogo()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await app.assentar();
+
+    expect(textoDe(dialogo()?.querySelector('h2'))).toBe('Nova tarefa');
+    // Por continuar aberta, a falha que chega depois é vista.
+    pedido.flush(null, INDISPONIVEL);
+    await app.assentar();
+    expect(textoDe(dialogo()!.querySelector('app-alerta'))).toContain(
+      'Não foi possível salvar a tarefa',
+    );
+  });
+
+  it('CA5: o gasto que falha depois de a folha fechar é avisado em Hoje', async () => {
+    const { app, acionar, botao, dialogo, digitar } = await abrirEscolha();
+    await acionar(botao('Gasto'));
+    (await app.chamada(URL_DAS_CATEGORIAS)).flush(CATEGORIAS);
+    await app.assentar();
+    await digitar('[name="valor"]', '10,00');
+    await digitar('[name="categoriaId"]', '1', 'change');
+    await acionar(botao('Salvar'));
+    const pedido = await app.chamada(URL_DOS_LANCAMENTOS);
+    await acionar(botao('Cancelar'));
+    expect(dialogo()).toBeNull();
+
+    pedido.flush(null, INDISPONIVEL);
+    await app.assentar();
+    (await app.chamada(URL_DO_RESUMO)).flush(RESUMO);
+    await app.assentar();
+
+    const aviso = () => app.elemento('app-adicionar-de-hoje app-envios-falhos [role=alert]');
+    expect(textoDe(aviso())).toContain('não houve confirmação ao salvar.');
+    await acionar(aviso()!.querySelector('button')!);
+    expect(aviso()).toBeNull();
+    expect(document.activeElement).toBe(app.elemento('h1'));
+  });
+
   it('CA5: "Gasto" abre o lançamento, e o painel Dinheiro é atualizado ao salvar', async () => {
     const { app, acionar, botao, dialogo, campo, digitar, botaoDoTopo } = await abrirEscolha();
 
