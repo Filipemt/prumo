@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subject, catchError, concatMap, of, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, concatMap, of, switchMap, tap } from 'rxjs';
 import { PedidoDeEdicao, PedidoDeTarefa, Tarefa, TarefasDoDia, TipoDeTarefa } from './tarefa';
 import { TarefasApi } from './tarefas-api';
 
@@ -16,6 +16,14 @@ export interface FalhaNaLista {
 const SECAO = { DIARIA: 'diarias', AVULSA: 'avulsas' } as const;
 
 const REPETIR = 'Verifique a conexão e tente de novo.';
+
+/** Uma troca de ordem na fila: a nova, a anterior e as falhas da seção quando foi pedida. */
+interface Ordem {
+  tipo: TipoDeTarefa;
+  ids: number[];
+  antes: number[];
+  falhas: number;
+}
 
 /**
  * As tarefas de hoje e o que se faz com elas. Não é global: quem mostra tarefas a declara em
@@ -41,7 +49,9 @@ export class ListaDeTarefas {
   readonly falha = this.aviso.asReadonly();
 
   private readonly leituras = new Subject<void>();
-  private readonly ordens = new Subject<{ tipo: TipoDeTarefa; ids: number[]; antes: number[] }>();
+  private readonly ordens = new Subject<Ordem>();
+  /** Quantas ordens de cada seção já falharam. */
+  private readonly falhasDeOrdem = { DIARIA: 0, AVULSA: 0 };
 
   constructor() {
     const destruido = inject(DestroyRef);
@@ -61,21 +71,7 @@ export class ListaDeTarefas {
       });
     // Uma de cada vez: duas trocas seguidas não podem chegar fora de ordem. Sem cancelar ao
     // fechar a tela, porque o que foi arrastado precisa ser gravado.
-    this.ordens
-      .pipe(
-        concatMap((ordem) =>
-          this.api.reordenar(ordem.tipo, ordem.ids).pipe(
-            tap(() => this.relerSeLendo()),
-            catchError((erro: HttpErrorResponse) => {
-              this.ordenar(ordem.tipo, ordem.antes);
-              this.avisar(erro, 'Não foi possível salvar a nova ordem.');
-              this.carregar();
-              return of(null);
-            }),
-          ),
-        ),
-      )
-      .subscribe();
+    this.ordens.pipe(concatMap((ordem) => this.gravarOrdem(ordem))).subscribe();
   }
 
   carregar(): void {
@@ -131,11 +127,31 @@ export class ListaDeTarefas {
     const antes = this.dados()?.[SECAO[tipo]].map((tarefa) => tarefa.id) ?? [];
     this.dispensarFalha();
     this.ordenar(tipo, ids);
-    this.ordens.next({ tipo, ids, antes });
+    this.ordens.next({ tipo, ids, antes, falhas: this.falhasDeOrdem[tipo] });
   }
 
   dispensarFalha(): void {
     this.aviso.set(null);
+  }
+
+  /**
+   * Pedida antes de uma falha na seção, a ordem partiu da que não foi gravada: não é enviada, e a
+   * tela fica na última que a API aceitou.
+   */
+  private gravarOrdem({ tipo, ids, antes, falhas }: Ordem): Observable<unknown> {
+    if (falhas !== this.falhasDeOrdem[tipo]) {
+      return EMPTY;
+    }
+    return this.api.reordenar(tipo, ids).pipe(
+      tap(() => this.relerSeLendo()),
+      catchError((erro: HttpErrorResponse) => {
+        this.falhasDeOrdem[tipo]++;
+        this.ordenar(tipo, antes);
+        this.avisar(erro, 'Não foi possível salvar a nova ordem.');
+        this.carregar();
+        return EMPTY;
+      }),
+    );
   }
 
   private gravando<Resposta>(
