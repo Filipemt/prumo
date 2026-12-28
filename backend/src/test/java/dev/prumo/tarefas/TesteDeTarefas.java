@@ -29,7 +29,10 @@ import tools.jackson.databind.json.JsonMapper;
       "prumo.auth.google.client-id=cliente-de-teste",
       "prumo.auth.google.client-secret=segredo-de-teste",
       "prumo.auth.allowed-emails=dona@example.com,outra@example.com",
-      "prumo.auth.login-limit.max=10000"
+      "prumo.auth.login-limit.max=10000",
+      // Contexto próprio, e com ele um banco próprio: cada área apaga só as suas tabelas, e dados
+      // de outra no mesmo banco impediriam apagar os usuários conforme a ordem das classes.
+      "prumo.teste.banco=tarefas"
     })
 @Import({
   TestcontainersConfiguration.class,
