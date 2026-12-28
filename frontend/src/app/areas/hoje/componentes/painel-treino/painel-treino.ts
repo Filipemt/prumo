@@ -80,7 +80,12 @@ export class PainelTreino {
   }
 
   protected iniciar(fichaId: number): void {
-    this.loja.iniciar(fichaId, () => void this.router.navigateByUrl(this.rota));
+    this.loja.iniciar(fichaId, () => {
+      // Quem já está indo para outra tela não é puxado de volta.
+      if (!this.router.currentNavigation()) {
+        void this.router.navigateByUrl(this.rota);
+      }
+    });
   }
 
   private estadoDoPainel(): EstadoDoPainel {

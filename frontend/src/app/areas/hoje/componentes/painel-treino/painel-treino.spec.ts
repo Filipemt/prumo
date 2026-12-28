@@ -95,6 +95,21 @@ describe('Hoje: painel Treino de hoje', () => {
     expect(app.router.url).toBe('/tarefas');
   });
 
+  it('CA2: com a saída ainda em curso, a resposta não me puxa para o Treino', async () => {
+    const { app, botao, acionar, carregar } = await abrirHojeComTreino();
+    await carregar();
+    await acionar(botao('Iniciar treino'));
+    const pedido = await app.chamada(URL_DAS_SESSOES);
+
+    // Sem esperar nada entre os dois: a tela pedida ainda está sendo carregada.
+    app.abrir('/tarefas');
+    pedido.flush(treino());
+    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    await app.assentar();
+
+    expect(app.router.url).toBe('/tarefas');
+  });
+
   it('CA2: se saio e volto antes da resposta, o painel mostra o treino iniciado', async () => {
     const { app, texto, botao, acionar, carregar, responder } = await abrirHojeComTreino();
     await carregar();
