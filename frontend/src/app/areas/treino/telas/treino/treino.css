@@ -8,11 +8,17 @@ app-cabecalho-de-tela {
   margin-top: 24px;
 }
 
-.fichas {
-  align-self: flex-end;
-  min-height: var(--alvo-toque);
-  margin-block-end: -8px;
+/* No celular os dois links ficam um sobre o outro, à direita do título; cada um com 44 px. */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-block: -12px -12px;
   margin-inline-start: auto;
+}
+
+.links a {
+  min-height: var(--alvo-toque);
 }
 
 .paineis,
@@ -48,17 +54,18 @@ app-estado-de-erro,
     margin-top: 0;
   }
 
-  .fichas {
-    align-self: center;
-    margin-block-end: 0;
+  .links {
+    flex-direction: row;
+    gap: 24px;
+    margin-block: 0;
   }
 
   .acao {
     margin-inline-start: auto;
   }
 
-  .fichas + .acao {
-    margin-inline-start: 0;
+  .links + .acao {
+    margin-inline-start: 8px;
   }
 
   .paineis,
