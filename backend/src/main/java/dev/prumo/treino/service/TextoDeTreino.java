@@ -2,21 +2,33 @@ package dev.prumo.treino.service;
 
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /** Limpeza e conferência dos textos do treino. */
 final class TextoDeTreino {
 
   private static final int MAXIMO = 200;
 
-  /** Inclui o espaço inquebrável, que {@code strip} mantém. */
-  private static final Pattern PONTAS =
-      Pattern.compile("^\\s+|\\s+$", Pattern.UNICODE_CHARACTER_CLASS);
-
   private TextoDeTreino() {}
 
+  /** Uma passada por ponta: o texto ainda não tem o tamanho conferido. */
   static String limpar(String texto) {
-    return texto == null ? "" : PONTAS.matcher(texto).replaceAll("");
+    if (texto == null) {
+      return "";
+    }
+    int inicio = 0;
+    int fim = texto.length();
+    while (inicio < fim && emBranco(texto.charAt(inicio))) {
+      inicio++;
+    }
+    while (fim > inicio && emBranco(texto.charAt(fim - 1))) {
+      fim--;
+    }
+    return texto.substring(inicio, fim);
+  }
+
+  /** O White_Space do Unicode, com o espaço inquebrável que {@code strip} mantém. */
+  private static boolean emBranco(char c) {
+    return Character.isSpaceChar(c) || (c >= '\t' && c <= '\r') || c == '\u0085';
   }
 
   /** O que identifica um nome, sem diferenciar maiúsculas nem pontas. */
