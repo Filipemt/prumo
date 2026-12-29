@@ -35,8 +35,33 @@ class LogsDaConexaoTests extends TesteDeAgenda {
   void conexao(CapturedOutput saida) {
     conectar(browser, Consentimento.completo(DONA));
 
-    assertThat(saida).contains("Conexão da agenda: CONECTADA (usuário " + dona() + ")");
+    assertThat(saida).containsOnlyOnce("Conexão da agenda: CONECTADA (usuário " + dona() + ")");
     semSegredos(saida);
+  }
+
+  @Test
+  @DisplayName("Consulta da situação e renovação dos tokens são registradas")
+  void consultaERenovacao(CapturedOutput saida) {
+    conectar(browser, Consentimento.completo(DONA));
+    situacao(browser);
+    relogio.acertar("2026-12-22T16:00:00Z");
+
+    acesso.comAcesso(dona(), token -> token);
+
+    assertThat(saida)
+        .containsOnlyOnce("Consulta da conexão da agenda (usuário " + dona() + ", CONECTADA)")
+        .containsOnlyOnce("Tokens da agenda renovados (usuário " + dona() + ")");
+    semSegredos(saida);
+  }
+
+  @Test
+  @DisplayName("Retorno com state desconhecido é registrado como falha")
+  void retornoRecusado(CapturedOutput saida) {
+    browser.get(retorno("code=codigo-sigiloso", "state-sigiloso"));
+
+    assertThat(saida)
+        .containsOnlyOnce("Conexão da agenda: FALHA (usuário " + dona() + ")")
+        .doesNotContain("codigo-sigiloso");
   }
 
   @Test

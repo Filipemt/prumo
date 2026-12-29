@@ -44,7 +44,7 @@ class GoogleAgendaController {
   ResponseEntity<Void> conectar(
       @AuthenticationPrincipal UsuarioAutenticado usuario, HttpSession sessao) {
     if (!conexao.disponivel()) {
-      return voltar(usuario, ResultadoDaConexao.INDISPONIVEL);
+      return recusar(usuario, ResultadoDaConexao.INDISPONIVEL);
     }
     PedidoDeConexao pedido = conexao.novoPedido();
     sessao.setAttribute(PEDIDO, pedido);
@@ -61,20 +61,24 @@ class GoogleAgendaController {
       @RequestParam(required = false) String error) {
     if (!(sessao.getAttribute(PEDIDO) instanceof PedidoDeConexao pedido)
         || !pedido.state().equals(state)) {
-      return voltar(usuario, ResultadoDaConexao.FALHA);
+      return recusar(usuario, ResultadoDaConexao.FALHA);
     }
     sessao.removeAttribute(PEDIDO);
     if ("access_denied".equals(error)) {
-      return voltar(usuario, ResultadoDaConexao.CANCELADA);
+      return recusar(usuario, ResultadoDaConexao.CANCELADA);
     }
     if (error != null || code == null || code.isBlank()) {
-      return voltar(usuario, ResultadoDaConexao.FALHA);
+      return recusar(usuario, ResultadoDaConexao.FALHA);
     }
-    return voltar(usuario, conexao.concluir(usuario.id(), usuario.email(), code, pedido));
+    return voltar(conexao.concluir(usuario.id(), usuario.email(), code, pedido));
   }
 
-  private ResponseEntity<Void> voltar(UsuarioAutenticado usuario, ResultadoDaConexao resultado) {
+  private ResponseEntity<Void> recusar(UsuarioAutenticado usuario, ResultadoDaConexao resultado) {
     LOG.info("Conexão da agenda: {} (usuário {})", resultado, usuario.id());
+    return voltar(resultado);
+  }
+
+  private ResponseEntity<Void> voltar(ResultadoDaConexao resultado) {
     return redirecionar(
         URI.create(
             auth.publicUrl() + "/agenda?conexao=" + resultado.name().toLowerCase(Locale.ROOT)));

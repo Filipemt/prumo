@@ -59,7 +59,7 @@ class PerfilLocalTests {
         .isEqualTo(
             "{\"nome\":\"Usuário de Teste\",\"email\":\"%s\"}".formatted(CredencialDeTeste.EMAIL));
     assertThat(log)
-        .contains("Login de teste aceito (usuário ")
+        .contains("Login de teste aceito (usuário ", "Conta criada (usuário ")
         .doesNotContain(CredencialDeTeste.SENHA, CredencialDeTeste.EMAIL);
     assertThat(jdbc.sql("select count(*) from usuario").query(Long.class).single()).isEqualTo(1);
   }

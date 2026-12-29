@@ -50,9 +50,19 @@ class LogsDeAcessoTests {
     assertThat(browser.post("/api/auth/logout", null).statusCode()).isEqualTo(204);
 
     assertThat(saida)
+        .containsOnlyOnce("Conta criada (usuário " + id + ")")
         .containsOnlyOnce("Login com Google aceito (usuário " + id + ")")
         .containsOnlyOnce("Logout (usuário " + id + ")")
         .doesNotContain("dona@example.com", "Sigilosa", sessao, FakeGoogle.ACCESS_TOKEN);
+  }
+
+  @Test
+  @DisplayName("Entrar de novo não registra conta criada")
+  void segundoLogin(CapturedOutput saida) {
+    FakeGoogle.INSTANCE.login(browser, conta("dona@example.com", "Dona Sigilosa"));
+    FakeGoogle.INSTANCE.login(new TestBrowser(port), conta("dona@example.com", "Dona Sigilosa"));
+
+    assertThat(saida).containsOnlyOnce("Conta criada (usuário ");
   }
 
   @Test

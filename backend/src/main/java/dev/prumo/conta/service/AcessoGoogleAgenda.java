@@ -84,6 +84,7 @@ public class AcessoGoogleAgenda {
         oauth.renovar(atual.tokens()).orElseThrow(() -> perderAcesso(usuarioId, atual.conexao()));
     ConexaoGoogleAgenda gravada = tokens.fechar(usuarioId, novos);
     conexoes.renovar(usuarioId, atual.conexao().refreshToken(), gravada);
+    LOG.info("Tokens da agenda renovados (usuário {})", usuarioId);
     return new Atual(gravada, novos);
   }
 
