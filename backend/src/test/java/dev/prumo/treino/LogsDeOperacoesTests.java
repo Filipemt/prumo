@@ -70,6 +70,9 @@ class LogsDeOperacoesTests extends TesteDeSessao {
         .containsOnlyOnce("Consulta do histórico de treinos (usuário " + u + ", itens 1)")
         .containsOnlyOnce("Consulta de evolução de carga " + doExercicio + ", itens 1)")
         .containsOnlyOnce("Treino descartado (usuário " + u + ", id " + outra + ")")
-        .doesNotContain("igilos", "73.25");
+        .doesNotContain("igilos");
+    // Só as linhas da aplicação: o tempo de subida do contêiner pode conter o mesmo número.
+    assertThat(saida.getAll().lines().filter(linha -> linha.contains("(usuário ")))
+        .noneMatch(linha -> linha.substring(linha.indexOf(" : ")).contains("73.25"));
   }
 }
