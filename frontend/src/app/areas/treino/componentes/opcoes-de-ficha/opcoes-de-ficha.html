@@ -1,0 +1,10 @@
+@for (opcao of opcoes(); track opcao.id) {
+  <app-opcao-de-ficha
+    [nome]="opcao.nome"
+    [texto]="opcao.texto"
+    [dias]="opcao.dias"
+    [escolhida]="escolhida() === opcao.id"
+    [desativada]="desativadas()"
+    (acionar)="desativadas() || escolher.emit(opcao.id)"
+  />
+}

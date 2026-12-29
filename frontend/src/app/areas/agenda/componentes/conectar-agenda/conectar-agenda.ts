@@ -7,11 +7,14 @@ import { URL_PARA_CONECTAR } from '../../dados/conexao';
 @Component({
   selector: 'app-conectar-agenda',
   imports: [Botao, EstadoVazio],
+  host: { '[class.no-painel]': 'noPainel()' },
   templateUrl: './conectar-agenda.html',
   styleUrl: './conectar-agenda.css',
 })
 export class ConectarAgenda {
   readonly reconectar = input.required<boolean>();
+  /** Dentro de um painel, a moldura é a do próprio painel. */
+  readonly noPainel = input(false);
 
   protected readonly url = URL_PARA_CONECTAR;
 }

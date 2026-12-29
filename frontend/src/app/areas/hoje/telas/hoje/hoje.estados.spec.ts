@@ -1,20 +1,20 @@
-import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
-import { Aplicacao } from '@testes/montar';
 import { textoDe } from '@testes/texto';
 import { EstadoDoPainel } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { Hoje } from './hoje';
+import { abrirHojeComAgenda } from '../../testes/agenda';
 
 /*
- * Os estados comuns aos painéis, exercitados num que ainda não busca dados: a carga e a falha são
- * simuladas escrevendo no estado. Os do painel Dinheiro estão em `painel-dinheiro.spec.ts`.
+ * Os estados comuns aos painéis, exercitados no do treino com a carga dele sem resposta: a carga e a
+ * falha são simuladas escrevendo no estado. Os do painel Dinheiro estão em `painel-dinheiro.spec.ts`.
  */
 async function abrirHoje() {
-  const app = new Aplicacao();
-  app.abrir('/');
-  await app.comSessao();
-  // Um dia sem tarefas, para o painel delas ficar parado enquanto os outros mudam.
-  (await app.chamada(URL_DAS_TAREFAS)).flush({ dia: '2026-12-27', diarias: [], avulsas: [] });
-  await app.assentar();
+  const { app, conectar } = await abrirHojeComAgenda({
+    dia: '2026-12-20',
+    diarias: [],
+    avulsas: [],
+  });
+  // Agenda sem eventos, para o painel dela ficar parado enquanto os outros mudam.
+  await conectar([]);
   const paineis = app.componente(Hoje)['paineis'];
   const painelDe = (area: string) => app.elemento(`section.${area}`)!;
   const mudar = async (area: string, estado: EstadoDoPainel) => {
@@ -29,7 +29,7 @@ async function abrirHoje() {
 const FALHA: EstadoDoPainel = { tentarDeNovo: () => undefined };
 
 const INTACTOS = [
-  'Agenda Em breve',
+  'Agenda Agenda: nada por aqui Nenhum evento hoje',
   'Tarefas Tarefas: nada por aqui Nenhuma tarefa para hoje Ver tarefas',
 ];
 const botaoDeRepetir = (painel: HTMLElement) => painel.querySelector('button');

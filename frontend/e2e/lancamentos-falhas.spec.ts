@@ -69,7 +69,7 @@ test('CA6: a falha de um envio fechado espera a volta a Finanças', async ({ pag
   const { envios, enviarEFechar } = await abrirSegurandoEnvios(page);
   await enviarEFechar('10');
   await page.getByRole('link', { name: 'Treino' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Treino do dia');
 
   await envios[0].abort();
   await page.getByRole('link', { name: 'Finanças' }).click();

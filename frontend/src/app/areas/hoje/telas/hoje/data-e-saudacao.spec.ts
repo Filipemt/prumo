@@ -1,5 +1,5 @@
 import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
-import { saudacao } from './data-e-saudacao';
+import { saudacao, saudacaoComNome } from './data-e-saudacao';
 
 /** Instante dado no relógio de São Paulo (UTC−3, sem horário de verão). */
 const emSaoPaulo = (horario: string) => new Date(`${horario}-03:00`);
@@ -28,4 +28,20 @@ describe('CA2: data em America/Sao_Paulo', () => {
   it('à meia-noite vira o dia', () => {
     expect(dataPorExtenso(emSaoPaulo('2026-12-23T00:00:00'))).toBe('quarta-feira, 23 de dezembro');
   });
+});
+
+describe('saudacaoComNome', () => {
+  const manha = emSaoPaulo('2026-12-22T09:00:00');
+
+  for (const [nome, esperada] of [
+    ['Maria da Silva', 'Bom dia, Maria.'],
+    ['  Ana  ', 'Bom dia, Ana.'],
+    ['usuario.teste@example.com', 'Bom dia.'],
+    ['', 'Bom dia.'],
+    [undefined, 'Bom dia.'],
+  ] as const) {
+    it(`com o nome ${JSON.stringify(nome)}, escreve "${esperada}"`, () => {
+      expect(saudacaoComNome(manha, nome)).toBe(esperada);
+    });
+  }
 });

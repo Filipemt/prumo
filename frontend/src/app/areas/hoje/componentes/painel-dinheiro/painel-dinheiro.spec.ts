@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LancamentosApi } from '@areas/financas/dados/lancamentos-api';
 import type { Resumo } from '@areas/financas/dados/resumo';
 import { Aplicacao } from '@testes/montar';
+import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { RESUMO, SEM_GASTO_HOJE, URL_DO_RESUMO, gasto } from '@areas/financas/dados/testes/resumo';
 import { TAREFAS, URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
 import { textoDe } from '@testes/texto';
@@ -17,8 +18,11 @@ async function abrirHoje() {
   await app.comSessao();
   const painel = () => app.elemento('section.dinheiro')!;
   const pedido = await app.chamada(URL_DO_RESUMO);
-  // As tarefas não são deste painel: respondidas, só sobram as chamadas dele.
+  // Tarefas e agenda não são deste painel: respondidas, só sobram as chamadas dele.
   (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);
+  (await app.chamada(URL_DA_SITUACAO)).flush({ situacao: 'DESCONECTADA' });
+  // O treino não é deste caso: sai da fila, sem resposta, e o painel dele fica carregando.
+  app.http.match((pedido) => pedido.url.startsWith('/api/treino/'));
   const responder = async (resumo: Resumo) => {
     pedido.flush(resumo);
     await app.assentar();

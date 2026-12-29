@@ -1,6 +1,9 @@
 import { Aplicacao } from '@testes/montar';
+import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
+import { URL_DE_HOJE } from '@areas/treino/dados/testes/sessao';
+import { URL_DAS_FICHAS, URL_DA_SEMANA } from '@areas/treino/dados/testes/treino';
 import { textoDe } from '@testes/texto';
 import { RELOGIO } from '@nucleo/formato/relogio';
 
@@ -32,7 +35,7 @@ describe('Hoje', () => {
     const app = await abrirHoje(new Date('2027-03-01T01:30:00Z'));
 
     expect(textoDe(app.elemento('app-cabecalho-de-tela .rotulo'))).toBe('domingo, 28 de fevereiro');
-    expect(textoDe(app.elemento('h1'))).toBe('Boa noite.');
+    expect(textoDe(app.elemento('h1'))).toBe('Boa noite, Usuário.');
   });
 
   it('CA2: vejo os painéis Agenda, Tarefas, Treino e Dinheiro', async () => {
@@ -46,15 +49,10 @@ describe('Hoje', () => {
     ]);
   });
 
-  it('CA3: área ainda não entregue mostra "Em breve", sem números nem ações', async () => {
+  it('CA3: com todas as áreas entregues, nenhum painel mostra "Em breve"', async () => {
     const app = await abrirHoje();
-    const semDados = [paineis(app)[0], paineis(app)[2]];
 
-    expect(semDados.map(textoDe)).toEqual(['Agenda Em breve', 'Treino de hoje Em breve']);
-    const acoes = semDados.flatMap((painel) => [
-      ...painel.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
-    ]);
-    expect(acoes).toEqual([]);
+    expect(paineis(app).map(textoDe).join(' ')).not.toContain('Em breve');
   });
 
   it('CA5: o acesso do painel Tarefas leva à rota de Tarefas', async () => {
@@ -67,11 +65,15 @@ describe('Hoje', () => {
     expect(app.router.url).toBe('/tarefas');
   });
 
-  it('as únicas chamadas dos painéis são o resumo financeiro e as tarefas', async () => {
+  it('as únicas chamadas dos painéis são tarefas, conexão da agenda, treino e resumo', async () => {
     const app = await abrirHoje();
 
     expect(app.http.match(() => true).map((p) => p.request.url)).toEqual([
       URL_DAS_TAREFAS,
+      URL_DA_SITUACAO,
+      URL_DE_HOJE,
+      URL_DAS_FICHAS,
+      URL_DA_SEMANA,
       URL_DO_RESUMO,
     ]);
   });

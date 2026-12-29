@@ -1,0 +1,66 @@
+:host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  /* Mais largo que os 96 px do design para "9999,99" caber inteiro. */
+  width: 108px;
+}
+
+.sem-carga {
+  color: var(--cor-apoio);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.caixa {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: var(--alvo-toque);
+  padding-inline: 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-item);
+  background: var(--cor-fundo);
+  cursor: text;
+}
+
+.caixa:focus-within {
+  border: 1.5px solid var(--cor-destaque);
+}
+
+.caixa:has([aria-invalid='true']) {
+  border-color: var(--cor-perigo);
+}
+
+input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: right;
+  caret-color: var(--cor-destaque);
+}
+
+input::placeholder {
+  color: var(--cor-fraca);
+}
+
+/* Em tela estreita o respiro cede espaço ao número. */
+@media (width < 360px) {
+  .caixa {
+    padding-inline: 8px;
+  }
+}
+
+.unidade {
+  color: var(--cor-apoio);
+  font-size: 12px;
+}

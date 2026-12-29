@@ -1,0 +1,33 @@
+<section appPainel tamanho="da-tela" aria-labelledby="sessao">
+  <app-cabecalho-do-painel
+    icone="treino"
+    titulo="Sessão"
+    idDoTitulo="sessao"
+    direita="texto"
+    [texto]="iniciado()"
+  />
+  <app-cronometro rotulo="Tempo decorrido" [valor]="decorrido()" [aoVivo]="true" />
+  <app-barra-de-progresso rotulo="Feitos" [feitas]="feitos()" [total]="total()" />
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  @if (comBotao()) {
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      [attr.aria-disabled]="concluindo() || null"
+      (click)="concluir.emit()"
+    >
+      {{ concluindo() ? 'Concluindo…' : 'Concluir treino' }}
+    </button>
+  }
+  <button
+    type="button"
+    class="descartar"
+    [attr.aria-disabled]="concluindo() || null"
+    (click)="descartar.emit($any($event.currentTarget))"
+  >
+    Descartar treino
+  </button>
+</section>

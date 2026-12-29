@@ -17,10 +17,10 @@ import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
 import { EtiquetaDaTarefa, LinhaDeTarefa } from '@componentes/linha-de-tarefa/linha-de-tarefa';
 import { Painel } from '@componentes/painel/painel';
+import { tituloDoDia } from '@nucleo/formato/titulo-do-dia';
 import { CarregandoHistorico } from '../../componentes/carregando-historico/carregando-historico';
 import { PaginasDoHistorico } from '../../dados/paginas-do-historico';
 import { TipoDeTarefa } from '../../dados/tarefa';
-import { tituloDoDia } from '../../dados/titulo-do-dia';
 
 const ETIQUETAS: Record<TipoDeTarefa, EtiquetaDaTarefa> = {
   DIARIA: { tipo: 'diaria', rotulo: 'Diária' },

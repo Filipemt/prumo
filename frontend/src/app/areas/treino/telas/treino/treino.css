@@ -8,11 +8,41 @@ app-cabecalho-de-tela {
   margin-top: 24px;
 }
 
-.fichas {
-  align-self: flex-end;
-  min-height: var(--alvo-toque);
-  margin-block-end: -8px;
+/* No celular os dois links ficam um sobre o outro, à direita do título; cada um com 44 px. */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-block: -12px -12px;
   margin-inline-start: auto;
+}
+
+.links a {
+  min-height: var(--alvo-toque);
+}
+
+.paineis,
+app-estado-de-erro,
+.sozinho {
+  margin-inline: -4px;
+}
+
+.paineis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+app-estado-de-erro,
+.sozinho {
+  align-self: center;
+  max-width: none;
+  width: calc(100% + 8px);
+}
+
+.paineis app-estado-vazio {
+  max-width: none;
 }
 
 @media (width >= 900px) {
@@ -22,5 +52,52 @@ app-cabecalho-de-tela {
 
   app-cabecalho-de-tela {
     margin-top: 0;
+  }
+
+  .links {
+    flex-direction: row;
+    gap: 24px;
+    margin-block: 0;
+  }
+
+  .acao {
+    margin-inline-start: auto;
+  }
+
+  .links + .acao {
+    margin-inline-start: 8px;
+  }
+
+  .paineis,
+  app-estado-de-erro,
+  .sozinho {
+    margin-inline: 0;
+  }
+
+  app-estado-de-erro,
+  .sozinho {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 358px;
+  }
+}
+
+@media (width >= 1100px) {
+  .paineis {
+    grid-template-columns: minmax(0, 628fr) minmax(0, 400fr);
+    gap: 20px;
+  }
+
+  .principal {
+    grid-area: 1 / 1;
+  }
+
+  .lateral,
+  :host ::ng-deep app-carregando-treino .lateral {
+    grid-area: 1 / 2;
+  }
+
+  :host ::ng-deep app-carregando-treino .principal {
+    grid-area: 1 / 1;
   }
 }

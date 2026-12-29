@@ -1,0 +1,83 @@
+<app-cabecalho-do-painel
+  [icone]="painel().icone"
+  [titulo]="painel().titulo"
+  [idDoTitulo]="'painel-' + painel().area"
+/>
+<app-conteudo-do-painel [estado]="painel().estado()" [titulo]="painel().titulo">
+  <div esqueleto class="esqueleto">
+    <app-esqueleto class="nome-da-ficha" />
+    <app-esqueleto class="descricao-da-ficha" />
+    <app-esqueleto />
+    <app-esqueleto />
+    <app-esqueleto />
+  </div>
+  <div class="treino-de-hoje">
+    @switch (loja.situacao()) {
+      @case ('antes') {
+        @let previa = ficha()!;
+        <div class="titulo">
+          <p class="nome">{{ previa.nome }}</p>
+          @if (previa.descricao) {
+            <p class="texto-apoio">{{ previa.descricao }}</p>
+          }
+        </div>
+        <div>
+          <p class="rotulo" id="ultima-carga">Última carga</p>
+          <ul aria-labelledby="ultima-carga">
+            @for (linha of previa.linhas; track $index) {
+              <li
+                appLinhaDeDetalhe
+                [quebra]="true"
+                [rotulo]="linha.nome"
+                [valor]="linha.valor"
+                [divisoria]="!$last"
+              ></li>
+            }
+          </ul>
+        </div>
+      }
+      @case ('em-andamento')
+      @case ('concluido') {
+        <div class="titulo">
+          <p class="nome">{{ loja.treino()!.fichaNome }}</p>
+          <p class="texto-apoio">{{ resumo() }}</p>
+        </div>
+      }
+      @default {
+        <div class="titulo">
+          <p class="nome">Dia de descanso</p>
+          <p class="texto-apoio">Nenhuma ficha para hoje</p>
+        </div>
+      }
+    }
+    @if (loja.situacao() === 'em-andamento' || loja.situacao() === 'concluido') {
+      <app-barra-de-progresso
+        rotulo="Feitos"
+        [feitas]="loja.feitos()"
+        [total]="loja.exercicios().length"
+      />
+    }
+    @if (aviso(); as aviso) {
+      <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+    }
+    @switch (loja.situacao()) {
+      @case ('antes') {
+        <button
+          appBotao
+          type="button"
+          class="acao"
+          [attr.aria-disabled]="loja.enviando() === 'iniciar' || null"
+          (click)="iniciar(ficha()!.id)"
+        >
+          {{ loja.enviando() === 'iniciar' ? 'Iniciando…' : 'Iniciar treino' }}
+        </button>
+      }
+      @case ('em-andamento') {
+        <a appBotao variante="primario" class="acao" [routerLink]="rota">Continuar treino</a>
+      }
+      @case ('concluido') {
+        <a appBotao variante="contorno" class="acao" [routerLink]="rota">Ver treino</a>
+      }
+    }
+  </div>
+</app-conteudo-do-painel>

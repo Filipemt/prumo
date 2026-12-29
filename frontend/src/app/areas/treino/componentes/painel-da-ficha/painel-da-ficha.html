@@ -1,0 +1,33 @@
+<section appPainel tamanho="da-tela" aria-labelledby="ficha-de-hoje">
+  <app-cabecalho-do-painel
+    icone="treino"
+    titulo="Ficha de hoje"
+    idDoTitulo="ficha-de-hoje"
+    direita="texto"
+    [texto]="nomeDoDia()"
+  />
+  <div class="descricao">
+    <p class="grupo">{{ ficha().descricao || ficha().nome }}</p>
+    <p class="texto-apoio">{{ quantidade() }}</p>
+  </div>
+  <p class="texto-apoio">
+    Inicie o treino para marcar cada exercício como feito e registrar a carga.
+  </p>
+  <button appLink type="button" class="trocar" (click)="trocar.emit($any($event.currentTarget))">
+    Trocar ficha
+  </button>
+  @if (aviso(); as aviso) {
+    <app-alerta [titulo]="aviso.titulo" [texto]="aviso.texto" />
+  }
+  @if (comBotao()) {
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      [attr.aria-disabled]="iniciando() || null"
+      (click)="iniciar.emit()"
+    >
+      {{ iniciando() ? 'Iniciando…' : 'Iniciar treino' }}
+    </button>
+  }
+</section>

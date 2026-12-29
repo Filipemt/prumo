@@ -24,6 +24,10 @@
   white-space: nowrap;
 }
 
+.texto {
+  color: var(--cor-texto);
+}
+
 .gasto {
   color: var(--cor-perigo);
 }
@@ -49,4 +53,24 @@
   overflow-wrap: anywhere;
   text-align: right;
   white-space: normal;
+}
+
+:host(.acionavel) {
+  min-height: var(--alvo-toque);
+  padding-block: 0;
+}
+
+button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
 }
