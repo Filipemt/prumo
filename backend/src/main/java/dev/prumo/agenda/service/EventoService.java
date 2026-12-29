@@ -15,12 +15,16 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 
 /** Os eventos vêm do Google a cada consulta; nada é guardado. */
 @Service
 public class EventoService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(EventoService.class);
 
   /** A grade de um mês tem no máximo seis semanas. */
   private static final int MAXIMO_DE_DIAS = 42;
@@ -37,7 +41,9 @@ public class EventoService {
   public List<Evento> consultar(long usuarioId, LocalDate inicio, LocalDate fim) {
     validar(inicio, fim);
     try {
-      return acesso.comAcesso(usuarioId, token -> doPeriodo(token, inicio, fim));
+      List<Evento> eventos = acesso.comAcesso(usuarioId, token -> doPeriodo(token, inicio, fim));
+      LOG.info("Consulta de eventos (usuário {}, itens {})", usuarioId, eventos.size());
+      return eventos;
     } catch (RestClientException e) {
       throw FalhasDoGoogle.indisponivel(e);
     }
