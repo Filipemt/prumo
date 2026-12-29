@@ -48,9 +48,9 @@ public class LancamentoService {
     this.clock = clock;
   }
 
-  public List<Categoria> categorias() {
+  public List<Categoria> categorias(long dono) {
     List<Categoria> lidas = categorias.listar();
-    LOG.info("Consulta de categorias (itens {})", lidas.size());
+    LOG.info("Consulta de categorias (usuário {}, itens {})", dono, lidas.size());
     return lidas;
   }
 
@@ -80,9 +80,9 @@ public class LancamentoService {
     if (!gravado.temOConteudoDe(dados)) {
       throw new LancamentoJaGravadoException();
     }
+    var repetido = new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data()));
     LOG.info("Lançamento já gravado, pedido repetido (usuário {}, id {})", dono, gravado.id());
-    return new Criacao(
-        new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data())), false);
+    return new Criacao(repetido, false);
   }
 
   @Transactional

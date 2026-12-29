@@ -48,8 +48,8 @@ class LancamentoController {
   }
 
   @GetMapping("/categorias")
-  List<CategoriaResponse> categorias() {
-    return service.categorias().stream().map(CategoriaResponse::de).toList();
+  List<CategoriaResponse> categorias(Principal usuario) {
+    return service.categorias(dono(usuario)).stream().map(CategoriaResponse::de).toList();
   }
 
   /** A chave é opcional; repetida, a resposta é 200 com o que já estava gravado. */
