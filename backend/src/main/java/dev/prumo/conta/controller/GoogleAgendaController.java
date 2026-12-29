@@ -9,6 +9,8 @@ import dev.prumo.conta.service.ConexaoGoogleAgendaService;
 import jakarta.servlet.http.HttpSession;
 import java.net.URI;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/conta/agenda")
 class GoogleAgendaController {
+
+  private static final Logger LOG = LoggerFactory.getLogger(GoogleAgendaController.class);
 
   private static final String PEDIDO = "prumo.agenda.pedido";
 
@@ -40,7 +44,7 @@ class GoogleAgendaController {
   ResponseEntity<Void> conectar(
       @AuthenticationPrincipal UsuarioAutenticado usuario, HttpSession sessao) {
     if (!conexao.disponivel()) {
-      return voltar(ResultadoDaConexao.INDISPONIVEL);
+      return voltar(usuario, ResultadoDaConexao.INDISPONIVEL);
     }
     PedidoDeConexao pedido = conexao.novoPedido();
     sessao.setAttribute(PEDIDO, pedido);
@@ -57,19 +61,20 @@ class GoogleAgendaController {
       @RequestParam(required = false) String error) {
     if (!(sessao.getAttribute(PEDIDO) instanceof PedidoDeConexao pedido)
         || !pedido.state().equals(state)) {
-      return voltar(ResultadoDaConexao.FALHA);
+      return voltar(usuario, ResultadoDaConexao.FALHA);
     }
     sessao.removeAttribute(PEDIDO);
     if ("access_denied".equals(error)) {
-      return voltar(ResultadoDaConexao.CANCELADA);
+      return voltar(usuario, ResultadoDaConexao.CANCELADA);
     }
     if (error != null || code == null || code.isBlank()) {
-      return voltar(ResultadoDaConexao.FALHA);
+      return voltar(usuario, ResultadoDaConexao.FALHA);
     }
-    return voltar(conexao.concluir(usuario.id(), usuario.email(), code, pedido));
+    return voltar(usuario, conexao.concluir(usuario.id(), usuario.email(), code, pedido));
   }
 
-  private ResponseEntity<Void> voltar(ResultadoDaConexao resultado) {
+  private ResponseEntity<Void> voltar(UsuarioAutenticado usuario, ResultadoDaConexao resultado) {
+    LOG.info("Conexão da agenda: {} (usuário {})", resultado, usuario.id());
     return redirecionar(
         URI.create(
             auth.publicUrl() + "/agenda?conexao=" + resultado.name().toLowerCase(Locale.ROOT)));

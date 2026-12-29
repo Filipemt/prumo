@@ -22,4 +22,9 @@ final class FalhasDoGoogle {
             : "sem resposta legível");
     return new UsoDaAgendaException(Motivo.GOOGLE_INDISPONIVEL);
   }
+
+  static UsoDaAgendaException paginasDemais() {
+    LOG.warn("Falha ao usar o Google Agenda (páginas demais)");
+    return new UsoDaAgendaException(Motivo.GOOGLE_INDISPONIVEL);
+  }
 }
