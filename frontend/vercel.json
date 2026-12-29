@@ -9,7 +9,7 @@
     }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://prumo-api.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://prumo-api-h6fh.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
