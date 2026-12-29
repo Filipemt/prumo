@@ -70,4 +70,4 @@ A esteira vem do [AI Squad](https://github.com/lucasmarujo/ai-squad) e os
 documentos de regras, do
 [Agent Project Template](https://github.com/Filipemt/agent-project-template)
 (commit `96b2e30`), com adaptações. Em 20/12/2026 nenhum dos dois tinha arquivo
-de licença; confirmar com os autores antes de tornar este repositório público.
+de licença; a confirmação com os autores continua pendente.
