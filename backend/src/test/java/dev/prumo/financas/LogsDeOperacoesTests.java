@@ -2,8 +2,8 @@ package dev.prumo.financas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.prumo.LinhasDoLog;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,62 +13,44 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class LogsDeOperacoesTests extends TesteDeFinancas {
 
-  private long usuario() {
-    return jdbc.sql("select id from usuario").query(Long.class).single();
-  }
-
-  /**
-   * Só o texto das linhas da aplicação. Hash de contêiner, porta, processo e horário têm números
-   * que podem coincidir com os valores do teste.
-   */
-  private static String mensagens(CapturedOutput saida) {
-    return saida
-        .getAll()
-        .lines()
-        .filter(linha -> linha.matches(".* (dev|d)\\.(prumo|p)\\..* : .*"))
-        .map(linha -> linha.substring(linha.indexOf(" : ") + 3))
-        .collect(Collectors.joining("\n"));
-  }
-
   @Test
-  @DisplayName("Cada consulta e escrita das finanças é registrada uma vez, sem valor nem texto")
+  @DisplayName("Cada pedido das finanças tem um resultado, com o id e sem valor nem texto")
   void operacoes(CapturedOutput saida) {
-    long u = usuario();
+    int inicio = saida.getAll().length();
     long id = criarId("GASTO", "7391.53", null);
-    assertThat(dona.get("/api/financas/categorias").statusCode()).isEqualTo(200);
+    dona.get("/api/financas/categorias");
     idsListados(dona, "mes=2026-12");
-    assertThat(dona.get(LANCAMENTOS + "/" + id).statusCode()).isEqualTo(200);
-    assertThat(dona.get("/api/financas/resumo").statusCode()).isEqualTo(200);
-    assertThat(editar(dona, id, corpo("GASTO", "8462.17", "2026-12-22")).statusCode())
-        .isEqualTo(200);
-    assertThat(excluir(dona, id).statusCode()).isEqualTo(200);
+    dona.get(LANCAMENTOS + "/" + id);
+    dona.get("/api/financas/resumo");
+    editar(dona, id, corpo("GASTO", "8462.17", "2026-12-22"));
+    excluir(dona, id);
 
-    String registro = "(usuário " + u + ", id " + id + ")";
-    assertThat(saida)
-        .containsOnlyOnce("Lançamento criado " + registro)
-        .containsOnlyOnce("Consulta de categorias (usuário " + u + ", itens ")
-        .containsOnlyOnce("Consulta de lançamentos (usuário " + u + ", itens 1)")
-        .containsOnlyOnce("Consulta de lançamento " + registro)
-        .containsOnlyOnce("Consulta de resumo (usuário " + u + ")")
-        .containsOnlyOnce("Lançamento editado " + registro)
-        .containsOnlyOnce("Lançamento excluído " + registro);
-    assertThat(mensagens(saida))
-        // Uma linha de cada serviço: o filtro não pode deixar de ver um deles sem o teste falhar.
-        .contains("Lançamento criado " + registro, "Consulta de resumo (usuário " + u + ")")
-        .doesNotContain("7391", "8462", "item fictício", "Mercado", "2026-12");
+    String comId = " ms, id " + id + ")";
+    assertThat(LinhasDoLog.resultados(saida, inicio))
+        .containsExactly(
+            "INFO Lançamento criado com sucesso (201, N" + comId,
+            "INFO Categorias consultadas com sucesso (200, N ms)",
+            "INFO Lançamentos consultados com sucesso (200, N ms)",
+            "INFO Lançamento consultado com sucesso (200, N ms)",
+            "INFO Resumo financeiro consultado com sucesso (200, N ms)",
+            "INFO Lançamento editado com sucesso (200, N" + comId,
+            "INFO Lançamento excluído com sucesso (200, N" + comId);
   }
 
   @Test
   @DisplayName("O ajuste é registrado sem o valor, inclusive quando não há o que gravar")
   void ajuste(CapturedOutput saida) {
     String pedido = "{\"tipo\":\"AJUSTE_SALDO\",\"valorReal\":6183.29}";
-    assertThat(dona.post("/api/financas/ajustes", pedido).statusCode()).isEqualTo(201);
-    assertThat(dona.post("/api/financas/ajustes", pedido).statusCode()).isEqualTo(200);
+    int inicio = saida.getAll().length();
+    dona.post("/api/financas/ajustes", pedido);
+    dona.post("/api/financas/ajustes", pedido);
 
-    assertThat(saida)
-        .containsOnlyOnce("Ajuste criado (usuário " + usuario() + ", id ")
-        .containsOnlyOnce("Ajuste sem diferença, nada gravado (usuário " + usuario() + ")");
-    assertThat(mensagens(saida)).contains("Ajuste criado").doesNotContain("6183");
+    long id = jdbc.sql("select id from lancamento").query(Long.class).single();
+    assertThat(LinhasDoLog.resultados(saida, inicio))
+        .containsExactly(
+            "INFO Ajuste de saldo concluído com sucesso (201, N ms, id " + id + ")",
+            "INFO Ajuste sem diferença, nada gravado",
+            "INFO Ajuste de saldo concluído com sucesso (200, N ms)");
   }
 
   @Test
@@ -76,28 +58,20 @@ class LogsDeOperacoesTests extends TesteDeFinancas {
   void pedidoRepetido(CapturedOutput saida) {
     String chave = UUID.randomUUID().toString();
     String pedido = corpo("GASTO", "7391.53", null);
+    int inicio = saida.getAll().length();
 
-    assertThat(enviarComChave(chave, pedido)).isEqualTo(201);
-    assertThat(saida).doesNotContain("Lançamento já gravado");
-    assertThat(enviarComChave(chave, pedido)).isEqualTo(200);
+    enviarComChave(chave, pedido);
+    enviarComChave(chave, pedido);
+    enviarComChave(chave, corpo("GASTO", "11.00", null));
 
     long id = jdbc.sql("select id from lancamento").query(Long.class).single();
-    String registro = "(usuário " + usuario() + ", id " + id + ")";
-    assertThat(saida)
-        .containsOnlyOnce("Lançamento criado " + registro)
-        .containsOnlyOnce("Lançamento já gravado, pedido repetido " + registro);
-    assertThat(mensagens(saida)).doesNotContain("7391", chave);
-  }
-
-  @Test
-  @DisplayName("Pedido repetido com outro conteúdo é recusado e não entra no log")
-  void pedidoRepetidoRecusado(CapturedOutput saida) {
-    String chave = UUID.randomUUID().toString();
-    assertThat(enviarComChave(chave, corpo("GASTO", "10.00", null))).isEqualTo(201);
-
-    assertThat(enviarComChave(chave, corpo("GASTO", "11.00", null))).isEqualTo(409);
-
-    assertThat(saida).doesNotContain("Lançamento já gravado");
+    String comId = " ms, id " + id + ")";
+    assertThat(LinhasDoLog.resultados(saida, inicio))
+        .containsExactly(
+            "INFO Lançamento criado com sucesso (201, N" + comId,
+            "INFO Lançamento já gravado, pedido repetido",
+            "INFO Lançamento criado com sucesso (200, N" + comId,
+            "WARN Não foi possível criar um lançamento: conflito (409, N ms)");
   }
 
   private int enviarComChave(String chave, String pedido) {
@@ -135,6 +109,8 @@ class LogsDeOperacoesTests extends TesteDeFinancas {
       jdbc.sql("drop function recusar_commit()").update();
     }
 
-    assertThat(saida).doesNotContain("Lançamento criado");
+    assertThat(LinhasDoLog.resultados(saida, 0))
+        .contains("ERROR Falha ao criar um lançamento: erro interno (500, N ms)")
+        .noneMatch(linha -> linha.contains("com sucesso (201"));
   }
 }

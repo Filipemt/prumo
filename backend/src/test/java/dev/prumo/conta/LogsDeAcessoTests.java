@@ -66,13 +66,11 @@ class LogsDeAcessoTests {
   }
 
   @Test
-  @DisplayName("Visita sem login, logout anônimo e health não entram no log")
-  void semRuido(CapturedOutput saida) {
-    assertThat(browser.get("/api/auth/me").statusCode()).isEqualTo(401);
+  @DisplayName("Logout anônimo não diz que alguém saiu")
+  void logoutAnonimo(CapturedOutput saida) {
     assertThat(browser.post("/api/auth/logout", null).statusCode()).isEqualTo(204);
-    browser.get("/api/health");
 
-    assertThat(saida).doesNotContain("Logout", "Login", "Requisição recusada", " WARN ");
+    assertThat(saida).doesNotContain("Logout (usuário");
   }
 
   @Test

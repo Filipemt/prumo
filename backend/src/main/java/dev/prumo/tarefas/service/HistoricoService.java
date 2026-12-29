@@ -7,15 +7,11 @@ import dev.prumo.tarefas.repository.HistoricoRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /** O que foi concluído em cada dia. Só consulta. O dono é sempre o da sessão. */
 @Service
 public class HistoricoService {
-
-  private static final Logger LOG = LoggerFactory.getLogger(HistoricoService.class);
 
   /** Depois de qualquer dia que o banco guarde: sem corte, a página começa no mais recente. */
   private static final LocalDate SEM_CORTE = LocalDate.of(10_000, 1, 1);
@@ -36,10 +32,6 @@ public class HistoricoService {
   public PaginaDoHistorico pagina(long dono, LocalDate antes, int tamanho) {
     // Um dia a mais diz se há próxima página.
     List<DiaDoHistorico> dias = historico.listar(dono, corte(antes), tamanho + 1);
-    LOG.info(
-        "Consulta do histórico de tarefas (usuário {}, dias {})",
-        dono,
-        Math.min(dias.size(), tamanho));
     if (dias.size() <= tamanho) {
       return new PaginaDoHistorico(dias, null);
     }

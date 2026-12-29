@@ -97,7 +97,7 @@ class LogDeErroInesperadoTests {
     assertThat(saida.getAll().lines().filter(linha -> linha.contains(" ERROR "))).hasSize(1);
     assertThat(saida)
         .contains(
-            "Erro inesperado em GET /api/teste/quebra/{nome}",
+            "Falha ao atender o pedido de uma rota desconhecida: erro interno (500, ",
             "java.lang.IllegalStateException",
             "Caused by: java.sql.SQLException (SQLState 23505)",
             "at dev.prumo.comum.LogDeErroInesperadoTests$RotaQuebrada.quebrar")
@@ -147,7 +147,7 @@ class LogDeErroInesperadoTests {
     // Sem o bloco final, o cliente sabe que a resposta não está inteira.
     assertThat(resposta).startsWith("HTTP/1.1 200").doesNotEndWith("0\r\n\r\n");
     assertThat(saida)
-        .contains("Erro inesperado em GET /api/teste/quebra-no-meio", "Resposta interrompida.")
+        .contains("Falha ao atender o pedido de uma rota desconhecida", "Resposta interrompida.")
         .doesNotContain("sigiloso", "sendError");
   }
 

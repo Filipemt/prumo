@@ -45,11 +45,8 @@ class TestLoginController {
     Usuario usuario =
         login
             .autenticar(credencial.email(), credencial.senha())
-            .orElseThrow(() -> {
-              LOG.info("Login de teste recusado");
-              return new ResponseStatusException(
-                  HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
-            });
+            .orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos."));
     sessao.abrir(usuario, request, response);
     LOG.info("Login de teste aceito (usuário {})", usuario.id());
   }

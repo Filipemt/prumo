@@ -2,6 +2,8 @@ package dev.prumo.conta;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.prumo.LinhasDoLog;
+import dev.prumo.LinhasDoLog.Linha;
 import dev.prumo.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,16 +30,18 @@ class LogDoLimiteTests {
   void limiteAtingidoViraAvisoSemEnderecoNemConsulta(CapturedOutput saida) {
     TestBrowser browser = new TestBrowser(port);
     browser.get("/api/auth/login/google");
-    assertThat(saida).doesNotContain("Limite de tentativas");
+    int inicio = saida.getAll().length();
 
     var resposta = browser.get("/api/auth/callback/google?code=codigo-sigiloso&state=b");
 
     assertThat(resposta.statusCode()).isEqualTo(429);
-    assertThat(saida.getAll().lines().filter(linha -> linha.contains("Limite de tentativas")))
-        .singleElement()
-        .asString()
-        .contains(" WARN ")
-        .matches(".* : Limite de tentativas de login atingido \\(nova tentativa em \\d+ s\\)");
-    assertThat(saida).doesNotContain("codigo-sigiloso");
+    // As linhas inteiras: qualquer coisa acrescentada a elas, como o IP, reprova.
+    assertThat(LinhasDoLog.desde(saida, inicio))
+        .extracting(Linha::texto)
+        .containsExactly(
+            "INFO Recebido pedido para concluir o login com Google "
+                + "(GET /api/auth/callback/{provedor})",
+            "WARN Não foi possível concluir o login com Google: "
+                + "limite de tentativas (429, N ms)");
   }
 }

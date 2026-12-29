@@ -8,8 +8,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,8 +20,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * ignorados de propósito: qualquer cliente pode escrevê-los.
  */
 public class LoginRateLimitFilter extends OncePerRequestFilter {
-
-  private static final Logger LOG = LoggerFactory.getLogger(LoginRateLimitFilter.class);
 
   private final List<RequestMatcher> tentativas =
       List.of(
@@ -55,7 +51,6 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
       chain.doFilter(request, response);
       return;
     }
-    LOG.warn("Limite de tentativas de login atingido (nova tentativa em {} s)", espera);
     response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(espera));
     String accept = request.getHeader(HttpHeaders.ACCEPT);
     if (accept != null && accept.contains(MediaType.TEXT_HTML_VALUE)) {

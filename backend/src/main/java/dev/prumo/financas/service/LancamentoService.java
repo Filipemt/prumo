@@ -1,7 +1,7 @@
 package dev.prumo.financas.service;
 
-import dev.prumo.comum.AposCommit;
 import dev.prumo.comum.CamposInvalidosException;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.financas.model.Categoria;
 import dev.prumo.financas.model.Criacao;
 import dev.prumo.financas.model.DadosDoLancamento;
@@ -48,10 +48,8 @@ public class LancamentoService {
     this.clock = clock;
   }
 
-  public List<Categoria> categorias(long dono) {
-    List<Categoria> lidas = categorias.listar();
-    LOG.info("Consulta de categorias (usuário {}, itens {})", dono, lidas.size());
-    return lidas;
+  public List<Categoria> categorias() {
+    return categorias.listar();
   }
 
   /**
@@ -71,9 +69,9 @@ public class LancamentoService {
       return repetida(dono, gravado.get(), dados);
     }
     long id = lancamentos.inserir(dono, dados, chave);
-    var criado = new LancamentoComTotais(achar(dono, id), conferirETotalizar(dono, dados.data()));
-    AposCommit.executar(() -> LOG.info("Lançamento criado (usuário {}, id {})", dono, id));
-    return new Criacao(criado, true);
+    Requisicao.registro(id);
+    return new Criacao(
+        new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data())), true);
   }
 
   private Criacao repetida(long dono, Lancamento gravado, DadosDoLancamento dados) {
@@ -81,7 +79,8 @@ public class LancamentoService {
       throw new LancamentoJaGravadoException();
     }
     var repetido = new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data()));
-    LOG.info("Lançamento já gravado, pedido repetido (usuário {}, id {})", dono, gravado.id());
+    LOG.info("Lançamento já gravado, pedido repetido");
+    Requisicao.registro(gravado.id());
     return new Criacao(repetido, false);
   }
 
@@ -90,13 +89,12 @@ public class LancamentoService {
     // Sem data na edição não há padrão: hoje apagaria a data que já existe.
     DadosDoLancamento dados = validar(informado, null);
     lancamentos.travarDono(dono);
-    if (achar(dono, id).tipo().ehAjuste()) {
+    if (buscar(dono, id).tipo().ehAjuste()) {
       throw new AjusteNaoEditavelException();
     }
     lancamentos.atualizar(dono, id, dados);
-    var editado = new LancamentoComTotais(achar(dono, id), conferirETotalizar(dono, dados.data()));
-    AposCommit.executar(() -> LOG.info("Lançamento editado (usuário {}, id {})", dono, id));
-    return editado;
+    Requisicao.registro(id);
+    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
   }
 
   /**
@@ -116,7 +114,7 @@ public class LancamentoService {
     // A escala só é fixada aqui: o limite da API já recusou casas demais.
     BigDecimal diferenca = valorReal.setScale(2).subtract(atual);
     if (diferenca.signum() == 0) {
-      LOG.info("Ajuste sem diferença, nada gravado (usuário {})", dono);
+      LOG.info("Ajuste sem diferença, nada gravado");
       return new LancamentoComTotais(null, antes);
     }
     if (diferenca.abs().compareTo(VALOR_MAXIMO) > 0) {
@@ -125,28 +123,20 @@ public class LancamentoService {
     }
     long id =
         lancamentos.inserir(dono, new DadosDoLancamento(tipo, diferenca, null, "", hoje), null);
-    var ajuste = new LancamentoComTotais(achar(dono, id), conferirETotalizar(dono, hoje));
-    AposCommit.executar(() -> LOG.info("Ajuste criado (usuário {}, id {})", dono, id));
-    return ajuste;
+    Requisicao.registro(id);
+    return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, hoje));
   }
 
   @Transactional
   public Totais excluir(long dono, long id) {
     lancamentos.travarDono(dono);
-    Lancamento excluido = achar(dono, id);
+    Lancamento excluido = buscar(dono, id);
     lancamentos.excluir(dono, id);
-    Totais totais = conferirETotalizar(dono, excluido.data());
-    AposCommit.executar(() -> LOG.info("Lançamento excluído (usuário {}, id {})", dono, id));
-    return totais;
+    Requisicao.registro(id);
+    return conferirETotalizar(dono, excluido.data());
   }
 
   public Lancamento buscar(long dono, long id) {
-    Lancamento lido = achar(dono, id);
-    LOG.info("Consulta de lançamento (usuário {}, id {})", dono, id);
-    return lido;
-  }
-
-  private Lancamento achar(long dono, long id) {
     return lancamentos.buscar(dono, id).orElseThrow(LancamentoNaoEncontradoException::new);
   }
 
@@ -155,14 +145,11 @@ public class LancamentoService {
     if (mes.getYear() > ULTIMO_ANO) {
       throw new CamposInvalidosException(Map.of("mes", "Valor inválido."));
     }
-    var lidos =
-        new Pagina<>(
-            lancamentos.listar(dono, mes, tamanho, (long) pagina * tamanho),
-            pagina,
-            tamanho,
-            lancamentos.contar(dono, mes));
-    LOG.info("Consulta de lançamentos (usuário {}, itens {})", dono, lidos.itens().size());
-    return lidos;
+    return new Pagina<>(
+        lancamentos.listar(dono, mes, tamanho, (long) pagina * tamanho),
+        pagina,
+        tamanho,
+        lancamentos.contar(dono, mes));
   }
 
   /**

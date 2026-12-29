@@ -87,7 +87,7 @@ class PerfilLocalTests {
             "/api/auth/test-login", CredencialDeTeste.json("alguem@example.com", "senha-sigilosa"));
 
     assertThat(log)
-        .contains("Login de teste recusado")
+        .contains("Não foi possível entrar com o usuário de teste: não autenticado (401, ")
         .doesNotContain("alguem@example.com", "senha-sigilosa");
   }
 

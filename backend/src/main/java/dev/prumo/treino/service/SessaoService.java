@@ -1,7 +1,7 @@
 package dev.prumo.treino.service;
 
-import dev.prumo.comum.AposCommit;
 import dev.prumo.comum.CamposInvalidosException;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.treino.model.ExercicioDaSessao;
 import dev.prumo.treino.model.Ficha;
 import dev.prumo.treino.model.Sessao;
@@ -10,8 +10,6 @@ import dev.prumo.treino.repository.SessaoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,8 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class SessaoService {
-
-  private static final Logger LOG = LoggerFactory.getLogger(SessaoService.class);
 
   private final SessaoRepository sessoes;
   private final FichaRepository fichas;
@@ -46,7 +42,7 @@ public class SessaoService {
       throw new TreinoRecusadoException("Já há um treino em andamento.");
     }
     long id = sessoes.iniciar(dono, ficha.id(), ficha.nome(), momento.hoje(), momento.agora());
-    AposCommit.executar(() -> LOG.info("Treino iniciado (usuário {}, id {})", dono, id));
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -66,9 +62,7 @@ public class SessaoService {
     if (!sessoes.marcar(dono, id, posicao, feito, carga)) {
       throw new ExercicioNaoEncontradoException();
     }
-    AposCommit.executar(() ->
-        LOG.info(
-            "Exercício do treino marcado (usuário {}, id {}) na posição {}", dono, id, posicao));
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -78,7 +72,7 @@ public class SessaoService {
     Momento momento = Momento.de(clock);
     exigirEmAndamento(buscar(dono, id), momento);
     sessoes.concluir(dono, id, momento.agora());
-    AposCommit.executar(() -> LOG.info("Treino concluído (usuário {}, id {})", dono, id));
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -88,7 +82,7 @@ public class SessaoService {
     fichas.travarDono(dono);
     exigirEmAndamento(buscar(dono, id), Momento.de(clock));
     sessoes.apagar(dono, id);
-    AposCommit.executar(() -> LOG.info("Treino descartado (usuário {}, id {})", dono, id));
+    Requisicao.registro(id);
   }
 
   private static void exigirEmAndamento(Sessao sessao, Momento momento) {

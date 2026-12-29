@@ -2,7 +2,7 @@ package dev.prumo.treino;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.stream.Collectors;
+import dev.prumo.LinhasDoLog;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,14 +12,10 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 class LogsDeOperacoesTests extends TesteDeSessao {
 
-  private long usuario() {
-    return jdbc.sql("select id from usuario").query(Long.class).single();
-  }
-
   @Test
-  @DisplayName("Cada consulta e escrita das fichas e da semana é registrada uma vez, sem os textos")
+  @DisplayName("Cada pedido das fichas e da semana tem um resultado, sem os textos")
   void fichasESemana(CapturedOutput saida) {
-    long u = usuario();
+    int inicio = saida.getAll().length();
     long id = criar("Ficha sigilosa", exercicio("Exercicio sigiloso"));
     ler(dona, FICHAS);
     ler(dona, FICHAS + "/" + id);
@@ -30,26 +26,26 @@ class LogsDeOperacoesTests extends TesteDeSessao {
     descansar(dona, "TERCA");
     excluir(dona, id);
 
-    String registro = "(usuário " + u + ", id " + id + ")";
-    assertThat(saida)
-        .containsOnlyOnce("Ficha criada " + registro)
-        .containsOnlyOnce("Consulta de fichas (usuário " + u + ", itens 1)")
-        .containsOnlyOnce("Consulta de ficha " + registro)
-        .containsOnlyOnce("Ficha editada " + registro)
-        .containsOnlyOnce("Consulta de sugestões de exercícios (usuário " + u + ", itens 1)")
-        .containsOnlyOnce("Ficha escolhida para o dia (usuário " + u + ", id " + id + ")")
-        .containsOnlyOnce("Consulta da semana (usuário " + u + ", itens 1)")
-        .containsOnlyOnce("Dia marcado como descanso (usuário " + u + ")")
-        .containsOnlyOnce("Ficha excluída " + registro)
-        .doesNotContain("igilos");
+    String comId = " ms, id " + id + ")";
+    assertThat(LinhasDoLog.resultados(saida, inicio))
+        .containsExactly(
+            "INFO Ficha criada com sucesso (201, N" + comId,
+            "INFO Fichas consultadas com sucesso (200, N ms)",
+            "INFO Ficha consultada com sucesso (200, N ms)",
+            "INFO Ficha editada com sucesso (200, N" + comId,
+            "INFO Sugestões de exercícios consultadas com sucesso (200, N ms)",
+            "INFO Ficha do dia escolhida com sucesso (200, N ms)",
+            "INFO Semana consultada com sucesso (200, N ms)",
+            "INFO Dia marcado como descanso com sucesso (200, N ms)",
+            "INFO Ficha excluída com sucesso (204, N" + comId);
   }
 
   @Test
-  @DisplayName("Cada consulta e escrita do treino é registrada uma vez, sem carga nem nome")
+  @DisplayName("Cada pedido do treino tem um resultado, sem carga nem nome")
   void treino(CapturedOutput saida) {
-    long u = usuario();
     long ficha = criar("Ficha sigilosa", exercicio("Exercicio sigiloso"));
     long exercicio = exercicioId(ficha, 1);
+    int inicio = saida.getAll().length();
     long sessao = iniciado(ficha);
     marcado(sessao, 1, true, "73.25");
     concluido(sessao);
@@ -60,28 +56,17 @@ class LogsDeOperacoesTests extends TesteDeSessao {
     long outra = iniciado(ficha);
     descartar(dona, outra);
 
-    String registro = "(usuário " + u + ", id " + sessao + ")";
-    String doExercicio = "(usuário " + u + ", id " + exercicio;
-    assertThat(saida)
-        .containsOnlyOnce("Treino iniciado " + registro)
-        .containsOnlyOnce("Exercício do treino marcado " + registro)
-        .containsOnlyOnce("Treino concluído " + registro)
-        .containsOnlyOnce("Consulta do treino de hoje (usuário " + u + ", treinos 1)")
-        .containsOnlyOnce("Consulta de última carga " + doExercicio + ")")
-        .containsOnlyOnce("Consulta do histórico de treinos (usuário " + u + ", itens 1)")
-        .containsOnlyOnce("Consulta de evolução de carga " + doExercicio + ", itens 1)")
-        .containsOnlyOnce("Treino descartado (usuário " + u + ", id " + outra + ")")
-        .doesNotContain("igilos");
-    // Só o texto das linhas da aplicação: o tempo de subida do contêiner pode ter o mesmo número.
-    String mensagens =
-        saida
-            .getAll()
-            .lines()
-            .filter(linha -> linha.matches(".* (dev|d)\\.(prumo|p)\\..* : .*"))
-            .map(linha -> linha.substring(linha.indexOf(" : ") + 3))
-            .collect(Collectors.joining("\n"));
-    assertThat(mensagens)
-        .contains("Treino concluído " + registro, "Consulta de evolução de carga ")
-        .doesNotContain("73.25");
+    String comId = " ms, id " + sessao + ")";
+    assertThat(LinhasDoLog.resultados(saida, inicio))
+        .containsExactly(
+            "INFO Treino iniciado com sucesso (201, N" + comId,
+            "INFO Exercício do treino marcado com sucesso (200, N" + comId,
+            "INFO Treino concluído com sucesso (200, N" + comId,
+            "INFO Treino de hoje consultado com sucesso (200, N ms)",
+            "INFO Última carga consultada com sucesso (200, N ms)",
+            "INFO Histórico de treinos consultado com sucesso (200, N ms)",
+            "INFO Evolução de carga consultada com sucesso (200, N ms)",
+            "INFO Treino iniciado com sucesso (201, N ms, id " + outra + ")",
+            "INFO Treino descartado com sucesso (204, N ms, id " + outra + ")");
   }
 }

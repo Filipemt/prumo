@@ -35,7 +35,9 @@ class LogsDaConexaoTests extends TesteDeAgenda {
   void conexao(CapturedOutput saida) {
     conectar(browser, Consentimento.completo(DONA));
 
-    assertThat(saida).containsOnlyOnce("Conexão da agenda: CONECTADA (usuário " + dona() + ")");
+    assertThat(saida)
+        .containsOnlyOnce("Agenda conectada com sucesso (302, ")
+        .doesNotContain("Conexão da agenda não concluída");
     semSegredos(saida);
   }
 
@@ -49,7 +51,7 @@ class LogsDaConexaoTests extends TesteDeAgenda {
     acesso.comAcesso(dona(), token -> token);
 
     assertThat(saida)
-        .containsOnlyOnce("Consulta da conexão da agenda (usuário " + dona() + ", CONECTADA)")
+        .containsOnlyOnce("Conexão da agenda consultada com sucesso (200, ")
         .containsOnlyOnce("Tokens da agenda renovados (usuário " + dona() + ")");
     semSegredos(saida);
   }
@@ -60,7 +62,9 @@ class LogsDaConexaoTests extends TesteDeAgenda {
     browser.get(retorno("code=codigo-sigiloso", "state-sigiloso"));
 
     assertThat(saida)
-        .containsOnlyOnce("Conexão da agenda: FALHA (usuário " + dona() + ")")
+        .containsOnlyOnce("Conexão da agenda não concluída: FALHA (usuário " + dona() + ")")
+        .containsOnlyOnce("Não foi possível concluir a conexão da agenda: erro interno (302, ")
+        .doesNotContain("Agenda conectada")
         .doesNotContain("codigo-sigiloso");
   }
 

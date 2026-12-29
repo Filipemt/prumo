@@ -13,8 +13,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 /** A ficha prevista para hoje e os treinos já abertos no dia. */
 @Service
 public class TreinoDoDiaService {
-
-  private static final Logger LOG = LoggerFactory.getLogger(TreinoDoDiaService.class);
 
   private final SemanaRepository semana;
   private final FichaRepository fichas;
@@ -52,7 +48,6 @@ public class TreinoDoDiaService {
         ficha == null ? Map.of() : cargas.ultimas(dono, comCarga(ficha), hoje);
     List<Sessao> treinos =
         sessoes.doDia(dono, hoje).stream().map(s -> cargas.comparar(dono, s, hoje)).toList();
-    LOG.info("Consulta do treino de hoje (usuário {}, treinos {})", dono, treinos.size());
     return new TreinoDoDia(hoje, ficha, ultimas, treinos);
   }
 

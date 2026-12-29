@@ -4,18 +4,15 @@ import dev.prumo.agenda.model.Alcance;
 import dev.prumo.agenda.model.DadosDoEvento;
 import dev.prumo.agenda.model.Evento;
 import dev.prumo.agenda.model.Repeticao;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.conta.service.AcessoGoogleAgenda;
 import java.util.List;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /** Cria, edita e exclui direto no Google; nada é guardado no Prumo. */
 @Service
 public class EscritaDeEventosService {
-
-  private static final Logger LOG = LoggerFactory.getLogger(EscritaDeEventosService.class);
 
   /** O id entra no endereço da API do Google: nada que mude o caminho. */
   private static final Pattern ID = Pattern.compile("[A-Za-z0-9_-]{1,1024}");
@@ -33,7 +30,7 @@ public class EscritaDeEventosService {
     var corpo = CorpoDoEvento.de(dados).semNulos();
     repetir(corpo, repeticao);
     Evento criado = TraducaoDeEventos.traduzir(agenda(usuarioId).inserir(corpo), repeticao);
-    LOG.info("Evento criado (usuário {}, id {})", usuarioId, semData(criado.id()));
+    registrar(criado.id());
     return criado;
   }
 
@@ -45,7 +42,7 @@ public class EscritaDeEventosService {
         repetido(alvo)
             ? EscritaDeSerie.de(agenda, alvo, alcance).editar(dados)
             : editarSimples(agenda, id, dados);
-    LOG.info("Evento editado (usuário {}, id {})", usuarioId, semData(id));
+    registrar(id);
     return editado;
   }
 
@@ -64,13 +61,15 @@ public class EscritaDeEventosService {
     } else {
       agenda.excluir(id);
     }
-    LOG.info("Evento excluído (usuário {}, id {})", usuarioId, semData(id));
+    registrar(id);
   }
 
-  private static String semData(String id) {
+  private static void registrar(String id) {
     int sufixo = id.indexOf('_');
     String base = sufixo < 0 ? id : id.substring(0, sufixo);
-    return ID.matcher(base).matches() ? base : "desconhecido";
+    if (ID.matcher(base).matches()) {
+      Requisicao.registro(base);
+    }
   }
 
   private AgendaDoUsuario agenda(long usuarioId) {
