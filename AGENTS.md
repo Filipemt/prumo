@@ -11,8 +11,8 @@ Aplicação pessoal que reúne finanças, treino, tarefas e agenda do dia. Funci
 
 ## Pastas
 
-- `backend/`: API e regras de negócio (a criar)
-- `frontend/`: telas (a criar)
+- `backend/`: API e regras de negócio
+- `frontend/`: telas
 - `docs/`: produto e regras
 - `.specs/agent-workflow/`: esteira de agentes; os comandos do projeto estão em `runtime.json`
 
