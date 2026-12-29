@@ -5,6 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.apache.coyote.BadRequestException;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
@@ -30,6 +32,9 @@ class RegistroDeErros extends OncePerRequestFilter {
       throws ServletException, IOException {
     try {
       chain.doFilter(request, response);
+    } catch (BadRequestException | InvalidParameterException requisicaoInvalida) {
+      // Erro de quem chamou, ou conexão que ele fechou: o servidor responde 400 sem registrar.
+      throw requisicaoInvalida;
     } catch (IOException | ServletException | RuntimeException | Error falha) {
       // O padrão da rota, e não o endereço: este vem de fora e pode levar dados.
       Object rota = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
