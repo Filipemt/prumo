@@ -1,5 +1,6 @@
 package dev.prumo.tarefas.service;
 
+import dev.prumo.comum.AposCommit;
 import dev.prumo.comum.Calendario;
 import dev.prumo.comum.CamposInvalidosException;
 import dev.prumo.tarefas.model.Tarefa;
@@ -14,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class TarefaService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(TarefaService.class);
 
   private final TarefaRepository tarefas;
   private final ConclusaoRepository conclusoes;
@@ -38,7 +43,12 @@ public class TarefaService {
   /** As duas seções saem do mesmo retrato do banco. */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
   public TarefasDoDia doDia(long dono) {
-    return doDia(dono, hoje());
+    TarefasDoDia lidas = doDia(dono, hoje());
+    LOG.info(
+        "Consulta das tarefas do dia (usuário {}, itens {})",
+        dono,
+        lidas.diarias().size() + lidas.avulsas().size());
+    return lidas;
   }
 
   @Transactional
@@ -47,6 +57,7 @@ public class TarefaService {
     DadosDeTarefa dados = DadosDeTarefa.conferir(tipo, titulo, prazo, hoje);
     tarefas.travarDono(dono);
     long id = tarefas.inserir(dono, tipo, dados.titulo(), dados.prazo(), hoje);
+    AposCommit.executar(() -> LOG.info("Tarefa criada (usuário {}, id {})", dono, id));
     return buscar(dono, id, hoje);
   }
 
@@ -59,6 +70,7 @@ public class TarefaService {
     DadosDeTarefa dados = DadosDeTarefa.conferir(tarefa.tipo(), titulo, prazo, hoje);
     tarefas.editar(dono, id, dados.titulo(), dados.prazo(), hoje);
     conclusoes.renomear(dono, id, hoje, dados.titulo());
+    AposCommit.executar(() -> LOG.info("Tarefa editada (usuário {}, id {})", dono, id));
     return buscar(dono, id, hoje);
   }
 
@@ -67,6 +79,7 @@ public class TarefaService {
     tarefas.travarDono(dono);
     buscar(dono, id, hoje());
     tarefas.remover(dono, id, clock.instant());
+    AposCommit.executar(() -> LOG.info("Tarefa removida (usuário {}, id {})", dono, id));
   }
 
   /**
@@ -82,8 +95,11 @@ public class TarefaService {
     Tarefa tarefa = buscar(dono, id, hoje);
     if (concluida) {
       conclusoes.gravar(dono, id, hoje, tarefa.titulo());
+      AposCommit.executar(() -> LOG.info("Tarefa concluída (usuário {}, id {})", dono, id));
     } else {
       conclusoes.apagar(dono, id, hoje);
+      AposCommit.executar(
+          () -> LOG.info("Conclusão de tarefa desfeita (usuário {}, id {})", dono, id));
     }
     return buscar(dono, id, hoje);
   }
@@ -104,6 +120,8 @@ public class TarefaService {
     for (int i = 0; i < ids.size(); i++) {
       tarefas.posicionar(dono, ids.get(i), i + 1);
     }
+    AposCommit.executar(
+        () -> LOG.info("Tarefas reordenadas (usuário {}, itens {})", dono, ids.size()));
     return doDia(dono, hoje);
   }
 
