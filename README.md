@@ -3,8 +3,8 @@
 Um lugar só para ver e registrar o dia: finanças, treino, tarefas e agenda.
 
 A primeira versão está implementada: login com Google, Hoje, Finanças, Tarefas,
-Treino e Google Agenda, instalável como PWA. A próxima entrega é abrir o
-cadastro (`docs/product.md`). A stack está em `AGENTS.md` e a publicação, em
+Treino e Google Agenda, instalável como PWA. É de uso só do dono, sem cadastro
+aberto (`docs/product.md`). A stack está em `AGENTS.md` e a publicação, em
 `docs/architecture.md`.
 
 ## Rodar na sua máquina
