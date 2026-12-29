@@ -32,6 +32,8 @@ spring:
       initialize-schema: never
 
 server:
+  # O provedor de hospedagem informa a porta em PORT.
+  port: ${PORT:8080}
   # O IP do limite de login é o da conexão; cabeçalhos de proxy são forjáveis.
   forward-headers-strategy: none
   servlet:

@@ -66,6 +66,7 @@ class SecurityConfig {
             requests -> {
               requests.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
               requests.requestMatchers("/api/auth/login/google").permitAll();
+              requests.requestMatchers("/api/health").permitAll();
               testUser.ifAvailable(
                   user -> requests.requestMatchers("/api/auth/test-login").permitAll());
               requests.requestMatchers("/api/**").authenticated();
