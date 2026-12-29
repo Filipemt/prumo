@@ -35,7 +35,7 @@ describe('Hoje', () => {
     const app = await abrirHoje(new Date('2027-03-01T01:30:00Z'));
 
     expect(textoDe(app.elemento('app-cabecalho-de-tela .rotulo'))).toBe('domingo, 28 de fevereiro');
-    expect(textoDe(app.elemento('h1'))).toBe('Boa noite.');
+    expect(textoDe(app.elemento('h1'))).toBe('Boa noite, Usuário.');
   });
 
   it('CA2: vejo os painéis Agenda, Tarefas, Treino e Dinheiro', async () => {

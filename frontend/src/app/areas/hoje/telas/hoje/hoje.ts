@@ -11,13 +11,14 @@ import { AcaoDeAdicionar } from '@estrutura/acao-de-adicionar';
 import { AdicionarDeHoje } from '../../componentes/adicionar-de-hoje/adicionar-de-hoje';
 import type { EstadoDoPainel } from '../../componentes/conteudo-do-painel/conteudo-do-painel';
 import { dataPorExtenso } from '@nucleo/formato/data-por-extenso';
-import { saudacao } from './data-e-saudacao';
+import { saudacaoComNome } from './data-e-saudacao';
 import { PainelAgenda } from '../../componentes/painel-agenda/painel-agenda';
 import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheiro';
 import { PainelTarefas } from '../../componentes/painel-tarefas/painel-tarefas';
 import { PainelTreino } from '../../componentes/painel-treino/painel-treino';
 import { PAINEIS, PainelNaTela } from '../../dados/paineis';
 import { RELOGIO } from '@nucleo/formato/relogio';
+import { Sessao } from '@nucleo/sessao/sessao';
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */
 @Component({
@@ -41,7 +42,8 @@ import { RELOGIO } from '@nucleo/formato/relogio';
 export class Hoje {
   private readonly agora = inject(RELOGIO)();
   protected readonly data = dataPorExtenso(this.agora);
-  protected readonly titulo = `${saudacao(this.agora)}.`;
+  private readonly usuario = inject(Sessao).usuario;
+  protected readonly titulo = computed(() => saudacaoComNome(this.agora, this.usuario()?.nome));
   protected readonly dia = momento(this.agora).data;
   protected readonly paineis: PainelNaTela[] = PAINEIS.map((painel) => ({
     ...painel,
