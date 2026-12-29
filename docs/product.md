@@ -16,7 +16,7 @@ Objetivo secundário: ser o projeto real em que um workflow de desenvolvimento c
 
 ## 3. Usuário
 
-Uso pessoal: na primeira publicação só o dono entra. A entrega seguinte é abrir o cadastro para qualquer pessoa (decisão de 29/12/2026, seção 7).
+Uso pessoal: só o dono usa, em desenvolvimento e em produção. Não há cadastro aberto.
 
 ## 4. Princípios
 
@@ -71,6 +71,7 @@ O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há
 ## 6. Fora da primeira versão
 
 - Conexão automática com bancos.
+- Cadastro aberto e uso por várias pessoas.
 - Publicação em lojas de aplicativos. O Prumo é instalado pelo navegador.
 - Limite mensal de gastos.
 - Parcelas, despesas fixas e controle de fatura de cartão: o gasto conta na data da compra.
@@ -83,21 +84,13 @@ O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há
 
 Entregues: login, Hoje, Finanças, Tarefas, Treino, Google Agenda e a publicação (`docs/architecture.md`).
 
-Próxima: abrir o cadastro. Os requisitos ainda não foram definidos.
-
 ## 8. Como saber se deu certo (proposta)
 
 - A planilha do Excel deixou de ser usada por um mês inteiro, com receitas, gastos e investimentos lançados no Prumo.
 - Registrar um gasto no celular leva até 5 segundos.
 - A tela Hoje é aberta na maioria dos dias.
 
-## 9. Decisões abertas
-
-| Decisão | Necessária antes de |
-|---|---|
-| Requisitos do cadastro aberto (privacidade, exclusão de conta, verificação do app no Google, limites de uso) | abrir o cadastro |
-
-## 10. Referências
+## 9. Referências
 
 - Design no Penpot: [Prumo Design](https://design.penpot.app/#/workspace?team-id=e63fa8e9-7c86-81cf-8009-07ea7c6293db&file-id=f432ccc7-88a4-805f-8009-22d48aed0ade)
 - Telas e design: `docs/design/README.md`
