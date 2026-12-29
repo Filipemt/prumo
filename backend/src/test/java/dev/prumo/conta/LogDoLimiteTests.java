@@ -33,7 +33,6 @@ class LogDoLimiteTests {
     var resposta = browser.get("/api/auth/callback/google?code=codigo-sigiloso&state=b");
 
     assertThat(resposta.statusCode()).isEqualTo(429);
-    // A linha inteira: qualquer coisa acrescentada ao aviso, como o IP, reprova.
     assertThat(saida.getAll().lines().filter(linha -> linha.contains("Limite de tentativas")))
         .singleElement()
         .asString()

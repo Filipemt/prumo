@@ -18,7 +18,6 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(LoginFailureHandler.class);
 
-  /** Códigos que podem ir para o log. O de erro chega pela URL: fora da lista, não é escrito. */
   private static final Set<String> CAUSAS_CONHECIDAS =
       Set.of(
           "access_denied",

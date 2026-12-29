@@ -92,7 +92,6 @@ class SecurityConfig {
             logout
                 .logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> {
-                  // Sem autenticação não havia o que encerrar.
                   if (authentication != null) {
                     LOG.info("Logout (usuário {})", authentication.getName());
                   }

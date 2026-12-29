@@ -55,7 +55,6 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
       chain.doFilter(request, response);
       return;
     }
-    // Sem o endereço de quem tentou: é dado pessoal.
     LOG.warn("Limite de tentativas de login atingido (nova tentativa em {} s)", espera);
     response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(espera));
     String accept = request.getHeader(HttpHeaders.ACCEPT);

@@ -14,7 +14,6 @@ final class FalhasDoGoogle {
   private FalhasDoGoogle() {}
 
   static UsoDaAgendaException indisponivel(RestClientException falha) {
-    // Só o status: a mensagem da falha pode trazer dados da agenda.
     LOG.warn(
         "Falha ao usar o Google Agenda (status: {})",
         falha instanceof RestClientResponseException resposta

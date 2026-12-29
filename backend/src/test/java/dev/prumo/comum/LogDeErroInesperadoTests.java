@@ -52,7 +52,6 @@ class LogDeErroInesperadoTests {
 
   private TestBrowser browser;
 
-  /** Uma rota que quebra como um erro de banco, com dados na mensagem de cada causa. */
   @RestController
   static class RotaQuebrada {
 

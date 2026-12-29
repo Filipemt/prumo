@@ -72,7 +72,6 @@ public class AcessoGoogleAgenda {
         .abrir(usuarioId, conexao)
         .map(abertos -> new Atual(conexao, abertos))
         .orElseThrow(() -> {
-          // Sem token de renovação o acesso já foi dado como perdido, e isso já foi registrado.
           if (conexao.refreshToken() != null) {
             LOG.warn("Tokens da agenda ilegíveis (usuário {})", usuarioId);
           }
