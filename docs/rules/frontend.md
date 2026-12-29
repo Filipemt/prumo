@@ -1,8 +1,9 @@
 # Regras do frontend
 
-Versão inicial. Cores, espaçamentos e componentes entram aqui depois do design.
+Cores e fonte são variáveis em `frontend/src/styles.css`; o tema claro ou escuro segue o do aparelho. Use as variáveis, sem valor solto no componente.
 
 - Componentes standalone e carregamento sob demanda por área.
+- Uma pasta por componente, sem pastas de família, com `.ts`, `.html` e `.css` separados (o `.css` só quando há estilo).
 - Cada componente do Penpot usado numa tela é um componente Angular de mesmo nome, com as variantes do design como `input`. Os reutilizáveis ficam em `frontend/src/app/componentes/`; a tela só os compõe, sem repetir o HTML ou o CSS deles.
 - Criar o componente quando a primeira tela precisar dele, não antes.
 - Estado local e derivado com signals. RxJS só para fluxos assíncronos que precisem dele.
