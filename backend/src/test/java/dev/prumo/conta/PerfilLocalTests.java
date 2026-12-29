@@ -58,7 +58,9 @@ class PerfilLocalTests {
     assertThat(browser.get("/api/auth/me").body())
         .isEqualTo(
             "{\"nome\":\"Usuário de Teste\",\"email\":\"%s\"}".formatted(CredencialDeTeste.EMAIL));
-    assertThat(log).doesNotContain(CredencialDeTeste.SENHA);
+    assertThat(log)
+        .contains("Login de teste aceito (usuário ")
+        .doesNotContain(CredencialDeTeste.SENHA, CredencialDeTeste.EMAIL);
     assertThat(jdbc.sql("select count(*) from usuario").query(Long.class).single()).isEqualTo(1);
   }
 
@@ -75,6 +77,18 @@ class PerfilLocalTests {
     TestBrowser comCookieAnterior = new TestBrowser(port);
     comCookieAnterior.cookies.put(TestBrowser.SESSAO, anterior);
     assertThat(comCookieAnterior.get("/api/auth/me").statusCode()).isEqualTo(401);
+  }
+
+  @Test
+  @DisplayName("O login de teste recusado é registrado sem o que foi digitado")
+  void loginDeTesteRecusado(CapturedOutput log) {
+    new TestBrowser(port)
+        .post(
+            "/api/auth/test-login", CredencialDeTeste.json("alguem@example.com", "senha-sigilosa"));
+
+    assertThat(log)
+        .contains("Login de teste recusado")
+        .doesNotContain("alguem@example.com", "senha-sigilosa");
   }
 
   static Stream<Arguments> credenciaisRecusadas() {
