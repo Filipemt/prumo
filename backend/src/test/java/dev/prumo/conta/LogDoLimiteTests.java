@@ -33,8 +33,12 @@ class LogDoLimiteTests {
     var resposta = browser.get("/api/auth/callback/google?code=codigo-sigiloso&state=b");
 
     assertThat(resposta.statusCode()).isEqualTo(429);
-    assertThat(saida)
-        .contains("WARN", "Limite de tentativas de login atingido")
-        .doesNotContain("codigo-sigiloso", "127.0.0.1:");
+    // A linha inteira: qualquer coisa acrescentada ao aviso, como o IP, reprova.
+    assertThat(saida.getAll().lines().filter(linha -> linha.contains("Limite de tentativas")))
+        .singleElement()
+        .asString()
+        .contains(" WARN ")
+        .matches(".* : Limite de tentativas de login atingido \\(nova tentativa em \\d+ s\\)");
+    assertThat(saida).doesNotContain("codigo-sigiloso");
   }
 }
