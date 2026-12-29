@@ -25,7 +25,7 @@ class LogsDeOperacoesTests extends TesteDeFinancas {
     return saida
         .getAll()
         .lines()
-        .filter(linha -> linha.matches(".* (dev\\.prumo|d\\.p)\\..* : .*"))
+        .filter(linha -> linha.matches(".* (dev|d)\\.(prumo|p)\\..* : .*"))
         .map(linha -> linha.substring(linha.indexOf(" : ") + 3))
         .collect(Collectors.joining("\n"));
   }
@@ -53,7 +53,8 @@ class LogsDeOperacoesTests extends TesteDeFinancas {
         .containsOnlyOnce("Lançamento editado " + registro)
         .containsOnlyOnce("Lançamento excluído " + registro);
     assertThat(mensagens(saida))
-        .contains("Lançamento criado " + registro)
+        // Uma linha de cada serviço: o filtro não pode deixar de ver um deles sem o teste falhar.
+        .contains("Lançamento criado " + registro, "Consulta de resumo (usuário " + u + ")")
         .doesNotContain("7391", "8462", "item fictício", "Mercado", "2026-12");
   }
 

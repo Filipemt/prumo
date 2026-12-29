@@ -2,6 +2,7 @@ package dev.prumo.treino;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,8 +72,16 @@ class LogsDeOperacoesTests extends TesteDeSessao {
         .containsOnlyOnce("Consulta de evolução de carga " + doExercicio + ", itens 1)")
         .containsOnlyOnce("Treino descartado (usuário " + u + ", id " + outra + ")")
         .doesNotContain("igilos");
-    // Só as linhas da aplicação: o tempo de subida do contêiner pode conter o mesmo número.
-    assertThat(saida.getAll().lines().filter(linha -> linha.contains("(usuário ")))
-        .noneMatch(linha -> linha.substring(linha.indexOf(" : ")).contains("73.25"));
+    // Só o texto das linhas da aplicação: o tempo de subida do contêiner pode ter o mesmo número.
+    String mensagens =
+        saida
+            .getAll()
+            .lines()
+            .filter(linha -> linha.matches(".* (dev|d)\\.(prumo|p)\\..* : .*"))
+            .map(linha -> linha.substring(linha.indexOf(" : ") + 3))
+            .collect(Collectors.joining("\n"));
+    assertThat(mensagens)
+        .contains("Treino concluído " + registro, "Consulta de evolução de carga ")
+        .doesNotContain("73.25");
   }
 }
