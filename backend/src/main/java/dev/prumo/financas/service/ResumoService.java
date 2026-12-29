@@ -11,6 +11,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** O resumo de um mês. O dono é sempre o da sessão, informado por quem chama. */
 @Service
 public class ResumoService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(ResumoService.class);
 
   private static final int ULTIMOS = 7;
   private static final int TETO_DE_HOJE = 100;
@@ -46,14 +50,17 @@ public class ResumoService {
 
     List<SomaPorTipo> somas = lancamentos.somar(dono, mes, mes.atEndOfMonth());
     Totais totais = Totais.de(mes, somas);
-    return new Resumo(
-        mesAtual,
-        lancamentos.primeiraData(dono).map(YearMonth::from).orElse(null),
-        totais,
-        Resumo.investidoNoMes(somas),
-        mes.equals(mesAtual) ? lancamentos.gastosDoDia(dono, hoje, TETO_DE_HOJE) : null,
-        GastoPorCategoria.de(lancamentos.somarPorCategoria(dono, mes), totais.gastoDoMes()),
-        lancamentos.listar(dono, mes, ULTIMOS, 0));
+    var resumo =
+        new Resumo(
+            mesAtual,
+            lancamentos.primeiraData(dono).map(YearMonth::from).orElse(null),
+            totais,
+            Resumo.investidoNoMes(somas),
+            mes.equals(mesAtual) ? lancamentos.gastosDoDia(dono, hoje, TETO_DE_HOJE) : null,
+            GastoPorCategoria.de(lancamentos.somarPorCategoria(dono, mes), totais.gastoDoMes()),
+            lancamentos.listar(dono, mes, ULTIMOS, 0));
+    LOG.info("Consulta de resumo (usuário {})", dono);
+    return resumo;
   }
 
   private void conferir(YearMonth mes, YearMonth mesAtual) {
