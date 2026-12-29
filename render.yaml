@@ -1,0 +1,40 @@
+# Backend no Render. Os valores com "sync: false" são digitados no painel e não entram no repositório.
+services:
+  - type: web
+    name: prumo-api
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    rootDir: backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      # Valem só para esta hospedagem, com um banco que hiberna quando fica sem consultas.
+      # Com um banco sempre ligado, basta apagar: o Spring volta aos padrões.
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT
+        value: "60000"
+      - key: SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME
+        value: "0"
+      - key: SPRING_SESSION_JDBC_CLEANUP_CRON
+        value: "0 0 4 * * *"
+      - key: PRUMO_DB_URL
+        sync: false
+      - key: PRUMO_DB_USER
+        sync: false
+      - key: PRUMO_DB_PASSWORD
+        sync: false
+      - key: PRUMO_PUBLIC_URL
+        sync: false
+      - key: PRUMO_ALLOWED_EMAILS
+        sync: false
+      - key: PRUMO_GOOGLE_CLIENT_ID
+        sync: false
+      - key: PRUMO_GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: PRUMO_TOKEN_KEY
+        sync: false
+      - key: PRUMO_LOGIN_LIMIT_MAX
+        value: "100"
