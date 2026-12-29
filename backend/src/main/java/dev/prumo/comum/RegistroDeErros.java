@@ -22,6 +22,8 @@ class RegistroDeErros extends OncePerRequestFilter {
 
   private static final Logger LOG = LoggerFactory.getLogger(RegistroDeErros.class);
 
+  private static final int NIVEIS_DE_CAUSA = 10;
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -31,6 +33,13 @@ class RegistroDeErros extends OncePerRequestFilter {
     } catch (BadRequestException | InvalidParameterException requisicaoInvalida) {
       throw requisicaoInvalida;
     } catch (IOException | ServletException | RuntimeException | Error falha) {
+      int statusDoCliente = statusDeRequisicaoInvalida(falha);
+      if (statusDoCliente != 0) {
+        if (!response.isCommitted()) {
+          response.sendError(statusDoCliente);
+        }
+        return;
+      }
       Object rota = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
       LOG.error(
           "Erro inesperado em {} {}",
@@ -42,5 +51,19 @@ class RegistroDeErros extends OncePerRequestFilter {
       }
       response.sendError(HttpStatus.INTERNAL_SERVER_ERROR.value());
     }
+  }
+
+  private static int statusDeRequisicaoInvalida(Throwable falha) {
+    Throwable causa = falha;
+    for (int nivel = 0; causa != null && nivel < NIVEIS_DE_CAUSA; nivel++) {
+      if (causa instanceof InvalidParameterException parametro) {
+        return parametro.getErrorCode();
+      }
+      if (causa instanceof BadRequestException) {
+        return HttpStatus.BAD_REQUEST.value();
+      }
+      causa = causa.getCause();
+    }
+    return 0;
   }
 }

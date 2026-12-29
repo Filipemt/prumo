@@ -151,6 +151,48 @@ class LogDeErroInesperadoTests {
         .doesNotContain("sigiloso", "sendError");
   }
 
+  static Stream<Arguments> requisicoesInvalidasComSessao() {
+    return Stream.of(
+        arguments("consulta mal codificada", "GET", "?tamanho=%zz-sigiloso", ""),
+        arguments("parâmetros demais", "GET", "?" + "a=1&".repeat(1100) + "z=sigiloso", ""),
+        arguments("formulário mal codificado", "POST", "", "a=%zz-sigilo"));
+  }
+
+  @ParameterizedTest(name = "com sessão, {0} continua 400, sem ERROR")
+  @MethodSource("requisicoesInvalidasComSessao")
+  void erroDoClienteComSessao(
+      String caso, String metodo, String consulta, String corpo, CapturedOutput saida)
+      throws IOException {
+    browser.get("/api/auth/me");
+    String csrf = browser.cookie("XSRF-TOKEN");
+    String rota = metodo.equals("GET") ? "/api/tarefas/historico" : "/api/tarefas";
+    String cabecalho =
+        metodo
+            + " "
+            + rota
+            + consulta
+            + " HTTP/1.1\r\n"
+            + "Cookie: "
+            + TestBrowser.SESSAO
+            + "="
+            + browser.cookie(TestBrowser.SESSAO)
+            + "; XSRF-TOKEN="
+            + csrf
+            + "\r\n"
+            + "X-XSRF-TOKEN: "
+            + csrf
+            + "\r\n"
+            + "Content-Type: application/x-www-form-urlencoded\r\n"
+            + "Content-Length: "
+            + corpo.length()
+            + "\r\n";
+
+    String resposta = enviar(cabecalho, corpo);
+
+    assertThat(resposta).startsWith("HTTP/1.1 400");
+    assertThat(saida).doesNotContain(" ERROR ", "sigilo");
+  }
+
   /** Socket cru: o cliente HTTP do Java não manda pedido mal formado. */
   private String enviar(String cabecalho, String corpo) throws IOException {
     try (var socket = new Socket("127.0.0.1", port)) {
