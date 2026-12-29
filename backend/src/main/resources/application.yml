@@ -7,11 +7,6 @@ spring:
     url: ${PRUMO_DB_URL:jdbc:postgresql://localhost:${PRUMO_DB_PORT:5432}/${PRUMO_DB_NAME:prumo}}
     username: ${PRUMO_DB_USER:prumo}
     password: ${PRUMO_DB_PASSWORD:prumo}
-    hikari:
-      # Sem conexões ociosas abertas, o banco hospedado pode hibernar quando ninguém usa o app.
-      minimum-idle: 0
-      idle-timeout: 60000
-      keepalive-time: 0
   autoconfigure:
     # Sem usuário em memória com senha gerada e escrita no log.
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
@@ -35,8 +30,6 @@ spring:
     jdbc:
       # As tabelas são criadas pelo Flyway.
       initialize-schema: never
-      # Uma vez por dia: a cada minuto, o padrão, o banco hospedado nunca hibernaria.
-      cleanup-cron: "0 0 4 * * *"
 
 server:
   # O provedor de hospedagem informa a porta em PORT.

@@ -10,6 +10,16 @@ services:
     healthCheckPath: /api/health
     autoDeployTrigger: checksPass
     envVars:
+      # Valem só para esta hospedagem, com um banco que hiberna quando fica sem consultas.
+      # Com um banco sempre ligado, basta apagar: o Spring volta aos padrões.
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE
+        value: "0"
+      - key: SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT
+        value: "60000"
+      - key: SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME
+        value: "0"
+      - key: SPRING_SESSION_JDBC_CLEANUP_CRON
+        value: "0 0 4 * * *"
       - key: PRUMO_DB_URL
         sync: false
       - key: PRUMO_DB_USER
