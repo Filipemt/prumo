@@ -1,0 +1,30 @@
+# Backend no Render. Os valores com "sync: false" são digitados no painel e não entram no repositório.
+services:
+  - type: web
+    name: prumo-api
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: main
+    rootDir: backend
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PRUMO_DB_URL
+        sync: false
+      - key: PRUMO_DB_USER
+        sync: false
+      - key: PRUMO_DB_PASSWORD
+        sync: false
+      - key: PRUMO_PUBLIC_URL
+        sync: false
+      - key: PRUMO_ALLOWED_EMAILS
+        sync: false
+      - key: PRUMO_GOOGLE_CLIENT_ID
+        sync: false
+      - key: PRUMO_GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: PRUMO_TOKEN_KEY
+        sync: false
+      - key: PRUMO_LOGIN_LIMIT_MAX
+        value: "100"
