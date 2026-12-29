@@ -15,6 +15,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class HistoricoDeTreinoService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(HistoricoDeTreinoService.class);
 
   private final SessaoRepository sessoes;
   private final HistoricoDeTreinoRepository historico;
@@ -57,6 +61,10 @@ public class HistoricoDeTreinoService {
         sessoes.encerradas(dono, hoje, corte(dono, antes), tamanho + 1).stream()
             .map(HistoricoDeTreinoService::soFeitos)
             .toList();
+    LOG.info(
+        "Consulta do histórico de treinos (usuário {}, itens {})",
+        dono,
+        Math.min(lidos.size(), tamanho));
     return PaginaDeTreino.de(lidos, tamanho, Sessao::id);
   }
 
@@ -66,6 +74,11 @@ public class HistoricoDeTreinoService {
     LocalDate hoje = Momento.de(clock).hoje();
     List<CargaDoTreino> lidas =
         historico.cargas(dono, exercicio, hoje, corte(dono, antes), tamanho + 1);
+    LOG.info(
+        "Consulta de evolução de carga (usuário {}, id {}, itens {})",
+        dono,
+        exercicio,
+        Math.min(lidas.size(), tamanho));
     return new Evolucao(achado, PaginaDeTreino.de(lidas, tamanho, CargaDoTreino::sessaoId));
   }
 

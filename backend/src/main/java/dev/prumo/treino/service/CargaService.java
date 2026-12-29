@@ -12,6 +12,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** A última carga de cada exercício. */
 @Service
 public class CargaService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(CargaService.class);
 
   private final CargaRepository cargas;
   private final ExercicioRepository exercicios;
@@ -36,6 +40,7 @@ public class CargaService {
       throw new ExercicioNaoEncontradoException();
     }
     Map<Long, BigDecimal> achada = ultimas(dono, List.of(exercicio), Momento.de(clock).hoje());
+    LOG.info("Consulta de última carga (usuário {}, id {})", dono, exercicio);
     return Optional.ofNullable(achada.get(exercicio));
   }
 
