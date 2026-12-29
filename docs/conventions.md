@@ -23,6 +23,6 @@ Regras que valem para o projeto inteiro. As de cada parte ficam em `docs/rules/b
 - Dependência nova é justificada no PR.
 
 ## Branches, commits e PRs
-- Branch: `feature/<chave do Jira>`.
+- Branch: `feature/<chave do Jira>`. O PR vai para `develop`; a `main` recebe a `develop` e é a versão publicada.
 - Commit: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, `refactor: ...` ou `chore: ...`, com uma mudança lógica cada.
 - Um PR por história, com a chave do Jira no título.
