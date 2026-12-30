@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,8 +61,9 @@ public class LancamentoService {
    * @param chave {@code null} quando o pedido não se identifica
    */
   @Transactional
-  public Criacao criar(long dono, DadosDoLancamento informado, UUID chave) {
-    DadosDoLancamento dados = validar(informado, Calendario.hoje(clock));
+  public Criacao criar(long dono, ZoneId fuso, DadosDoLancamento informado, UUID chave) {
+    LocalDate hoje = Calendario.hoje(clock, fuso);
+    DadosDoLancamento dados = validar(informado, hoje, hoje);
     lancamentos.travarDono(dono);
     Optional<Lancamento> gravado =
         chave == null ? Optional.empty() : lancamentos.buscarPelaChave(dono, chave);
@@ -85,9 +87,9 @@ public class LancamentoService {
   }
 
   @Transactional
-  public LancamentoComTotais editar(long dono, long id, DadosDoLancamento informado) {
+  public LancamentoComTotais editar(long dono, ZoneId fuso, long id, DadosDoLancamento informado) {
     // Sem data na edição não há padrão: hoje apagaria a data que já existe.
-    DadosDoLancamento dados = validar(informado, null);
+    DadosDoLancamento dados = validar(informado, Calendario.hoje(clock, fuso), null);
     lancamentos.travarDono(dono);
     if (buscar(dono, id).tipo().ehAjuste()) {
       throw new AjusteNaoEditavelException();
@@ -104,9 +106,10 @@ public class LancamentoService {
    * @param tipo qual saldo está sendo informado
    */
   @Transactional
-  public LancamentoComTotais ajustar(long dono, TipoLancamento tipo, BigDecimal valorReal) {
+  public LancamentoComTotais ajustar(
+      long dono, ZoneId fuso, TipoLancamento tipo, BigDecimal valorReal) {
     validarAjuste(tipo, valorReal);
-    LocalDate hoje = Calendario.hoje(clock);
+    LocalDate hoje = Calendario.hoje(clock, fuso);
     lancamentos.travarDono(dono);
     YearMonth mes = YearMonth.from(hoje);
     Totais antes = Totais.de(mes, lancamentos.somar(dono, mes, SEM_FIM));
@@ -178,9 +181,11 @@ public class LancamentoService {
   /**
    * Devolve os dados prontos para gravar: data preenchida e descrição sem espaços nas pontas.
    *
+   * @param hoje o dia de quem pede: a data não passa dele
    * @param dataSeAusente o que vale quando o pedido não traz data; {@code null} a torna obrigatória
    */
-  private DadosDoLancamento validar(DadosDoLancamento dados, LocalDate dataSeAusente) {
+  private DadosDoLancamento validar(
+      DadosDoLancamento dados, LocalDate hoje, LocalDate dataSeAusente) {
     LocalDate data = dados.data() == null ? dataSeAusente : dados.data();
     Map<String, String> erros = new LinkedHashMap<>();
     // Ajuste só nasce de um valor real informado.
@@ -189,7 +194,7 @@ public class LancamentoService {
     }
     if (data == null) {
       erros.put("data", "Informe a data.");
-    } else if (data.isAfter(Calendario.hoje(clock))) {
+    } else if (data.isAfter(hoje)) {
       erros.put("data", "A data não pode ser futura.");
     } else if (data.isBefore(Calendario.DATA_MINIMA)) {
       erros.put("data", "Informe uma data a partir de " + Calendario.DATA_MINIMA + ".");

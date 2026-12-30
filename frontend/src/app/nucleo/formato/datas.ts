@@ -1,15 +1,14 @@
+import { formatador } from './formatador';
+
 /** Formatação de mês e data. Trabalha com o texto da API, sem o fuso do aparelho. */
 const NOME_DO_MES = new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' });
 const MES_CURTO = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
 const DIA_DA_SEMANA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' });
 const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** `en-CA` escreve a data como `AAAA-MM-DD`. */
-const DIA_EM_SAO_PAULO = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
-
-/** O dia do Prumo é o de São Paulo, qualquer que seja o fuso do aparelho. */
-export function hojeEmSaoPaulo(instante: Date): string {
-  return DIA_EM_SAO_PAULO.format(instante);
+/** O dia de `instante` no fuso dado, como `AAAA-MM-DD` (o `en-CA` escreve a data assim). */
+export function hojeNoFuso(instante: Date, fuso: string): string {
+  return formatador('en-CA', { timeZone: fuso }).format(instante);
 }
 
 const primeiroDia = (mes: string) => new Date(`${mes}-01T00:00:00Z`);

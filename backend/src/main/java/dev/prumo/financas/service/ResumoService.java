@@ -9,6 +9,7 @@ import dev.prumo.financas.repository.LancamentoRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -37,9 +38,9 @@ public class ResumoService {
    * @param pedido o mês consultado; {@code null} vale o atual
    */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-  public Resumo resumo(long dono, YearMonth pedido) {
+  public Resumo resumo(long dono, ZoneId fuso, YearMonth pedido) {
     // Lido uma vez só: a resposta não mistura dois dias se a meia-noite passar no meio.
-    LocalDate hoje = Calendario.hoje(clock);
+    LocalDate hoje = Calendario.hoje(clock, fuso);
     YearMonth mesAtual = YearMonth.from(hoje);
     YearMonth mes = pedido == null ? mesAtual : pedido;
     conferir(mes, mesAtual);

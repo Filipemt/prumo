@@ -1,9 +1,11 @@
+import { FUSO } from '@nucleo/formato/fuso';
+import type { Provider } from '@angular/core';
 import { textoDe } from '@testes/texto';
 import { FICHAS, SEMANA, URL_DAS_FICHAS, URL_DA_SEMANA, semana } from '../../dados/testes/treino';
 import { abrirTreino } from '../../testes/tela';
 
-async function abrir() {
-  const t = await abrirTreino('/treino/fichas');
+async function abrir(dubles: Provider[] = []) {
+  const t = await abrirTreino('/treino/fichas', dubles);
   const dia = (nome: string) =>
     [...t.app.tela.querySelectorAll<HTMLButtonElement>('app-dia-da-semana button')].find((b) =>
       textoDe(b).includes(nome),
@@ -34,6 +36,16 @@ describe('Fichas: semana e lista', () => {
       'Treino A Peito e tríceps 3 exercícios segunda e domingo',
       'Treino B 1 exercício quarta',
     ]);
+  });
+
+  it('o "Hoje" é o dia da semana do fuso do aparelho', async () => {
+    // Domingo 23h30 em São Paulo, já segunda 11h30 em Tóquio.
+    const t = await abrir([{ provide: FUSO, useValue: () => 'Asia/Tokyo' }]);
+    await t.carregar();
+
+    const linhas = [...t.app.tela.querySelectorAll('app-dia-da-semana')].map(textoDe);
+    expect(linhas[0]).toBe('SEG Segunda Hoje Treino A Peito e tríceps');
+    expect(linhas[6]).toBe('DOM Domingo Treino A Peito e tríceps');
   });
 
   it('CA7: carregando, não mostra vazio nem "Descanso"', async () => {

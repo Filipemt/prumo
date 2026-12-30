@@ -1,7 +1,8 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of } from 'rxjs';
-import { hojeEmSaoPaulo } from '@nucleo/formato/datas';
+import { hojeNoFuso } from '@nucleo/formato/datas';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { DiaDoHistorico, PaginaDoHistorico } from './historico';
 import { HistoricoApi } from './historico-api';
@@ -20,6 +21,7 @@ export class PaginasDoHistorico {
   private readonly api = inject(HistoricoApi);
   private readonly tarefasApi = inject(TarefasApi);
   private readonly relogio = inject(RELOGIO);
+  private readonly fuso = inject(FUSO);
   private readonly destruido = inject(DestroyRef);
 
   private readonly lido = signal<Lido | null>(null);
@@ -45,7 +47,7 @@ export class PaginasDoHistorico {
     // O "hoje" é o do servidor; sem ele o histórico ainda se lê, com o dia pelo aparelho.
     const hoje = this.tarefasApi.doDia().pipe(
       map(({ dia }) => dia),
-      catchError(() => of(hojeEmSaoPaulo(this.relogio()))),
+      catchError(() => of(hojeNoFuso(this.relogio(), this.fuso()))),
     );
     forkJoin({ pagina: this.api.pagina(null), hoje })
       .pipe(takeUntilDestroyed(this.destruido))

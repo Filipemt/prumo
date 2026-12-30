@@ -19,6 +19,7 @@ import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
 import { ItemDeFicha } from '@componentes/item-de-ficha/item-de-ficha';
 import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { CarregandoFichas } from '../../componentes/carregando-fichas/carregando-fichas';
@@ -63,7 +64,7 @@ interface Dados {
 export class Fichas {
   private readonly api = inject(TreinoApi);
   private readonly injetor = inject(Injector);
-  private readonly hoje = diaDeHoje(inject(RELOGIO)());
+  private readonly hoje = diaDeHoje(inject(RELOGIO)(), inject(FUSO)());
   private readonly leituras = new Subject<void>();
 
   protected readonly dados = signal<Dados | null>(null);

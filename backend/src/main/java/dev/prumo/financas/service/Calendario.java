@@ -4,6 +4,7 @@ import dev.prumo.comum.CamposInvalidosException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.Map;
 
 /** O calendário das finanças: nada é anterior a 1900. */
@@ -20,7 +21,7 @@ final class Calendario {
     }
   }
 
-  static LocalDate hoje(Clock clock) {
-    return dev.prumo.comum.Calendario.hoje(clock);
+  static LocalDate hoje(Clock clock, ZoneId fuso) {
+    return dev.prumo.comum.Calendario.hoje(clock, fuso);
   }
 }

@@ -1,5 +1,6 @@
 package dev.prumo.treino.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.treino.dto.TreinoDoDiaResponse;
 import dev.prumo.treino.service.TreinoDoDiaService;
 import java.security.Principal;
@@ -18,8 +19,8 @@ class TreinoDoDiaController {
   }
 
   @GetMapping
-  TreinoDoDiaResponse hoje(Principal usuario) {
+  TreinoDoDiaResponse hoje(Principal usuario, FusoDoPedido fuso) {
     long dono = Long.parseLong(usuario.getName());
-    return TreinoDoDiaResponse.de(service.hoje(dono));
+    return TreinoDoDiaResponse.de(service.hoje(dono, fuso.zona()));
   }
 }

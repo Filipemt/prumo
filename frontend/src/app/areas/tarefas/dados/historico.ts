@@ -10,7 +10,7 @@ export interface TarefaConcluida {
 }
 
 export interface DiaDoHistorico {
-  /** `AAAA-MM-DD`, o dia da conclusão em São Paulo. */
+  /** `AAAA-MM-DD`, o dia da conclusão, no fuso de quem a marcou. */
   dia: string;
   tarefas: TarefaConcluida[];
 }

@@ -10,19 +10,20 @@ import {
   preencherGasto,
 } from './api-de-lancamentos';
 
+// Às 22h30 de 23/12 em São Paulo já são 10h30 de 24/12 em Tóquio: o dia é o do aparelho.
 test.use({ timezoneId: 'Asia/Tokyo' });
 
 for (const tela of [CELULAR, COMPUTADOR]) {
   const em = `em ${tela.width} px`;
 
-  test(`CA1: ${em}, abre em Gasto com o dia de São Paulo, no lugar certo`, async ({ page }) => {
+  test(`CA1: ${em}, abre em Gasto com o dia do aparelho, no lugar certo`, async ({ page }) => {
     await abrirFinancas(page, { tela });
 
     await gatilho(page).click();
 
     await expect(dialogo(page).getByRole('heading')).toHaveText('Novo lançamento');
     await expect(dialogo(page).getByLabel('Tipo')).toHaveValue('GASTO');
-    await expect(dialogo(page).getByLabel('Data')).toHaveValue('2026-12-23');
+    await expect(dialogo(page).getByLabel('Data')).toHaveValue('2026-12-24');
     const caixa = (await dialogo(page).boundingBox())!;
     if (tela === CELULAR) {
       // Painel inferior: da largura da tela, encostado embaixo.
@@ -48,7 +49,7 @@ for (const tela of [CELULAR, COMPUTADOR]) {
     await expect(page.locator('app-valor-em-dinheiro').first()).toContainText('77');
     expect(api.escritas.map((p) => p.method())).toEqual(['POST']);
     expect(api.escritas[0].headers()['x-xsrf-token']).toBe('token-de-teste');
-    expect(api.escritas[0].postDataJSON()).toMatchObject({ valor: 1234.56, data: '2026-12-23' });
+    expect(api.escritas[0].postDataJSON()).toMatchObject({ valor: 1234.56, data: '2026-12-24' });
     await expect(gatilho(page)).toBeFocused();
   });
 

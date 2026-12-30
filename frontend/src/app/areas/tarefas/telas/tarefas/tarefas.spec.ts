@@ -1,3 +1,5 @@
+import { FUSO } from '@nucleo/formato/fuso';
+import { RELOGIO } from '@nucleo/formato/relogio';
 import { abrirTarefas } from '../../testes/tela';
 import { DIA, TAREFAS, URL_DAS_TAREFAS as URL, avulsa, diaria } from '../../dados/testes/tarefas';
 
@@ -5,6 +7,36 @@ const VAZIA = { dia: DIA, diarias: [], avulsas: [] };
 
 describe('Tarefas: a tela e o campo rápido', () => {
   afterEach(() => sessionStorage.clear());
+
+  // 00h30 do dia 30 em São Paulo, 22h30 do dia 29 em Nova York.
+  const SP_JA_NO_30 = new Date('2026-12-30T03:30:00Z');
+
+  it('a data, antes da resposta, é a do fuso do aparelho; depois, a do servidor', async () => {
+    const t = await abrirTarefas([
+      { provide: RELOGIO, useValue: () => SP_JA_NO_30 },
+      { provide: FUSO, useValue: () => 'America/New_York' },
+    ]);
+
+    expect(t.texto()).toContain('terça-feira, 29 de dezembro');
+    expect(t.texto()).not.toContain('30 de dezembro');
+
+    await t.responder({ ...VAZIA, dia: '2026-12-29' });
+    expect(t.texto()).toContain('terça-feira, 29 de dezembro');
+  });
+
+  it('a data do servidor vale como está, qualquer que seja o fuso do aparelho', async () => {
+    for (const fuso of [
+      'America/New_York',
+      'America/Sao_Paulo',
+      'Asia/Tokyo',
+      'Pacific/Auckland',
+    ]) {
+      const t = await abrirTarefas([{ provide: FUSO, useValue: () => fuso }]);
+      await t.responder({ ...VAZIA, dia: '2026-12-29' });
+
+      expect(t.texto(), fuso).toContain('terça-feira, 29 de dezembro');
+    }
+  });
 
   it('CA1: seções "Diárias" e "Avulsas", cada uma com um campo rápido', async () => {
     const t = await abrirTarefas();

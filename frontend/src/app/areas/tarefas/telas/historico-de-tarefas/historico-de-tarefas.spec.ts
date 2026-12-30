@@ -1,3 +1,4 @@
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { Aplicacao } from '../../../../testes/montar';
 import { textoDe } from '../../../../testes/texto';
@@ -16,8 +17,11 @@ describe('Histórico de tarefas', () => {
   const botao = (rotulo: string) =>
     [...app.tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === rotulo);
 
-  async function abrir(): Promise<void> {
-    app = new Aplicacao([{ provide: RELOGIO, useValue: () => new Date(`${DIA}T15:00:00Z`) }]);
+  async function abrir(agora = new Date(`${DIA}T15:00:00Z`), fuso?: string): Promise<void> {
+    app = new Aplicacao([
+      { provide: RELOGIO, useValue: () => agora },
+      ...(fuso ? [{ provide: FUSO, useValue: () => fuso }] : []),
+    ]);
     app.abrir('/tarefas/historico');
     await app.comSessao();
   }
@@ -143,8 +147,17 @@ describe('Histórico de tarefas', () => {
     expect(titulos()).toHaveLength(3);
   });
 
-  it('sem o dia do servidor, o histórico aparece com o dia de São Paulo pelo aparelho', async () => {
+  it('sem o dia do servidor, o histórico aparece com o dia do aparelho', async () => {
     await abrir();
+    await falhar(URL_DAS_TAREFAS);
+    await responder(URL_DO_HISTORICO, pagina(RECENTES));
+
+    expect(titulos()[0]).toBe('Hoje, 27 de dezembro');
+  });
+
+  it('sem o dia do servidor, o "hoje" do aparelho é o do fuso dele, não o de São Paulo', async () => {
+    // 00h30 de 28/12 em São Paulo, ainda 22h30 de 27/12 em Nova York.
+    await abrir(new Date('2026-12-28T03:30:00Z'), 'America/New_York');
     await falhar(URL_DAS_TAREFAS);
     await responder(URL_DO_HISTORICO, pagina(RECENTES));
 

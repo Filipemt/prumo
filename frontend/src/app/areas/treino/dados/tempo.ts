@@ -1,13 +1,12 @@
-const HORA = new Intl.DateTimeFormat('pt-BR', {
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'America/Sao_Paulo',
-});
+import { formatador } from '@nucleo/formato/formatador';
 
 const doisDigitos = (n: number) => String(n).padStart(2, '0');
 
-/** A hora em São Paulo: "10:12". */
-export const horaDe = (instante: string) => HORA.format(new Date(instante));
+/** A hora no `fuso`: "10:12". */
+export const horaDe = (instante: string, fuso: string) =>
+  formatador('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: fuso }).format(
+    new Date(instante),
+  );
 
 /** O cronômetro: "00:24:37". Um relógio do aparelho atrasado não gera tempo negativo. */
 export function tempoDecorrido(inicio: string, agora: Date): string {

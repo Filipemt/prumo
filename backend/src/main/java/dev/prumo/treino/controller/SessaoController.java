@@ -1,5 +1,6 @@
 package dev.prumo.treino.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.treino.dto.InicioDeSessaoRequest;
 import dev.prumo.treino.dto.MarcacaoRequest;
 import dev.prumo.treino.dto.SessaoResponse;
@@ -28,29 +29,31 @@ class SessaoController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  SessaoResponse iniciar(Principal usuario, @Valid @RequestBody InicioDeSessaoRequest pedido) {
-    return SessaoResponse.de(service.iniciar(dono(usuario), pedido.fichaId()));
+  SessaoResponse iniciar(
+      Principal usuario, FusoDoPedido fuso, @Valid @RequestBody InicioDeSessaoRequest pedido) {
+    return SessaoResponse.de(service.iniciar(dono(usuario), fuso.zona(), pedido.fichaId()));
   }
 
   @PutMapping("/{id}/exercicios/{posicao}")
   SessaoResponse marcar(
       Principal usuario,
+      FusoDoPedido fuso,
       @PathVariable long id,
       @PathVariable int posicao,
       @Valid @RequestBody MarcacaoRequest pedido) {
     return SessaoResponse.de(
-        service.marcar(dono(usuario), id, posicao, pedido.feito(), pedido.carga()));
+        service.marcar(dono(usuario), fuso.zona(), id, posicao, pedido.feito(), pedido.carga()));
   }
 
   @PostMapping("/{id}/conclusao")
-  SessaoResponse concluir(Principal usuario, @PathVariable long id) {
-    return SessaoResponse.de(service.concluir(dono(usuario), id));
+  SessaoResponse concluir(Principal usuario, FusoDoPedido fuso, @PathVariable long id) {
+    return SessaoResponse.de(service.concluir(dono(usuario), fuso.zona(), id));
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  void descartar(Principal usuario, @PathVariable long id) {
-    service.descartar(dono(usuario), id);
+  void descartar(Principal usuario, FusoDoPedido fuso, @PathVariable long id) {
+    service.descartar(dono(usuario), fuso.zona(), id);
   }
 
   private static long dono(Principal usuario) {

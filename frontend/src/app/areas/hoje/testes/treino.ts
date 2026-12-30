@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { RESUMO, URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { TAREFAS, URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
@@ -9,8 +10,8 @@ import { Aplicacao } from '@testes/montar';
 import { textoDe } from '@testes/texto';
 
 /** Hoje aberta, com os outros painéis respondidos e o treino ainda em curso. */
-export async function abrirHojeComTreino() {
-  const app = new Aplicacao();
+export async function abrirHojeComTreino(dubles: Provider[] = []) {
+  const app = new Aplicacao(dubles);
   app.abrir('/');
   await app.comSessao();
   (await app.chamada(URL_DAS_TAREFAS)).flush(TAREFAS);

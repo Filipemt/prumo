@@ -1,15 +1,12 @@
-/** O dia do Prumo é o de São Paulo, qualquer que seja o fuso do aparelho. */
-const FUSO = 'America/Sao_Paulo';
+import { formatador } from '@nucleo/formato/formatador';
 
-const HORA = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: FUSO,
-  hour: '2-digit',
-  hourCycle: 'h23',
-});
-
-/** Bom dia das 5h ao meio-dia, boa tarde até as 18h, boa noite no resto. */
-export function saudacao(instante: Date): string {
-  const hora = Number(HORA.formatToParts(instante).find((parte) => parte.type === 'hour')?.value);
+/** Bom dia das 5h ao meio-dia, boa tarde até as 18h, boa noite no resto, na hora do `fuso`. */
+export function saudacao(instante: Date, fuso: string): string {
+  const hora = Number(
+    formatador('pt-BR', { timeZone: fuso, hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(instante)
+      .find((parte) => parte.type === 'hour')?.value,
+  );
   if (hora >= 5 && hora < 12) {
     return 'Bom dia';
   }
@@ -20,8 +17,8 @@ export function saudacao(instante: Date): string {
  * Saudação com o primeiro nome da conta. Quando o Google não manda o nome, o backend grava o
  * e-mail no lugar; aí a saudação sai sem ele.
  */
-export function saudacaoComNome(instante: Date, nome = ''): string {
+export function saudacaoComNome(instante: Date, fuso: string, nome = ''): string {
   const [primeiro] = nome.trim().split(/\s+/);
   const vocativo = primeiro && !primeiro.includes('@') ? `, ${primeiro}` : '';
-  return `${saudacao(instante)}${vocativo}.`;
+  return `${saudacao(instante, fuso)}${vocativo}.`;
 }

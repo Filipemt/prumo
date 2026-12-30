@@ -1,5 +1,6 @@
 package dev.prumo.tarefas.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.tarefas.dto.EdicaoDeTarefaRequest;
 import dev.prumo.tarefas.dto.NovaTarefaRequest;
 import dev.prumo.tarefas.dto.OrdemRequest;
@@ -35,48 +36,57 @@ class TarefaController {
   }
 
   @GetMapping
-  TarefasDoDiaResponse doDia(Principal usuario) {
-    return TarefasDoDiaResponse.de(service.doDia(dono(usuario)));
+  TarefasDoDiaResponse doDia(Principal usuario, FusoDoPedido fuso) {
+    return TarefasDoDiaResponse.de(service.doDia(dono(usuario), fuso.zona()));
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  TarefaResponse criar(Principal usuario, @Valid @RequestBody NovaTarefaRequest pedido) {
+  TarefaResponse criar(
+      Principal usuario, FusoDoPedido fuso, @Valid @RequestBody NovaTarefaRequest pedido) {
     return TarefaResponse.de(
-        service.criar(dono(usuario), pedido.tipo(), pedido.titulo(), pedido.prazo()));
+        service.criar(dono(usuario), fuso.zona(), pedido.tipo(), pedido.titulo(), pedido.prazo()));
   }
 
   @PutMapping("/{id}")
   TarefaResponse editar(
-      Principal usuario, @PathVariable long id, @RequestBody EdicaoDeTarefaRequest pedido) {
-    return TarefaResponse.de(service.editar(dono(usuario), id, pedido.titulo(), pedido.prazo()));
+      Principal usuario,
+      FusoDoPedido fuso,
+      @PathVariable long id,
+      @RequestBody EdicaoDeTarefaRequest pedido) {
+    return TarefaResponse.de(
+        service.editar(dono(usuario), fuso.zona(), id, pedido.titulo(), pedido.prazo()));
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  void remover(Principal usuario, @PathVariable long id) {
-    service.remover(dono(usuario), id);
+  void remover(Principal usuario, FusoDoPedido fuso, @PathVariable long id) {
+    service.remover(dono(usuario), fuso.zona(), id);
   }
 
   @PutMapping(CONCLUSAO)
   TarefaResponse marcar(
       Principal usuario,
+      FusoDoPedido fuso,
       @PathVariable long id,
       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dia) {
-    return TarefaResponse.de(service.concluir(dono(usuario), id, dia, true));
+    return TarefaResponse.de(service.concluir(dono(usuario), fuso.zona(), id, dia, true));
   }
 
   @DeleteMapping(CONCLUSAO)
   TarefaResponse desmarcar(
       Principal usuario,
+      FusoDoPedido fuso,
       @PathVariable long id,
       @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dia) {
-    return TarefaResponse.de(service.concluir(dono(usuario), id, dia, false));
+    return TarefaResponse.de(service.concluir(dono(usuario), fuso.zona(), id, dia, false));
   }
 
   @PutMapping("/ordem")
-  TarefasDoDiaResponse reordenar(Principal usuario, @Valid @RequestBody OrdemRequest pedido) {
-    return TarefasDoDiaResponse.de(service.reordenar(dono(usuario), pedido.tipo(), pedido.ids()));
+  TarefasDoDiaResponse reordenar(
+      Principal usuario, FusoDoPedido fuso, @Valid @RequestBody OrdemRequest pedido) {
+    return TarefasDoDiaResponse.de(
+        service.reordenar(dono(usuario), fuso.zona(), pedido.tipo(), pedido.ids()));
   }
 
   private static long dono(Principal usuario) {

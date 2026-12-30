@@ -5,6 +5,7 @@ import {
   URL_DOS_TREINOS,
   urlDasCargas,
 } from '../../dados/testes/historico';
+import { FUSO } from '@nucleo/formato/fuso';
 import { abrirTreino } from '../../testes/tela';
 import { abrirTreinoDoDia } from '../../testes/treino-do-dia';
 
@@ -38,6 +39,18 @@ describe('Histórico de treino', () => {
     await abrir();
     await tela.responder(URL_DOS_TREINOS, corpo);
   }
+
+  it('o rótulo "Hoje" é o do dia do fuso do aparelho', async () => {
+    // Domingo 23h30 em São Paulo, já segunda em Tóquio: o treino de domingo não é "de hoje".
+    tela = await abrirTreino('/treino/historico', [
+      { provide: FUSO, useValue: () => 'Asia/Tokyo' },
+    ]);
+    await tela.responder(URL_DOS_TREINOS, pagina(RECENTES));
+
+    expect(paineis().flatMap((p) => textos(p, '.quando'))[0]).toBe(
+      'Domingo, 27 de dezembro · 52 min',
+    );
+  });
 
   it('CA1: mostra os treinos na ordem da API, com dia, ficha, duração e exercícios feitos', async () => {
     await comPagina();
