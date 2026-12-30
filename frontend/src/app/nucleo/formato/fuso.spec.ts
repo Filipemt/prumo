@@ -1,12 +1,16 @@
-import { FUSO_PADRAO, fusoDoAparelho } from './fuso';
+import { TestBed } from '@angular/core/testing';
+import { FUSO, FUSO_PADRAO, fusoDoAparelho } from './fuso';
 
 describe('fusoDoAparelho', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  const reais = Intl.DateTimeFormat().resolvedOptions();
+  const opcoes = (timeZone: string | undefined): Intl.ResolvedDateTimeFormatOptions => ({
+    ...reais,
+    timeZone: timeZone as string,
+  });
   const aparelhoEm = (timeZone: string | undefined) =>
-    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
-      timeZone,
-    } as Intl.ResolvedDateTimeFormatOptions);
+    vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue(opcoes(timeZone));
 
   it('é o id IANA que o aparelho informa', () => {
     aparelhoEm('America/New_York');
@@ -18,9 +22,19 @@ describe('fusoDoAparelho', () => {
     const aparelho = aparelhoEm('America/New_York');
     expect(fusoDoAparelho()).toBe('America/New_York');
 
-    aparelho.mockReturnValue({ timeZone: 'Asia/Tokyo' } as Intl.ResolvedDateTimeFormatOptions);
+    aparelho.mockReturnValue(opcoes('Asia/Tokyo'));
 
     expect(fusoDoAparelho()).toBe('Asia/Tokyo');
+  });
+
+  it('o FUSO da aplicação acompanha o aparelho a cada leitura, sem guardar a primeira', () => {
+    const aparelho = aparelhoEm('America/New_York');
+    const fuso = TestBed.inject(FUSO);
+    expect(fuso()).toBe('America/New_York');
+
+    aparelho.mockReturnValue(opcoes('Asia/Tokyo'));
+
+    expect(fuso()).toBe('Asia/Tokyo');
   });
 
   it('sem fuso no aparelho, vale o de São Paulo, o mesmo que o backend assume', () => {

@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { CONCLUIDO, URL_DAS_SESSOES, URL_DE_HOJE, hoje } from '../dados/testes/sessao';
 import { FICHAS, SEMANA, URL_DAS_FICHAS, URL_DA_SEMANA } from '../dados/testes/treino';
 import type { Ficha } from '../dados/ficha';
@@ -7,8 +8,8 @@ import { abrirTreino } from './tela';
 export { CONCLUIDO, URL_DAS_SESSOES, URL_DE_HOJE, hoje };
 
 /** A tela Treino aberta; `carregar` responde as três leituras. */
-export async function abrirTreinoDoDia() {
-  const t = await abrirTreino('/treino');
+export async function abrirTreinoDoDia(dubles: Provider[] = []) {
+  const t = await abrirTreino('/treino', dubles);
   async function carregar(resposta: Hoje = hoje(), fichas: Ficha[] = FICHAS) {
     await t.responder(URL_DE_HOJE, resposta);
     await t.responder(URL_DAS_FICHAS, { fichas });
