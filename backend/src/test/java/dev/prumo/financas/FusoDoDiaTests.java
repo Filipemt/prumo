@@ -103,4 +103,35 @@ class FusoDoDiaTests extends TesteDeAjuste {
     assertThat(ajuste.statusCode()).as(ajuste.body()).isEqualTo(201);
     assertThat(json(ajuste).get("lancamento").get("data").asString()).isEqualTo("2026-12-29");
   }
+
+  @Test
+  @DisplayName("editar vale a data do dia de quem pede: o dia 29 passa e o dia 30 é futuro")
+  void edicaoNoDiaDeQuemPede() {
+    relogio.acertar(SP_JA_NO_30);
+    long id =
+        json(postar(LANCAMENTOS, corpo("RECEITA", "5", "2026-12-28"), NOVA_YORK))
+            .get("lancamento")
+            .get("id")
+            .asLong();
+
+    HttpResponse<String> doDia29 = editarNoFuso(id, corpo("RECEITA", "5", "2026-12-29"));
+    HttpResponse<String> doDia30 = editarNoFuso(id, corpo("RECEITA", "5", "2026-12-30"));
+
+    assertThat(doDia29.statusCode()).as(doDia29.body()).isEqualTo(200);
+    assertThat(doDia30.statusCode()).isEqualTo(400);
+    assertThat(json(doDia30).get("erros").get("data").asString())
+        .isEqualTo("A data não pode ser futura.");
+  }
+
+  private HttpResponse<String> editarNoFuso(long id, String corpo) {
+    dona.get("/api/auth/me");
+    return dona.send(
+        "PUT",
+        LANCAMENTOS + "/" + id,
+        corpo,
+        "X-XSRF-TOKEN",
+        dona.cookie("XSRF-TOKEN"),
+        FUSO,
+        NOVA_YORK);
+  }
 }

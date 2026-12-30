@@ -14,7 +14,9 @@ public record FusoDoPedido(ZoneId zona) {
 
   public static final String CABECALHO = "X-Fuso";
 
+  /** O conjunto de regiões já recusaria texto maior; o limite poupa calcular o hash dele. */
   private static final int TAMANHO_MAXIMO = 64;
+
   private static final Set<String> REGIOES = Set.copyOf(ZoneId.getAvailableZoneIds());
 
   public static FusoDoPedido ler(String cabecalho) {

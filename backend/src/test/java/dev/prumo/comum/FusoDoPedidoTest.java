@@ -52,7 +52,7 @@ class FusoDoPedidoTest {
   }
 
   @Test
-  @DisplayName("valor maior que o limite cai em São Paulo")
+  @DisplayName("valor enorme cai em São Paulo, sem erro")
   void grande() {
     assertThat(FusoDoPedido.ler("America/" + "a".repeat(10_000)).zona()).isEqualTo(SAO_PAULO);
     assertThat(FusoDoPedido.ler("America/New_York" + " ".repeat(64)).zona()).isEqualTo(SAO_PAULO);
