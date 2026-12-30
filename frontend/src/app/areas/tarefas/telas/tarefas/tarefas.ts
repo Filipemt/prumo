@@ -15,6 +15,7 @@ import { BotaoIcone } from '@componentes/botao-icone/botao-icone';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { Link } from '@componentes/link/link';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { CarregandoTarefas } from '../../componentes/carregando-tarefas/carregando-tarefas';
 import { FolhaDaTarefa } from '../../componentes/folha-da-tarefa/folha-da-tarefa';
@@ -47,14 +48,18 @@ import { TipoDeTarefa } from '../../dados/tarefa';
 export class Tarefas {
   protected readonly lista = inject(ListaDeTarefas);
   private readonly agora = inject(RELOGIO)();
+  private readonly fuso = inject(FUSO)();
   private readonly secoes = viewChildren(SecaoDeTarefas);
   private readonly injetor = inject(Injector);
 
   protected readonly tipos: TipoDeTarefa[] = ['DIARIA', 'AVULSA'];
-  /** O dia é o do servidor; antes da resposta, o de São Paulo pelo aparelho. */
+  /** O dia é o do servidor; antes da resposta, o do aparelho. */
   protected readonly data = computed(() => {
     const dia = this.lista.dia();
-    return dataPorExtenso(dia ? new Date(`${dia}T12:00:00-03:00`) : this.agora);
+    // O dia do servidor é só uma data: ao meio-dia em UTC ela cai no mesmo dia em UTC.
+    return dia
+      ? dataPorExtenso(new Date(`${dia}T12:00:00Z`), 'UTC')
+      : dataPorExtenso(this.agora, this.fuso);
   });
   protected readonly anuncio = computed(
     () =>

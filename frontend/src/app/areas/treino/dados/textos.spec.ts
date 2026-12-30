@@ -1,9 +1,16 @@
 import { diaDeHoje, efeitoDaExclusao, emLista, quantidadeDeExercicios } from './textos';
 
 describe('textos do treino', () => {
-  it('o dia de hoje é o de São Paulo, também quando em UTC já é o seguinte', () => {
-    expect(diaDeHoje(new Date('2026-12-28T02:59:00Z'))).toBe('DOMINGO');
-    expect(diaDeHoje(new Date('2026-12-28T03:00:00Z'))).toBe('SEGUNDA');
+  it('o dia de hoje é o do fuso, também quando em UTC já é o seguinte', () => {
+    expect(diaDeHoje(new Date('2026-12-28T02:59:00Z'), 'America/Sao_Paulo')).toBe('DOMINGO');
+    expect(diaDeHoje(new Date('2026-12-28T03:00:00Z'), 'America/Sao_Paulo')).toBe('SEGUNDA');
+  });
+
+  it('o dia de hoje de quem está atrás ou à frente de São Paulo é o dele', () => {
+    const instante = new Date('2026-12-28T03:30:00Z');
+
+    expect(diaDeHoje(instante, 'America/New_York')).toBe('DOMINGO');
+    expect(diaDeHoje(instante, 'Asia/Tokyo')).toBe('SEGUNDA');
   });
 
   it('lista os dias como se fala', () => {

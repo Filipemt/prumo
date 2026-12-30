@@ -23,16 +23,32 @@ async function caixas(page: Page) {
   );
 }
 
-test.describe('com o aparelho em outro fuso', () => {
+test.describe('com o aparelho em Tóquio', () => {
   test.use({ timezoneId: 'Asia/Tokyo', locale: 'en-US' });
 
-  test('CA2: data e saudação seguem São Paulo', async ({ page }) => {
+  test('CA2: data e saudação seguem o fuso do aparelho', async ({ page }) => {
     // 23h59 de 22/12 em São Paulo; em Tóquio já são 11h59 de 23/12.
     await page.clock.setFixedTime(new Date('2026-12-23T02:59:00Z'));
 
     await abrirHoje(page);
 
-    await expect(page.getByText('terça-feira, 22 de dezembro')).toBeVisible();
+    await expect(page.getByText('quarta-feira, 23 de dezembro')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bom dia, Usuário.');
+  });
+});
+
+test.describe('com o aparelho em Nova York', () => {
+  test.use({ timezoneId: 'America/New_York', locale: 'en-US' });
+
+  test('CA2: às 00h30 do dia 30 em São Paulo, ainda é dia 29 para quem está lá', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2026-12-30T03:30:00Z'));
+
+    await abrirHoje(page);
+
+    await expect(page.getByText('terça-feira, 29 de dezembro')).toBeVisible();
+    await expect(page.getByText('quarta-feira, 30 de dezembro')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Boa noite, Usuário.');
   });
 });

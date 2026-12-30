@@ -1,11 +1,12 @@
 import { TAREFAS, URL_DAS_TAREFAS } from '../dados/testes/tarefas';
 import type { TarefasDoDia } from '../dados/tarefa';
+import type { Provider } from '@angular/core';
 import { Aplicacao } from '@testes/montar';
 import { textoDe } from '@testes/texto';
 
 /** A tela Tarefas aberta, com a primeira leitura ainda sem resposta. */
-export async function abrirTarefas() {
-  const app = new Aplicacao();
+export async function abrirTarefas(dubles: Provider[] = []) {
+  const app = new Aplicacao(dubles);
   app.abrir('/tarefas');
   await app.comSessao();
   const tela = () => app.elemento('app-tarefas')!;

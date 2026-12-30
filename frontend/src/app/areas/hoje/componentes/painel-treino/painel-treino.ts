@@ -12,6 +12,7 @@ import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do
 import { Esqueleto } from '@componentes/esqueleto/esqueleto';
 import { LinhaDeDetalhe } from '@componentes/linha-de-detalhe/linha-de-detalhe';
 import { AREAS } from '@estrutura/areas';
+import { FUSO } from '@nucleo/formato/fuso';
 import { ConteudoDoPainel, EstadoDoPainel } from '../conteudo-do-painel/conteudo-do-painel';
 import { PainelNaTela } from '../../dados/paineis';
 
@@ -46,6 +47,7 @@ export class PainelTreino {
 
   protected readonly loja = inject(TreinoDoDia);
   private readonly router = inject(Router);
+  private readonly fuso = inject(FUSO);
 
   protected readonly rota = `/${AREAS.treino.caminho}`;
   protected readonly ficha = computed(() => {
@@ -64,9 +66,9 @@ export class PainelTreino {
       return '';
     }
     if (!treino.fim) {
-      return `Em andamento · iniciado às ${horaDe(treino.inicio)}`;
+      return `Em andamento · iniciado às ${horaDe(treino.inicio, this.fuso())}`;
     }
-    const horario = `${horaDe(treino.inicio)} – ${horaDe(treino.fim)}`;
+    const horario = `${horaDe(treino.inicio, this.fuso())} – ${horaDe(treino.fim, this.fuso())}`;
     return `Concluído · ${horario} · ${duracaoPorExtenso(treino.duracaoSegundos!)}`;
   });
   protected readonly aviso = computed(() => {
