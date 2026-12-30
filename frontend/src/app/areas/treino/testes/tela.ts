@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { Aplicacao } from '@testes/montar';
 import { textoDe } from '@testes/texto';
@@ -6,8 +7,8 @@ import { textoDe } from '@testes/texto';
 const AGORA = new Date('2026-12-28T02:30:00Z');
 
 /** Uma tela de Treino aberta, com as leituras ainda sem resposta. */
-export async function abrirTreino(url: string) {
-  const app = new Aplicacao([{ provide: RELOGIO, useValue: () => AGORA }]);
+export async function abrirTreino(url: string, dubles: Provider[] = []) {
+  const app = new Aplicacao([{ provide: RELOGIO, useValue: () => AGORA }, ...dubles]);
   app.abrir(url);
   await app.comSessao();
 

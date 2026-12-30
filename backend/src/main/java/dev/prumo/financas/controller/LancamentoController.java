@@ -1,5 +1,6 @@
 package dev.prumo.financas.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.financas.dto.AjusteRequest;
 import dev.prumo.financas.dto.CategoriaResponse;
 import dev.prumo.financas.dto.LancamentoComTotaisResponse;
@@ -43,8 +44,8 @@ class LancamentoController {
   }
 
   @GetMapping("/resumo")
-  ResumoResponse resumo(Principal usuario, @Valid ResumoRequest pedido) {
-    return ResumoResponse.de(resumos.resumo(dono(usuario), pedido.mesPedido()));
+  ResumoResponse resumo(Principal usuario, FusoDoPedido fuso, @Valid ResumoRequest pedido) {
+    return ResumoResponse.de(resumos.resumo(dono(usuario), fuso.zona(), pedido.mesPedido()));
   }
 
   @GetMapping("/categorias")
@@ -56,18 +57,20 @@ class LancamentoController {
   @PostMapping("/lancamentos")
   ResponseEntity<LancamentoComTotaisResponse> criar(
       Principal usuario,
+      FusoDoPedido fuso,
       @RequestHeader(name = ChaveDoPedido.CABECALHO, required = false) String chave,
       @Valid @RequestBody LancamentoRequest pedido) {
-    Criacao criacao = service.criar(dono(usuario), pedido.dados(), ChaveDoPedido.ler(chave));
+    Criacao criacao =
+        service.criar(dono(usuario), fuso.zona(), pedido.dados(), ChaveDoPedido.ler(chave));
     HttpStatus status = criacao.novo() ? HttpStatus.CREATED : HttpStatus.OK;
     return ResponseEntity.status(status).body(LancamentoComTotaisResponse.de(criacao.resultado()));
   }
 
   @PostMapping("/ajustes")
   ResponseEntity<LancamentoComTotaisResponse> ajustar(
-      Principal usuario, @Valid @RequestBody AjusteRequest pedido) {
+      Principal usuario, FusoDoPedido fuso, @Valid @RequestBody AjusteRequest pedido) {
     LancamentoComTotais resultado =
-        service.ajustar(dono(usuario), pedido.tipo(), pedido.valorReal());
+        service.ajustar(dono(usuario), fuso.zona(), pedido.tipo(), pedido.valorReal());
     // Sem diferença nada é criado, e a resposta não diz que foi.
     HttpStatus status = resultado.lancamento() == null ? HttpStatus.OK : HttpStatus.CREATED;
     return ResponseEntity.status(status).body(LancamentoComTotaisResponse.de(resultado));
@@ -86,8 +89,12 @@ class LancamentoController {
 
   @PutMapping("/lancamentos/{id}")
   LancamentoComTotaisResponse editar(
-      Principal usuario, @PathVariable long id, @Valid @RequestBody LancamentoRequest pedido) {
-    return LancamentoComTotaisResponse.de(service.editar(dono(usuario), id, pedido.dados()));
+      Principal usuario,
+      FusoDoPedido fuso,
+      @PathVariable long id,
+      @Valid @RequestBody LancamentoRequest pedido) {
+    return LancamentoComTotaisResponse.de(
+        service.editar(dono(usuario), fuso.zona(), id, pedido.dados()));
   }
 
   @DeleteMapping("/lancamentos/{id}")

@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
+import { FUSO } from '@nucleo/formato/fuso';
 import { Usuario } from '@nucleo/sessao/usuario';
 
 export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
@@ -23,7 +24,13 @@ export class Aplicacao {
   constructor(dubles: Provider[] = []) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClientTesting(), ...dubles],
+      providers: [
+        ...appConfig.providers,
+        provideHttpClientTesting(),
+        // O aparelho de teste não tem fuso fixo; os testes que variam o fuso trocam este.
+        { provide: FUSO, useValue: () => 'America/Sao_Paulo' },
+        ...dubles,
+      ],
     });
     this.http = TestBed.inject(HttpTestingController);
     this.router = TestBed.inject(Router);

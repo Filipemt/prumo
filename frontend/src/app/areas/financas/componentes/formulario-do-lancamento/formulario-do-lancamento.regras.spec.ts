@@ -1,3 +1,4 @@
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { abrirFinancas } from '../../testes/financas';
 import { HOJE, abrirComLancamentos } from '../../testes/formulario';
@@ -27,6 +28,23 @@ describe('Finanças: datas, envio e leitor de tela', () => {
     financas.tela().querySelector<HTMLElement>('button[type="submit"]')!.click();
     await financas.app.assentar();
     expect(data.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('o dia máximo é o do fuso do aparelho, e não o de São Paulo', async () => {
+    // 00h30 do dia 30 em São Paulo, ainda 22h30 do dia 29 em Nova York.
+    const agora = new Date('2026-12-30T03:30:00Z');
+    const financas = await abrirFinancas('/financas', true, [
+      { provide: RELOGIO, useValue: () => agora },
+      { provide: FUSO, useValue: () => 'America/New_York' },
+    ]);
+    await financas.responder(RESUMO);
+
+    financas.tela().querySelector<HTMLElement>('.lancar-no-cabecalho')!.click();
+    await financas.app.assentar();
+
+    const data = financas.tela().querySelector<HTMLInputElement>('[name="data"]')!;
+    expect(data.max).toBe('2026-12-29');
+    expect(data.value).toBe('2026-12-29');
   });
 
   it('a virada do dia vale na conferência, mesmo sem tocar na data', async () => {

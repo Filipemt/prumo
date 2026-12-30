@@ -9,6 +9,7 @@ import {
   treino,
 } from '@areas/treino/dados/testes/sessao';
 import { FICHAS, URL_DAS_FICHAS, URL_DA_SEMANA } from '@areas/treino/dados/testes/treino';
+import { FUSO } from '@nucleo/formato/fuso';
 import { textoDe } from '@testes/texto';
 import { abrirHojeComTreino } from '../../testes/treino';
 
@@ -141,6 +142,16 @@ describe('Hoje: painel Treino de hoje', () => {
     expect(textoDe(painel().querySelector('app-barra-de-progresso'))).toBe('Feitos 1 de 2');
     expect(botao('Continuar treino').getAttribute('href')).toBe('/treino');
     expect(botao('Iniciar treino')).toBeUndefined();
+  });
+
+  it('CA3: as horas são as do fuso do aparelho, e não as de São Paulo', async () => {
+    const tela = await abrirHojeComTreino([{ provide: FUSO, useValue: () => 'Asia/Tokyo' }]);
+    await tela.carregar(hoje({ treinos: [treino()] }));
+    expect(tela.texto()).toContain('Em andamento · iniciado às 11:00');
+
+    const outra = await abrirHojeComTreino([{ provide: FUSO, useValue: () => 'Asia/Tokyo' }]);
+    await outra.carregar(hoje({ treinos: [CONCLUIDO] }));
+    expect(outra.texto()).toContain('Concluído · 11:00 – 11:20 · 20 min');
   });
 
   it('CA3: concluído hoje, mostra o horário e a duração e leva ao Treino', async () => {

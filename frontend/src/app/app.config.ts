@@ -3,12 +3,13 @@ import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
+import { enviarFuso } from '@nucleo/envio/interceptor-fuso';
 import { encerrarAoReceber401 } from '@nucleo/sessao/interceptor-401';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([encerrarAoReceber401])),
+    provideHttpClient(withInterceptors([enviarFuso, encerrarAoReceber401])),
     provideRouter(routes, withComponentInputBinding()),
     // Só em produção: no desenvolvimento, o cache esconderia as mudanças.
     provideServiceWorker('ngsw-worker.js', { enabled: !isDevMode() }),

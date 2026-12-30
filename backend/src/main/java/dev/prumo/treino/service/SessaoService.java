@@ -9,6 +9,7 @@ import dev.prumo.treino.repository.FichaRepository;
 import dev.prumo.treino.repository.SessaoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,9 +35,9 @@ public class SessaoService {
   }
 
   @Transactional
-  public Sessao iniciar(long dono, long fichaId) {
+  public Sessao iniciar(long dono, ZoneId fuso, long fichaId) {
     fichas.travarDono(dono);
-    Momento momento = Momento.de(clock);
+    Momento momento = Momento.de(clock, fuso);
     Ficha ficha = fichas.buscar(dono, fichaId).orElseThrow(FichaNaoEncontradaException::new);
     if (sessoes.haNaoConcluida(dono, momento.hoje())) {
       throw new TreinoRecusadoException("Já há um treino em andamento.");
@@ -48,9 +49,10 @@ public class SessaoService {
 
   /** Vale para o treino em andamento e para o concluído hoje. A carga vazia apaga a gravada. */
   @Transactional
-  public Sessao marcar(long dono, long id, int posicao, boolean feito, BigDecimal carga) {
+  public Sessao marcar(
+      long dono, ZoneId fuso, long id, int posicao, boolean feito, BigDecimal carga) {
     fichas.travarDono(dono);
-    Momento momento = Momento.de(clock);
+    Momento momento = Momento.de(clock, fuso);
     Sessao sessao = buscar(dono, id);
     if (!sessao.dia().equals(momento.hoje())) {
       throw new TreinoRecusadoException("Só o treino de hoje pode ser corrigido.");
@@ -67,9 +69,9 @@ public class SessaoService {
   }
 
   @Transactional
-  public Sessao concluir(long dono, long id) {
+  public Sessao concluir(long dono, ZoneId fuso, long id) {
     fichas.travarDono(dono);
-    Momento momento = Momento.de(clock);
+    Momento momento = Momento.de(clock, fuso);
     exigirEmAndamento(buscar(dono, id), momento);
     sessoes.concluir(dono, id, momento.agora());
     Requisicao.registro(id);
@@ -78,9 +80,9 @@ public class SessaoService {
 
   /** O treino em andamento é apagado sem deixar registro. */
   @Transactional
-  public void descartar(long dono, long id) {
+  public void descartar(long dono, ZoneId fuso, long id) {
     fichas.travarDono(dono);
-    exigirEmAndamento(buscar(dono, id), Momento.de(clock));
+    exigirEmAndamento(buscar(dono, id), Momento.de(clock, fuso));
     sessoes.apagar(dono, id);
     Requisicao.registro(id);
   }

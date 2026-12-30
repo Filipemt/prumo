@@ -1,4 +1,4 @@
-import { hojeEmSaoPaulo } from '@nucleo/formato/datas';
+import { hojeNoFuso } from '@nucleo/formato/datas';
 import { Dia, Ficha, Semana } from './ficha';
 
 /** Na ordem da semana da API: segunda primeiro. */
@@ -22,9 +22,9 @@ export function nomeDoDia(dia: Dia): string {
   return `${nome.charAt(0).toUpperCase()}${nome.slice(1)}`;
 }
 
-/** O dia da semana de hoje em São Paulo. */
-export function diaDeHoje(instante: Date): Dia {
-  const domingoPrimeiro = new Date(`${hojeEmSaoPaulo(instante)}T00:00:00Z`).getUTCDay();
+/** O dia da semana de hoje no `fuso`. */
+export function diaDeHoje(instante: Date, fuso: string): Dia {
+  const domingoPrimeiro = new Date(`${hojeNoFuso(instante, fuso)}T00:00:00Z`).getUTCDay();
   return (Object.keys(DIAS) as Dia[])[(domingoPrimeiro + 6) % 7];
 }
 

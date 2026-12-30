@@ -17,6 +17,7 @@ import { PainelDinheiro } from '../../componentes/painel-dinheiro/painel-dinheir
 import { PainelTarefas } from '../../componentes/painel-tarefas/painel-tarefas';
 import { PainelTreino } from '../../componentes/painel-treino/painel-treino';
 import { PAINEIS, PainelNaTela } from '../../dados/paineis';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { Sessao } from '@nucleo/sessao/sessao';
 
@@ -41,9 +42,12 @@ import { Sessao } from '@nucleo/sessao/sessao';
 })
 export class Hoje {
   private readonly agora = inject(RELOGIO)();
-  protected readonly data = dataPorExtenso(this.agora);
+  private readonly fuso = inject(FUSO)();
+  protected readonly data = dataPorExtenso(this.agora, this.fuso);
   private readonly usuario = inject(Sessao).usuario;
-  protected readonly titulo = computed(() => saudacaoComNome(this.agora, this.usuario()?.nome));
+  protected readonly titulo = computed(() =>
+    saudacaoComNome(this.agora, this.fuso, this.usuario()?.nome),
+  );
   protected readonly dia = momento(this.agora).data;
   protected readonly paineis: PainelNaTela[] = PAINEIS.map((painel) => ({
     ...painel,

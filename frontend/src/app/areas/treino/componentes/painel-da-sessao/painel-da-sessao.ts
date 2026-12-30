@@ -5,6 +5,7 @@ import { Botao } from '@componentes/botao/botao';
 import { CabecalhoDoPainel } from '@componentes/cabecalho-do-painel/cabecalho-do-painel';
 import { Cronometro } from '@componentes/cronometro/cronometro';
 import { Painel } from '@componentes/painel/painel';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { horaDe, tempoDecorrido } from '../../dados/tempo';
 
@@ -27,8 +28,9 @@ export class PainelDaSessao {
   readonly descartar = output<HTMLElement>();
 
   private readonly relogio = inject(RELOGIO);
+  private readonly fuso = inject(FUSO);
   private readonly agora = signal(this.relogio());
-  protected readonly iniciado = computed(() => `Iniciado às ${horaDe(this.inicio())}`);
+  protected readonly iniciado = computed(() => `Iniciado às ${horaDe(this.inicio(), this.fuso())}`);
   protected readonly decorrido = computed(() => tempoDecorrido(this.inicio(), this.agora()));
 
   constructor() {

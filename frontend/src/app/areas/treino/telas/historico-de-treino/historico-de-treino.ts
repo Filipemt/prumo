@@ -16,7 +16,8 @@ import { BotaoIcone } from '@componentes/botao-icone/botao-icone';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
 import { EstadoDeErro } from '@componentes/estado-de-erro/estado-de-erro';
 import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
-import { hojeEmSaoPaulo } from '@nucleo/formato/datas';
+import { hojeNoFuso } from '@nucleo/formato/datas';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { CarregandoHistoricoDeTreino } from '../../componentes/carregando-historico-de-treino/carregando-historico-de-treino';
 import { FolhaDeCargas } from '../../componentes/folha-de-cargas/folha-de-cargas';
@@ -53,7 +54,7 @@ export class HistoricoDeTreino {
   private readonly injetor = inject(Injector);
   private readonly cabecalho = viewChild.required(CabecalhoDeTela);
 
-  protected readonly hoje = hojeEmSaoPaulo(inject(RELOGIO)());
+  protected readonly hoje = hojeNoFuso(inject(RELOGIO)(), inject(FUSO)());
   protected readonly treinos = new PaginasPorCursor<TreinoFeito>(
     (antes) => this.api.treinos(antes),
     this.destruido,

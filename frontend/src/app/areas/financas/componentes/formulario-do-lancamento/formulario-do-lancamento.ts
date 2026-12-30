@@ -9,8 +9,9 @@ import { FolhaInferior } from '@componentes/folha-inferior/folha-inferior';
 import { LinhaDeDetalhe } from '@componentes/linha-de-detalhe/linha-de-detalhe';
 import { Link } from '@componentes/link/link';
 import { ReservaNoTopo } from '@componentes/reserva-no-topo/reserva-no-topo';
-import { diaEMes, hojeEmSaoPaulo } from '@nucleo/formato/datas';
+import { diaEMes, hojeNoFuso } from '@nucleo/formato/datas';
 import { emReais } from '@nucleo/formato/dinheiro';
+import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
 import { EnvioDaFolha } from '../../envios/envio-da-folha';
 import { EnviosFalhos } from '../envios-falhos/envios-falhos';
@@ -64,12 +65,13 @@ export class FormularioDoLancamento implements OnInit {
   private readonly chave = crypto.randomUUID();
   private readonly api = inject(LancamentosApi);
   private readonly relogio = inject(RELOGIO);
+  private readonly fuso = inject(FUSO);
   private readonly envio = new EnvioDaFolha();
 
   protected readonly falhas = this.api.falhasTardias;
   protected readonly tipos = TIPOS;
   /** O dia pode virar com o formulário aberto: é relido ao usar um campo e ao salvar. */
-  protected readonly hoje = signal(hojeEmSaoPaulo(this.relogio()));
+  protected readonly hoje = signal(hojeNoFuso(this.relogio(), this.fuso()));
   protected readonly rascunho = signal<Rascunho>(rascunhoDe(null, this.hoje()));
   protected readonly erros = signal<ErrosDoRascunho>({});
   protected readonly aviso = this.envio.aviso;
@@ -136,7 +138,7 @@ export class FormularioDoLancamento implements OnInit {
   }
 
   protected atualizarHoje(): string {
-    this.hoje.set(hojeEmSaoPaulo(this.relogio()));
+    this.hoje.set(hojeNoFuso(this.relogio(), this.fuso()));
     return this.hoje();
   }
 

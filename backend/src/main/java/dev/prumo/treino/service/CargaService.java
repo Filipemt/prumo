@@ -8,6 +8,7 @@ import dev.prumo.treino.repository.ExercicioRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -31,11 +32,12 @@ public class CargaService {
   }
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-  public Optional<BigDecimal> ultima(long dono, long exercicio) {
+  public Optional<BigDecimal> ultima(long dono, ZoneId fuso, long exercicio) {
     if (!exercicios.existe(dono, exercicio)) {
       throw new ExercicioNaoEncontradoException();
     }
-    Map<Long, BigDecimal> achada = ultimas(dono, List.of(exercicio), Momento.de(clock).hoje());
+    Map<Long, BigDecimal> achada =
+        ultimas(dono, List.of(exercicio), Momento.de(clock, fuso).hoje());
     return Optional.ofNullable(achada.get(exercicio));
   }
 
