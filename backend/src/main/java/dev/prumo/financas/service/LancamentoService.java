@@ -1,6 +1,7 @@
 package dev.prumo.financas.service;
 
 import dev.prumo.comum.CamposInvalidosException;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.financas.model.Categoria;
 import dev.prumo.financas.model.Criacao;
 import dev.prumo.financas.model.DadosDoLancamento;
@@ -21,12 +22,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Regras dos lançamentos. O dono é sempre o da sessão, informado por quem chama. */
 @Service
 public class LancamentoService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(LancamentoService.class);
 
   private static final int ULTIMO_ANO = 9999;
   private static final LocalDate SEM_FIM = LocalDate.of(ULTIMO_ANO, 12, 31);
@@ -64,6 +69,7 @@ public class LancamentoService {
       return repetida(dono, gravado.get(), dados);
     }
     long id = lancamentos.inserir(dono, dados, chave);
+    Requisicao.registro(id);
     return new Criacao(
         new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data())), true);
   }
@@ -72,8 +78,10 @@ public class LancamentoService {
     if (!gravado.temOConteudoDe(dados)) {
       throw new LancamentoJaGravadoException();
     }
-    return new Criacao(
-        new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data())), false);
+    var repetido = new LancamentoComTotais(gravado, conferirETotalizar(dono, gravado.data()));
+    LOG.info("Lançamento já gravado, pedido repetido");
+    Requisicao.registro(gravado.id());
+    return new Criacao(repetido, false);
   }
 
   @Transactional
@@ -85,6 +93,7 @@ public class LancamentoService {
       throw new AjusteNaoEditavelException();
     }
     lancamentos.atualizar(dono, id, dados);
+    Requisicao.registro(id);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, dados.data()));
   }
 
@@ -105,6 +114,7 @@ public class LancamentoService {
     // A escala só é fixada aqui: o limite da API já recusou casas demais.
     BigDecimal diferenca = valorReal.setScale(2).subtract(atual);
     if (diferenca.signum() == 0) {
+      LOG.info("Ajuste sem diferença, nada gravado");
       return new LancamentoComTotais(null, antes);
     }
     if (diferenca.abs().compareTo(VALOR_MAXIMO) > 0) {
@@ -113,6 +123,7 @@ public class LancamentoService {
     }
     long id =
         lancamentos.inserir(dono, new DadosDoLancamento(tipo, diferenca, null, "", hoje), null);
+    Requisicao.registro(id);
     return new LancamentoComTotais(buscar(dono, id), conferirETotalizar(dono, hoje));
   }
 
@@ -121,6 +132,7 @@ public class LancamentoService {
     lancamentos.travarDono(dono);
     Lancamento excluido = buscar(dono, id);
     lancamentos.excluir(dono, id);
+    Requisicao.registro(id);
     return conferirETotalizar(dono, excluido.data());
   }
 

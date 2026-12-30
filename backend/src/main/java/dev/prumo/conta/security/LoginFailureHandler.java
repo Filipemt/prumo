@@ -1,5 +1,7 @@
 package dev.prumo.conta.security;
 
+import dev.prumo.comum.Motivo;
+import dev.prumo.comum.Requisicao;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -18,7 +20,6 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(LoginFailureHandler.class);
 
-  /** Códigos que podem ir para o log. O de erro chega pela URL: fora da lista, não é escrito. */
   private static final Set<String> CAUSAS_CONHECIDAS =
       Set.of(
           "access_denied",
@@ -57,6 +58,8 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
           default -> "falha";
         };
     String causa = CAUSAS_CONHECIDAS.contains(codigo) ? codigo : "desconhecida";
+    Requisicao.recusada(
+        request, "nao_autorizado".equals(erro) ? Motivo.SEM_PERMISSAO : Motivo.NAO_AUTENTICADO);
     LOG.info("Login com Google recusado: {} (causa: {})", erro, causa);
     descartaSessaoDoLogin(request);
     response.sendRedirect(publicUrl + "/entrar?erro=" + erro);

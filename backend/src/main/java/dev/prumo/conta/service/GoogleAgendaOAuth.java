@@ -50,7 +50,6 @@ class GoogleAgendaOAuth {
   private static final String RETORNO = "/api/conta/agenda/retorno";
   private static final Logger LOG = LoggerFactory.getLogger(GoogleAgendaOAuth.class);
 
-  /** Códigos que podem ir para o log; a descrição do erro nunca vai. */
   private static final Set<String> CAUSAS_CONHECIDAS =
       Set.of(
           "invalid_client",

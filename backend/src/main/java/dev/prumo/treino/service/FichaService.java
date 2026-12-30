@@ -1,5 +1,6 @@
 package dev.prumo.treino.service;
 
+import dev.prumo.comum.Requisicao;
 import dev.prumo.treino.model.ExercicioDaFicha;
 import dev.prumo.treino.model.ExercicioInformado;
 import dev.prumo.treino.model.Ficha;
@@ -49,6 +50,7 @@ public class FichaService {
     DadosDeFicha dados = DadosDeFicha.conferir(nome, descricao, informados);
     fichas.travarDono(dono);
     long id = fichas.inserir(dono, dados.nome(), dados.descricao());
+    Requisicao.registro(id);
     gravarExercicios(dono, id, dados.exercicios());
     return buscar(dono, id);
   }
@@ -61,6 +63,7 @@ public class FichaService {
     buscar(dono, id);
     DadosDeFicha dados = DadosDeFicha.conferir(nome, descricao, informados);
     fichas.editar(dono, id, dados.nome(), dados.descricao());
+    Requisicao.registro(id);
     fichas.apagarExercicios(dono, id);
     gravarExercicios(dono, id, dados.exercicios());
     return buscar(dono, id);
@@ -73,6 +76,7 @@ public class FichaService {
     buscar(dono, id);
     semana.retirar(dono, id);
     fichas.remover(dono, id, clock.instant());
+    Requisicao.registro(id);
   }
 
   private void gravarExercicios(long dono, long ficha, List<ExercicioInformado> informados) {

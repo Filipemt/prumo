@@ -47,6 +47,10 @@ server:
         # Teto do navegador. Quem encerra a sessão por falta de uso é o servidor.
         max-age: 400d
 
+logging:
+  pattern:
+    level: "%5p [%X{requisicao:--}]"
+
 prumo:
   agenda:
     token-key: ${PRUMO_TOKEN_KEY:}
