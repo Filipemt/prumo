@@ -11,6 +11,7 @@ import dev.prumo.treino.repository.SessaoRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -41,8 +42,8 @@ public class TreinoDoDiaService {
   }
 
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-  public TreinoDoDia hoje(long dono) {
-    LocalDate hoje = Momento.de(clock).hoje();
+  public TreinoDoDia hoje(long dono, ZoneId fuso) {
+    LocalDate hoje = Momento.de(clock, fuso).hoje();
     Ficha ficha = planejada(dono, hoje);
     Map<Long, BigDecimal> ultimas =
         ficha == null ? Map.of() : cargas.ultimas(dono, comCarga(ficha), hoje);

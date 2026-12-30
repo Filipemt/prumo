@@ -1,5 +1,6 @@
 package dev.prumo.treino.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.treino.dto.EvolucaoResponse;
 import dev.prumo.treino.dto.HistoricoDeTreinoResponse;
 import dev.prumo.treino.dto.PaginaDeTreinoRequest;
@@ -23,16 +24,20 @@ class HistoricoDeTreinoController {
   }
 
   @GetMapping("/historico")
-  HistoricoDeTreinoResponse treinos(Principal usuario, @Valid PaginaDeTreinoRequest pedido) {
+  HistoricoDeTreinoResponse treinos(
+      Principal usuario, FusoDoPedido fuso, @Valid PaginaDeTreinoRequest pedido) {
     return HistoricoDeTreinoResponse.de(
-        service.treinos(dono(usuario), pedido.antes(), pedido.tamanho()));
+        service.treinos(dono(usuario), fuso.zona(), pedido.antes(), pedido.tamanho()));
   }
 
   @GetMapping("/exercicios/{id}/cargas")
   EvolucaoResponse cargas(
-      Principal usuario, @PathVariable long id, @Valid PaginaDeTreinoRequest pedido) {
+      Principal usuario,
+      FusoDoPedido fuso,
+      @PathVariable long id,
+      @Valid PaginaDeTreinoRequest pedido) {
     return EvolucaoResponse.de(
-        service.evolucao(dono(usuario), id, pedido.antes(), pedido.tamanho()));
+        service.evolucao(dono(usuario), fuso.zona(), id, pedido.antes(), pedido.tamanho()));
   }
 
   private static long dono(Principal usuario) {

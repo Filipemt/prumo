@@ -13,6 +13,7 @@ import dev.prumo.treino.repository.HistoricoDeTreinoRepository;
 import dev.prumo.treino.repository.SessaoRepository;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -50,8 +51,8 @@ public class HistoricoDeTreinoService {
    *
    * @param antes o treino a partir do qual continuar, ou {@code null} para começar no mais recente
    */
-  public PaginaDeTreino<Sessao> treinos(long dono, Long antes, int tamanho) {
-    LocalDate hoje = Momento.de(clock).hoje();
+  public PaginaDeTreino<Sessao> treinos(long dono, ZoneId fuso, Long antes, int tamanho) {
+    LocalDate hoje = Momento.de(clock, fuso).hoje();
     // Um treino a mais diz se há próxima página.
     List<Sessao> lidos =
         sessoes.encerradas(dono, hoje, corte(dono, antes), tamanho + 1).stream()
@@ -60,10 +61,10 @@ public class HistoricoDeTreinoService {
     return PaginaDeTreino.de(lidos, tamanho, Sessao::id);
   }
 
-  public Evolucao evolucao(long dono, long exercicio, Long antes, int tamanho) {
+  public Evolucao evolucao(long dono, ZoneId fuso, long exercicio, Long antes, int tamanho) {
     Exercicio achado =
         exercicios.buscar(dono, exercicio).orElseThrow(ExercicioNaoEncontradoException::new);
-    LocalDate hoje = Momento.de(clock).hoje();
+    LocalDate hoje = Momento.de(clock, fuso).hoje();
     List<CargaDoTreino> lidas =
         historico.cargas(dono, exercicio, hoje, corte(dono, antes), tamanho + 1);
     return new Evolucao(achado, PaginaDeTreino.de(lidas, tamanho, CargaDoTreino::sessaoId));

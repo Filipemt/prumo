@@ -10,6 +10,7 @@ import dev.prumo.tarefas.repository.ConclusaoRepository;
 import dev.prumo.tarefas.repository.TarefaRepository;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Regras das tarefas. O dono é sempre o da sessão, informado por quem chama, e toda operação vale
- * sobre as tarefas de hoje.
+ * sobre as tarefas de hoje, no fuso de quem pede.
  */
 @Service
 public class TarefaService {
@@ -38,13 +39,13 @@ public class TarefaService {
 
   /** As duas seções saem do mesmo retrato do banco. */
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-  public TarefasDoDia doDia(long dono) {
-    return doDia(dono, hoje());
+  public TarefasDoDia doDia(long dono, ZoneId fuso) {
+    return doDia(dono, hoje(fuso));
   }
 
   @Transactional
-  public Tarefa criar(long dono, TipoTarefa tipo, String titulo, LocalDate prazo) {
-    LocalDate hoje = hoje();
+  public Tarefa criar(long dono, ZoneId fuso, TipoTarefa tipo, String titulo, LocalDate prazo) {
+    LocalDate hoje = hoje(fuso);
     DadosDeTarefa dados = DadosDeTarefa.conferir(tipo, titulo, prazo, hoje);
     tarefas.travarDono(dono);
     long id = tarefas.inserir(dono, tipo, dados.titulo(), dados.prazo(), hoje);
@@ -54,8 +55,8 @@ public class TarefaService {
 
   /** O título novo vale também para a conclusão de hoje; as anteriores ficam como estavam. */
   @Transactional
-  public Tarefa editar(long dono, long id, String titulo, LocalDate prazo) {
-    LocalDate hoje = hoje();
+  public Tarefa editar(long dono, ZoneId fuso, long id, String titulo, LocalDate prazo) {
+    LocalDate hoje = hoje(fuso);
     tarefas.travarDono(dono);
     Tarefa tarefa = buscar(dono, id, hoje);
     DadosDeTarefa dados = DadosDeTarefa.conferir(tarefa.tipo(), titulo, prazo, hoje);
@@ -66,9 +67,9 @@ public class TarefaService {
   }
 
   @Transactional
-  public void remover(long dono, long id) {
+  public void remover(long dono, ZoneId fuso, long id) {
     tarefas.travarDono(dono);
-    buscar(dono, id, hoje());
+    buscar(dono, id, hoje(fuso));
     tarefas.remover(dono, id, clock.instant());
     Requisicao.registro(id);
   }
@@ -77,8 +78,8 @@ public class TarefaService {
    * @param dia o dia que quem pede está vendo; precisa ser hoje
    */
   @Transactional
-  public Tarefa concluir(long dono, long id, LocalDate dia, boolean concluida) {
-    LocalDate hoje = hoje();
+  public Tarefa concluir(long dono, ZoneId fuso, long id, LocalDate dia, boolean concluida) {
+    LocalDate hoje = hoje(fuso);
     if (!hoje.equals(dia)) {
       throw new DiaEncerradoException();
     }
@@ -95,12 +96,12 @@ public class TarefaService {
   }
 
   @Transactional
-  public TarefasDoDia reordenar(long dono, TipoTarefa tipo, List<Long> ids) {
+  public TarefasDoDia reordenar(long dono, ZoneId fuso, TipoTarefa tipo, List<Long> ids) {
     Set<Long> pedidos = new HashSet<>(ids);
     if (pedidos.size() != ids.size()) {
       throw new CamposInvalidosException(Map.of("ids", "Há tarefas repetidas."));
     }
-    LocalDate hoje = hoje();
+    LocalDate hoje = hoje(fuso);
     tarefas.travarDono(dono);
     Set<Long> daSecao =
         tarefas.listar(dono, tipo, hoje).stream().map(Tarefa::id).collect(Collectors.toSet());
@@ -124,7 +125,7 @@ public class TarefaService {
     return tarefas.buscar(dono, id, dia).orElseThrow(TarefaNaoEncontradaException::new);
   }
 
-  private LocalDate hoje() {
-    return Calendario.hoje(clock);
+  private LocalDate hoje(ZoneId fuso) {
+    return Calendario.hoje(clock, fuso);
   }
 }

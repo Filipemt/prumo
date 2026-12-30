@@ -1,5 +1,6 @@
 package dev.prumo.treino.controller;
 
+import dev.prumo.comum.FusoDoPedido;
 import dev.prumo.treino.dto.ExerciciosResponse;
 import dev.prumo.treino.dto.UltimaCargaResponse;
 import dev.prumo.treino.service.CargaService;
@@ -25,9 +26,9 @@ class ExercicioController {
   }
 
   @GetMapping("/{id}/ultima-carga")
-  UltimaCargaResponse ultimaCarga(Principal usuario, @PathVariable long id) {
+  UltimaCargaResponse ultimaCarga(Principal usuario, FusoDoPedido fuso, @PathVariable long id) {
     long dono = Long.parseLong(usuario.getName());
-    return new UltimaCargaResponse(cargas.ultima(dono, id).orElse(null));
+    return new UltimaCargaResponse(cargas.ultima(dono, fuso.zona(), id).orElse(null));
   }
 
   @GetMapping
