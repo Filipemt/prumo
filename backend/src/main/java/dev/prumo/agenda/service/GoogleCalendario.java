@@ -2,8 +2,6 @@ package dev.prumo.agenda.service;
 
 import dev.prumo.agenda.config.EnderecoDaAgenda;
 import dev.prumo.comum.Calendario;
-import dev.prumo.conta.service.UsoDaAgendaException;
-import dev.prumo.conta.service.UsoDaAgendaException.Motivo;
 import java.net.http.HttpClient;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -88,7 +86,7 @@ class GoogleCalendario {
         return eventos;
       }
     }
-    throw new UsoDaAgendaException(Motivo.GOOGLE_INDISPONIVEL);
+    throw FalhasDoGoogle.paginasDemais();
   }
 
   /** Vazio quando o evento já não existe. */

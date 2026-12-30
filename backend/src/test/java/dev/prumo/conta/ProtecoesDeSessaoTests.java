@@ -94,7 +94,7 @@ class ProtecoesDeSessaoTests {
     assertThat(response.statusCode()).isEqualTo(401);
     assertThat(response.headers().firstValue("Content-Type"))
         .hasValueSatisfying(type -> assertThat(type).startsWith("application/problem+json"));
-    assertThat(log).doesNotContain("Exception", " ERROR ", " WARN ");
+    assertThat(log).doesNotContain("Exception", " ERROR ");
   }
 
   @ParameterizedTest

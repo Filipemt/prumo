@@ -1,6 +1,7 @@
 package dev.prumo.treino.service;
 
 import dev.prumo.comum.CamposInvalidosException;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.treino.model.ExercicioDaSessao;
 import dev.prumo.treino.model.Ficha;
 import dev.prumo.treino.model.Sessao;
@@ -41,6 +42,7 @@ public class SessaoService {
       throw new TreinoRecusadoException("Já há um treino em andamento.");
     }
     long id = sessoes.iniciar(dono, ficha.id(), ficha.nome(), momento.hoje(), momento.agora());
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -60,6 +62,7 @@ public class SessaoService {
     if (!sessoes.marcar(dono, id, posicao, feito, carga)) {
       throw new ExercicioNaoEncontradoException();
     }
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -69,6 +72,7 @@ public class SessaoService {
     Momento momento = Momento.de(clock);
     exigirEmAndamento(buscar(dono, id), momento);
     sessoes.concluir(dono, id, momento.agora());
+    Requisicao.registro(id);
     return resumo(dono, id, momento);
   }
 
@@ -78,6 +82,7 @@ public class SessaoService {
     fichas.travarDono(dono);
     exigirEmAndamento(buscar(dono, id), Momento.de(clock));
     sessoes.apagar(dono, id);
+    Requisicao.registro(id);
   }
 
   private static void exigirEmAndamento(Sessao sessao, Momento momento) {

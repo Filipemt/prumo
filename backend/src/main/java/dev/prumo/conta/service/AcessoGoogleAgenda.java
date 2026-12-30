@@ -6,12 +6,16 @@ import dev.prumo.conta.service.UsoDaAgendaException.Motivo;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
 /** O único caminho até o token da agenda, para quem for chamar a API do Google. */
 @Service
 public class AcessoGoogleAgenda {
+
+  private static final Logger LOG = LoggerFactory.getLogger(AcessoGoogleAgenda.class);
 
   private static final Duration FOLGA = Duration.ofMinutes(1);
 
@@ -52,6 +56,7 @@ public class AcessoGoogleAgenda {
       try {
         return chamada.apply(renovado.tokens().accessToken());
       } catch (HttpClientErrorException.Unauthorized recusadoDeNovo) {
+        LOG.warn("Google recusou o acesso à agenda já renovado (usuário {})", usuarioId);
         throw perderAcesso(usuarioId, renovado.conexao());
       }
     }
@@ -66,7 +71,12 @@ public class AcessoGoogleAgenda {
     return tokens
         .abrir(usuarioId, conexao)
         .map(abertos -> new Atual(conexao, abertos))
-        .orElseThrow(() -> new UsoDaAgendaException(Motivo.RECONECTAR));
+        .orElseThrow(() -> {
+          if (conexao.refreshToken() != null) {
+            LOG.warn("Tokens da agenda ilegíveis (usuário {})", usuarioId);
+          }
+          return new UsoDaAgendaException(Motivo.RECONECTAR);
+        });
   }
 
   private Atual renovar(long usuarioId, Atual atual) {
@@ -74,11 +84,13 @@ public class AcessoGoogleAgenda {
         oauth.renovar(atual.tokens()).orElseThrow(() -> perderAcesso(usuarioId, atual.conexao()));
     ConexaoGoogleAgenda gravada = tokens.fechar(usuarioId, novos);
     conexoes.renovar(usuarioId, atual.conexao().refreshToken(), gravada);
+    LOG.info("Tokens da agenda renovados (usuário {})", usuarioId);
     return new Atual(gravada, novos);
   }
 
   private UsoDaAgendaException perderAcesso(long usuarioId, ConexaoGoogleAgenda conexao) {
     conexoes.perderAcesso(usuarioId, conexao.refreshToken());
+    LOG.info("Agenda marcada para reconexão (usuário {})", usuarioId);
     return new UsoDaAgendaException(Motivo.RECONECTAR);
   }
 

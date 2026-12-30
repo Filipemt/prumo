@@ -1,9 +1,12 @@
 package dev.prumo.conta.service;
 
 import dev.prumo.conta.config.properties.CredencialTeste;
+import dev.prumo.conta.model.Cadastro;
 import dev.prumo.conta.model.Usuario;
 import dev.prumo.conta.repository.UsuarioRepository;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,6 +15,8 @@ import org.springframework.stereotype.Service;
 @Service
 @Profile("local")
 public class LoginTesteService {
+
+  private static final Logger LOG = LoggerFactory.getLogger(LoginTesteService.class);
 
   private static final String NOME = "Usuário de Teste";
 
@@ -36,6 +41,10 @@ public class LoginTesteService {
   }
 
   public Usuario registrarUsuario() {
-    return usuarios.gravarSeNovo(email, NOME);
+    Cadastro cadastro = usuarios.gravarSeNovo(email, NOME);
+    if (cadastro.novo()) {
+      LOG.info("Conta criada (usuário {})", cadastro.usuario().id());
+    }
+    return cadastro.usuario();
   }
 }

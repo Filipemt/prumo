@@ -7,6 +7,8 @@ import dev.prumo.conta.service.LoginTesteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -23,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @Profile("local")
 class TestLoginController {
+
+  private static final Logger LOG = LoggerFactory.getLogger(TestLoginController.class);
 
   private final LoginTesteService login;
   private final SessaoDeLogin sessao;
@@ -44,6 +48,7 @@ class TestLoginController {
             .orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos."));
     sessao.abrir(usuario, request, response);
+    LOG.info("Login de teste aceito (usuário {})", usuario.id());
   }
 
   @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})

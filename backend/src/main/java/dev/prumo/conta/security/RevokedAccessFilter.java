@@ -7,12 +7,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** A lista de e-mails vale em toda requisição: quem saiu dela perde a sessão que já tinha. */
 public class RevokedAccessFilter extends OncePerRequestFilter {
+
+  private static final Logger LOG = LoggerFactory.getLogger(RevokedAccessFilter.class);
 
   private final ContaService contas;
 
@@ -33,6 +37,7 @@ public class RevokedAccessFilter extends OncePerRequestFilter {
         session.invalidate();
       }
       SecurityContextHolder.clearContext();
+      LOG.warn("Sessão encerrada: conta fora da lista (usuário {})", usuario.id());
     }
     chain.doFilter(request, response);
   }

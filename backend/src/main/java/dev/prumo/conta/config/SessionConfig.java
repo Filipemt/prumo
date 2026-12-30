@@ -42,7 +42,6 @@ class SessionConfig {
       try {
         return leitura.convert(bytes);
       } catch (SerializationFailedException e) {
-        // Só o tipo da causa: a mensagem e os bytes podem trazer conteúdo da sessão.
         String causa = NestedExceptionUtils.getMostSpecificCause(e).getClass().getSimpleName();
         LOG.warn("Sessão ilegível ignorada (causa: {})", causa);
         return null;

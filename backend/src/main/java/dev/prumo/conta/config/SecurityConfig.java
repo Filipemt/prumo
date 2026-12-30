@@ -13,6 +13,8 @@ import dev.prumo.conta.service.ContaService;
 import dev.prumo.conta.service.LoginTesteService;
 import jakarta.servlet.DispatcherType;
 import java.time.Clock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -34,6 +36,8 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AuthProperties.class)
 class SecurityConfig {
+
+  private static final Logger LOG = LoggerFactory.getLogger(SecurityConfig.class);
 
   private static final int MAX_IPS = 10_000;
 
@@ -80,14 +84,19 @@ class SecurityConfig {
                 .authenticationEntryPoint((request, response, e) ->
                     problems.write(
                         request, response, HttpStatus.UNAUTHORIZED, "Entre para continuar."))
-                .accessDeniedHandler((request, response, e) ->
-                    problems.write(
-                        request, response, HttpStatus.FORBIDDEN, "Requisição recusada.")))
+                .accessDeniedHandler((request, response, e) -> {
+                  LOG.warn("Requisição recusada com 403 (causa: {})", e.getClass().getSimpleName());
+                  problems.write(request, response, HttpStatus.FORBIDDEN, "Requisição recusada.");
+                }))
         .logout(logout ->
             logout
                 .logoutUrl("/api/auth/logout")
-                .logoutSuccessHandler((request, response, authentication) ->
-                    response.setStatus(HttpStatus.NO_CONTENT.value())))
+                .logoutSuccessHandler((request, response, authentication) -> {
+                  if (authentication != null) {
+                    LOG.info("Logout (usuário {})", authentication.getName());
+                  }
+                  response.setStatus(HttpStatus.NO_CONTENT.value());
+                }))
         .addFilterAfter(new RevokedAccessFilter(contas), SecurityContextHolderFilter.class)
         .addFilterBefore(
             new LoginRateLimitFilter(limiter, problems, auth.publicUrl()),

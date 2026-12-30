@@ -4,6 +4,7 @@ import dev.prumo.agenda.model.Alcance;
 import dev.prumo.agenda.model.DadosDoEvento;
 import dev.prumo.agenda.model.Evento;
 import dev.prumo.agenda.model.Repeticao;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.conta.service.AcessoGoogleAgenda;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -28,16 +29,24 @@ public class EscritaDeEventosService {
     Repeticao repeticao = dados.repeticao() == null ? Repeticao.NAO_REPETE : dados.repeticao();
     var corpo = CorpoDoEvento.de(dados).semNulos();
     repetir(corpo, repeticao);
-    return TraducaoDeEventos.traduzir(agenda(usuarioId).inserir(corpo), repeticao);
+    Evento criado = TraducaoDeEventos.traduzir(agenda(usuarioId).inserir(corpo), repeticao);
+    registrar(criado.id());
+    return criado;
   }
 
   /** {@code alcance} só importa no evento repetido. */
   public Evento editar(long usuarioId, String id, Alcance alcance, DadosDoEvento dados) {
     AgendaDoUsuario agenda = agenda(usuarioId);
     EventoDoGoogle alvo = proprio(agenda, id);
-    if (repetido(alvo)) {
-      return EscritaDeSerie.de(agenda, alvo, alcance).editar(dados);
-    }
+    Evento editado =
+        repetido(alvo)
+            ? EscritaDeSerie.de(agenda, alvo, alcance).editar(dados)
+            : editarSimples(agenda, id, dados);
+    registrar(id);
+    return editado;
+  }
+
+  private static Evento editarSimples(AgendaDoUsuario agenda, String id, DadosDoEvento dados) {
     Repeticao repeticao = dados.repeticao() == null ? Repeticao.NAO_REPETE : dados.repeticao();
     var corpo = CorpoDoEvento.de(dados);
     repetir(corpo, repeticao);
@@ -51,6 +60,15 @@ public class EscritaDeEventosService {
       EscritaDeSerie.de(agenda, alvo, alcance).excluir();
     } else {
       agenda.excluir(id);
+    }
+    registrar(id);
+  }
+
+  private static void registrar(String id) {
+    int sufixo = id.indexOf('_');
+    String base = sufixo < 0 ? id : id.substring(0, sufixo);
+    if (ID.matcher(base).matches()) {
+      Requisicao.registro(base);
     }
   }
 

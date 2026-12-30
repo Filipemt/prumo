@@ -2,6 +2,7 @@ package dev.prumo.tarefas.service;
 
 import dev.prumo.comum.Calendario;
 import dev.prumo.comum.CamposInvalidosException;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.tarefas.model.Tarefa;
 import dev.prumo.tarefas.model.TarefasDoDia;
 import dev.prumo.tarefas.model.TipoTarefa;
@@ -47,6 +48,7 @@ public class TarefaService {
     DadosDeTarefa dados = DadosDeTarefa.conferir(tipo, titulo, prazo, hoje);
     tarefas.travarDono(dono);
     long id = tarefas.inserir(dono, tipo, dados.titulo(), dados.prazo(), hoje);
+    Requisicao.registro(id);
     return buscar(dono, id, hoje);
   }
 
@@ -59,6 +61,7 @@ public class TarefaService {
     DadosDeTarefa dados = DadosDeTarefa.conferir(tarefa.tipo(), titulo, prazo, hoje);
     tarefas.editar(dono, id, dados.titulo(), dados.prazo(), hoje);
     conclusoes.renomear(dono, id, hoje, dados.titulo());
+    Requisicao.registro(id);
     return buscar(dono, id, hoje);
   }
 
@@ -67,6 +70,7 @@ public class TarefaService {
     tarefas.travarDono(dono);
     buscar(dono, id, hoje());
     tarefas.remover(dono, id, clock.instant());
+    Requisicao.registro(id);
   }
 
   /**
@@ -82,8 +86,10 @@ public class TarefaService {
     Tarefa tarefa = buscar(dono, id, hoje);
     if (concluida) {
       conclusoes.gravar(dono, id, hoje, tarefa.titulo());
+      Requisicao.registro(id);
     } else {
       conclusoes.apagar(dono, id, hoje);
+      Requisicao.registro(id);
     }
     return buscar(dono, id, hoje);
   }

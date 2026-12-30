@@ -1,8 +1,11 @@
 package dev.prumo.conta.controller;
 
+import dev.prumo.comum.Motivo;
+import dev.prumo.comum.Requisicao;
 import dev.prumo.conta.config.properties.AuthProperties;
 import dev.prumo.conta.dto.UsuarioAtualResponse;
 import dev.prumo.conta.security.UsuarioAutenticado;
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +31,8 @@ class AuthController {
 
   /** Só é alcançado sem credencial: com ela, o filtro do OAuth2 responde antes. */
   @GetMapping("/login/google")
-  ResponseEntity<Void> loginIndisponivel() {
+  ResponseEntity<Void> loginIndisponivel(HttpServletRequest pedido) {
+    Requisicao.recusada(pedido, Motivo.ERRO_INTERNO);
     return ResponseEntity.status(HttpStatus.FOUND)
         .location(URI.create(auth.publicUrl() + "/entrar?erro=indisponivel"))
         .build();
