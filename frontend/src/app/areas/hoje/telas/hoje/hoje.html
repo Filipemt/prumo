@@ -1,6 +1,8 @@
 <app-cabecalho-de-tela [rotulo]="data" [titulo]="titulo()">
   <div class="acoes">
-    @if (lista.estado() === 'carregando') {
+    @if (!conta.ligadas().tarefas) {
+      <!-- Sem Tarefas, "Feito hoje" não existe. -->
+    } @else if (lista.estado() === 'carregando') {
       <app-esqueleto class="progresso" />
     } @else if (total() > 0) {
       <app-barra-de-progresso
@@ -10,36 +12,49 @@
         [total]="total()"
       />
     }
-    <button
-      appBotao
-      type="button"
-      variante="primario"
-      icone="adicionar"
-      class="adicionar"
-      (click)="abrirAdicionar($any($event.currentTarget))"
-    >
-      Adicionar
-    </button>
+    @if (podeAdicionar()) {
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        icone="adicionar"
+        class="adicionar"
+        (click)="abrirAdicionar($any($event.currentTarget))"
+      >
+        Adicionar
+      </button>
+    }
   </div>
 </app-cabecalho-de-tela>
 <app-adicionar-de-hoje (semOrigem)="focarTitulo()" />
-<div class="paineis">
-  @for (painel of paineis; track painel.area) {
-    <section
-      appPainel
-      tamanho="da-tela"
-      [class]="painel.area"
-      [attr.aria-labelledby]="'painel-' + painel.area"
-    >
-      @if (painel.area === 'dinheiro') {
-        <app-painel-dinheiro [painel]="painel" />
-      } @else if (painel.area === 'agenda') {
-        <app-painel-agenda [painel]="painel" [dia]="dia" />
-      } @else if (painel.area === 'tarefas') {
-        <app-painel-tarefas [painel]="painel" [feitas]="feitas()" [total]="total()" />
-      } @else if (painel.area === 'treino') {
-        <app-painel-treino [painel]="painel" />
-      }
-    </section>
-  }
-</div>
+@if (conta.nenhuma()) {
+  <app-estado-vazio
+    class="sem-areas"
+    icone="lista"
+    titulo="Nenhuma área ligada"
+    texto="Ligue as áreas que você usa para ver o seu dia aqui."
+  >
+    <a appLink routerLink="/preferencias">Abrir Preferências</a>
+  </app-estado-vazio>
+} @else {
+  <div class="paineis" [class.parcial]="visiveis().length < paineis.length">
+    @for (painel of visiveis(); track painel.area) {
+      <section
+        appPainel
+        tamanho="da-tela"
+        [class]="painel.area"
+        [attr.aria-labelledby]="'painel-' + painel.area"
+      >
+        @if (painel.area === 'dinheiro') {
+          <app-painel-dinheiro [painel]="painel" />
+        } @else if (painel.area === 'agenda') {
+          <app-painel-agenda [painel]="painel" [dia]="dia" />
+        } @else if (painel.area === 'tarefas') {
+          <app-painel-tarefas [painel]="painel" [feitas]="feitas()" [total]="total()" />
+        } @else if (painel.area === 'treino') {
+          <app-painel-treino [painel]="painel" />
+        }
+      </section>
+    }
+  </div>
+}

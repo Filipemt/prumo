@@ -1,0 +1,37 @@
+<main>
+  <p class="marca">Prumo</p>
+  <div class="mensagem">
+    <h1>O que você usa no dia a dia?</h1>
+    <p class="resumo">
+      Desmarque o que não faz sentido para você. Dá para mudar quando quiser, em Preferências.
+    </p>
+  </div>
+  <div class="cartoes" role="group" aria-label="Áreas">
+    @for (opcao of opcoes; track opcao.chave) {
+      <app-cartao-de-area
+        [icone]="opcao.icone"
+        [titulo]="opcao.titulo"
+        [descricao]="opcao.descricao"
+        [marcada]="marcadas()[opcao.chave]"
+        [bloqueada]="salvando()"
+        (alterar)="alternar(opcao.chave, $event)"
+      />
+    }
+  </div>
+  <p class="nota">Hoje fica sempre disponível.</p>
+  <div class="acao">
+    @if (falhou()) {
+      <app-alerta titulo="Não foi possível salvar" texto="Verifique a conexão e tente de novo." />
+    }
+    <button
+      appBotao
+      type="button"
+      variante="primario"
+      [disabled]="salvando()"
+      (click)="continuar()"
+    >
+      {{ salvando() ? 'Salvando…' : falhou() ? 'Tentar de novo' : 'Continuar' }}
+    </button>
+  </div>
+</main>
+<app-halo class="luz" variante="entrar" />

@@ -92,6 +92,7 @@ test('o menu da conta funciona pelo teclado', async ({ page }) => {
   await page.goto('/');
   const conta = page.getByRole('button', { name: 'Conta' });
   const sair = page.getByRole('button', { name: 'Sair' });
+  const preferencias = page.getByRole('link', { name: 'Preferências' });
   // O painel é desenhado no quadro seguinte; sem esperar, o Tab sairia antes de ele existir.
   const abrir = async () => {
     await conta.focus();
@@ -101,12 +102,15 @@ test('o menu da conta funciona pelo teclado', async ({ page }) => {
 
   await abrir();
   await page.keyboard.press('Tab');
+  await expect(preferencias).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(sair).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(sair).toHaveCount(0);
   await expect(conta).toBeFocused();
 
   await abrir();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(sair).toHaveCount(0);

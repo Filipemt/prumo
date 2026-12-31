@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AcaoDeAdicionar } from '../acao-de-adicionar';
-import { AREAS, Area } from '../areas';
+import { AREAS, Area, areasVisiveis } from '../areas';
+import { AreasDaConta } from '@nucleo/sessao/areas-da-conta';
 import { AbaDaBarra } from '@componentes/aba-da-barra/aba-da-barra';
 import { BotaoAdicionar } from '@componentes/botao-adicionar/botao-adicionar';
 
@@ -15,9 +16,14 @@ import { BotaoAdicionar } from '@componentes/botao-adicionar/botao-adicionar';
 export class BarraInferior {
   protected readonly adicionar = inject(AcaoDeAdicionar).acao;
 
-  /** Os dois grupos ficam um de cada lado do botão Adicionar. */
-  protected readonly grupos: Area[][] = [
-    [AREAS.hoje, AREAS.financas],
-    [AREAS.treino, AREAS.agenda],
-  ];
+  private readonly conta = inject(AreasDaConta);
+
+  /** Os dois grupos ficam um de cada lado do botão Adicionar; área desligada sai do grupo. */
+  protected readonly grupos = computed<Area[][]>(() => {
+    const visiveis = new Set(areasVisiveis(this.conta.ligadas()).map(({ caminho }) => caminho));
+    return [
+      [AREAS.hoje, AREAS.financas],
+      [AREAS.treino, AREAS.agenda],
+    ].map((grupo) => grupo.filter(({ caminho }) => visiveis.has(caminho)));
+  });
 }

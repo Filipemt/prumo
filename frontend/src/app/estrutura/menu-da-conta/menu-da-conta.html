@@ -22,6 +22,14 @@
     @if (falhou()) {
       <p class="falha" role="alert">Não foi possível sair. Tente de novo.</p>
     }
+    <a
+      appBotao
+      variante="contorno"
+      class="preferencias"
+      routerLink="/preferencias"
+      (click)="fechar()"
+      >Preferências</a
+    >
     <button
       appBotao
       type="button"

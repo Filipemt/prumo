@@ -6,9 +6,27 @@ import { Router } from '@angular/router';
 import { App } from '../app';
 import { appConfig } from '../app.config';
 import { FUSO } from '@nucleo/formato/fuso';
-import { Usuario } from '@nucleo/sessao/usuario';
+import { AreasLigadas, Usuario } from '@nucleo/sessao/usuario';
 
-export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
+export const USUARIO: Usuario = {
+  nome: 'Usuário de Teste',
+  email: 'usuario.teste@example.com',
+  areas: { financas: true, treino: true, tarefas: true, agenda: true },
+  areasEscolhidas: true,
+};
+
+/** O mesmo usuário, com as áreas que o teste quer desligadas e se já passou pela escolha. */
+export function usuarioSem(
+  desligadas: Partial<AreasLigadas> | readonly (keyof AreasLigadas)[] = [],
+  areasEscolhidas = true,
+): Usuario {
+  const lista = Array.isArray(desligadas) ? desligadas : Object.keys(desligadas);
+  const areas = { ...USUARIO.areas };
+  for (const chave of lista as (keyof AreasLigadas)[]) {
+    areas[chave] = false;
+  }
+  return { ...USUARIO, areas, areasEscolhidas };
+}
 
 /** O jsdom não tem `showModal`; o modal de verdade é conferido no Playwright. */
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -70,8 +88,8 @@ export class Aplicacao {
     throw new Error(`Nenhuma chamada a ${String(url)}`);
   }
 
-  async comSessao(): Promise<void> {
-    (await this.chamada('/api/auth/me')).flush(USUARIO);
+  async comSessao(usuario: Usuario = USUARIO): Promise<void> {
+    (await this.chamada('/api/auth/me')).flush(usuario);
     await this.assentar();
   }
 

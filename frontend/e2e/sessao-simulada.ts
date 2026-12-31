@@ -4,7 +4,12 @@ import { RESUMO, URL_DO_RESUMO } from '../src/app/areas/financas/dados/testes/re
 import { TAREFAS, URL_DAS_TAREFAS } from '../src/app/areas/tarefas/dados/testes/tarefas';
 import { Usuario } from '../src/app/nucleo/sessao/usuario';
 
-export const USUARIO: Usuario = { nome: 'Usuário de Teste', email: 'usuario.teste@example.com' };
+export const USUARIO: Usuario = {
+  nome: 'Usuário de Teste',
+  email: 'usuario.teste@example.com',
+  areas: { financas: true, treino: true, tarefas: true, agenda: true },
+  areasEscolhidas: true,
+};
 
 /** Responde a `/api` no navegador, sem backend: estes testes olham só a tela. */
 export async function simularSessao(page: Page, autenticada: boolean): Promise<void> {

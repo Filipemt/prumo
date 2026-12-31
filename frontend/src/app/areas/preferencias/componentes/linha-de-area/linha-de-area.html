@@ -1,0 +1,13 @@
+<label>
+  <span class="selo"><app-icone [nome]="icone()" /></span>
+  <span class="texto">
+    <span class="titulo">{{ titulo() }}</span>
+    <span class="descricao">{{ descricao() }}</span>
+  </span>
+  <input
+    appInterruptor
+    [checked]="ligada()"
+    [attr.aria-label]="titulo()"
+    (change)="mudou($event)"
+  />
+</label>
