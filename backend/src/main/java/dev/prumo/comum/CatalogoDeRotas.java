@@ -57,6 +57,7 @@ final class CatalogoDeRotas {
               "/api/conta/agenda/retorno",
               "concluir a conexão da agenda",
               "Agenda conectada"),
+          rota("PUT", "/api/conta/areas", "escolher as áreas do menu", "Áreas do menu escolhidas"),
           rota(
               "GET",
               "/api/financas/resumo",

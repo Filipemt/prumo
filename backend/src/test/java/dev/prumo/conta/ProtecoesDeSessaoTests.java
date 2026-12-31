@@ -67,8 +67,10 @@ class ProtecoesDeSessaoTests {
     TestBrowser deNovo = new TestBrowser(port);
     FakeGoogle.INSTANCE.login(deNovo, conta("outra@example.com", "Outra Pessoa"));
 
-    String dona = "{\"nome\":\"Dona Teste\",\"email\":\"dona@example.com\"}";
-    String outra = "{\"nome\":\"Outra Pessoa\",\"email\":\"outra@example.com\"}";
+    String dona =
+        "{\"nome\":\"Dona Teste\",\"email\":\"dona@example.com\",\"areas\":{\"financas\":true,\"treino\":true,\"tarefas\":true,\"agenda\":true},\"areasEscolhidas\":false}";
+    String outra =
+        "{\"nome\":\"Outra Pessoa\",\"email\":\"outra@example.com\",\"areas\":{\"financas\":true,\"treino\":true,\"tarefas\":true,\"agenda\":true},\"areasEscolhidas\":false}";
     assertThat(browser.get("/api/auth/me").body()).isEqualTo(dona);
     assertThat(segundo.get("/api/auth/me").body()).isEqualTo(outra);
     assertThat(deNovo.get("/api/auth/me").body()).isEqualTo(outra);
