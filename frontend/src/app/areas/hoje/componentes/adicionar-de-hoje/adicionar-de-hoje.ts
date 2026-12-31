@@ -8,6 +8,7 @@ import { momento } from '@areas/agenda/dados/momento';
 import { EnviosFalhos } from '@areas/financas/componentes/envios-falhos/envios-falhos';
 import { FormularioDoLancamento } from '@areas/financas/componentes/formulario-do-lancamento/formulario-do-lancamento';
 import { RELOGIO } from '@nucleo/formato/relogio';
+import { AreasDaConta } from '@nucleo/sessao/areas-da-conta';
 import { FormularioDaTarefa } from '../formulario-da-tarefa/formulario-da-tarefa';
 
 interface Aberta {
@@ -37,6 +38,7 @@ export class AdicionarDeHoje {
   private readonly injetor = inject(Injector);
   private readonly relogio = inject(RELOGIO);
   protected readonly agenda = inject(AgendaDoPeriodo);
+  protected readonly ligadas = inject(AreasDaConta).ligadas;
   /** O dia e a hora sugeridos ao evento, lidos quando ele é escolhido. */
   protected quando = momento(this.relogio());
   protected readonly aberta = signal<Aberta | null>(null);

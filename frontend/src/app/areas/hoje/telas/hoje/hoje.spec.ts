@@ -1,4 +1,4 @@
-import { Aplicacao } from '@testes/montar';
+import { Aplicacao, USUARIO } from '@testes/montar';
 import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { URL_DO_RESUMO } from '@areas/financas/dados/testes/resumo';
 import { URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
@@ -79,7 +79,7 @@ describe('Hoje', () => {
     const app = await abrirHoje();
 
     app.elemento<HTMLAnchorElement>('[appPainel] a[href="/tarefas"]')!.click();
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(app.router.url).toBe('/tarefas');

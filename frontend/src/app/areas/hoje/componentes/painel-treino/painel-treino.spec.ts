@@ -10,6 +10,7 @@ import {
 } from '@areas/treino/dados/testes/sessao';
 import { FICHAS, URL_DAS_FICHAS, URL_DA_SEMANA } from '@areas/treino/dados/testes/treino';
 import { FUSO } from '@nucleo/formato/fuso';
+import { USUARIO } from '@testes/montar';
 import { textoDe } from '@testes/texto';
 import { abrirHojeComTreino } from '../../testes/treino';
 
@@ -49,7 +50,7 @@ describe('Hoje: painel Treino de hoje', () => {
     expect(pedido.request.body).toEqual({ fichaId: 1 });
     expect(app.router.url).toBe('/');
     pedido.flush(treino());
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(app.router.url).toBe('/treino');
@@ -86,7 +87,7 @@ describe('Hoje: painel Treino de hoje', () => {
     await acionar(botao('Iniciar treino'));
     const pedido = await app.chamada(URL_DAS_SESSOES);
     app.abrir('/tarefas');
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(pedido.cancelled).toBe(false);
@@ -105,7 +106,7 @@ describe('Hoje: painel Treino de hoje', () => {
     // Sem esperar nada entre os dois: a tela pedida ainda está sendo carregada.
     app.abrir('/tarefas');
     pedido.flush(treino());
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(app.router.url).toBe('/tarefas');
@@ -118,7 +119,7 @@ describe('Hoje: painel Treino de hoje', () => {
     const pedido = await app.chamada(URL_DAS_SESSOES);
     for (const url of ['/tarefas', '/']) {
       app.abrir(url);
-      (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+      (await app.chamada('/api/auth/me')).flush(USUARIO);
       await app.assentar();
     }
     await carregar();

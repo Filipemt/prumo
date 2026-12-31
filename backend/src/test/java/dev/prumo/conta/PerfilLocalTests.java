@@ -57,7 +57,8 @@ class PerfilLocalTests {
                 .contains("HttpOnly", "Secure", "SameSite=Lax"));
     assertThat(browser.get("/api/auth/me").body())
         .isEqualTo(
-            "{\"nome\":\"Usuário de Teste\",\"email\":\"%s\"}".formatted(CredencialDeTeste.EMAIL));
+            "{\"nome\":\"Usuário de Teste\",\"email\":\"%s\",\"areas\":{\"financas\":true,\"treino\":true,\"tarefas\":true,\"agenda\":true},\"areasEscolhidas\":false}"
+                .formatted(CredencialDeTeste.EMAIL));
     assertThat(log)
         .contains("Login de teste aceito (usuário ", "Conta criada (usuário ")
         .doesNotContain(CredencialDeTeste.SENHA, CredencialDeTeste.EMAIL);

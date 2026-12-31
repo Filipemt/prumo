@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AREAS } from '../areas';
+import { areasVisiveis } from '../areas';
 import { ItemDoMenu } from '@componentes/item-do-menu/item-do-menu';
 import { Marca } from '@componentes/marca/marca';
+import { AreasDaConta } from '@nucleo/sessao/areas-da-conta';
 import { MenuDaConta } from '../menu-da-conta/menu-da-conta';
 
 /** Navegação do computador, com a conta no rodapé. */
@@ -13,5 +14,6 @@ import { MenuDaConta } from '../menu-da-conta/menu-da-conta';
   styleUrl: './menu-lateral.css',
 })
 export class MenuLateral {
-  protected readonly areas = Object.values(AREAS);
+  private readonly conta = inject(AreasDaConta);
+  protected readonly areas = computed(() => areasVisiveis(this.conta.ligadas()));
 }

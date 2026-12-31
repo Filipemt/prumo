@@ -26,7 +26,7 @@ Cada área é um pacote em `backend/src/main/java/dev/prumo/`.
 | `treino` | fichas, plano da semana, sessões de treino e histórico | — |
 | `tarefas` | tarefas, conclusões e histórico | — |
 | `agenda` | leitura e escrita de eventos no Google Agenda | `conta`, Google |
-| `conta` | login, sessão e conexão com o Google Agenda | Google |
+| `conta` | login, sessão, conexão com o Google Agenda e as áreas que cada pessoa usa | Google |
 | `comum` | calendário, erros de requisição e verificação de saúde | — |
 
 As áreas de produto usam `comum`. Não há área `hoje` no backend: a tela Hoje é montada no frontend com as APIs das outras áreas.

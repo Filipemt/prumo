@@ -1,6 +1,13 @@
 import { Routes } from '@angular/router';
 import { AREAS } from '@estrutura/areas';
-import { exigeSessao, revalidaSessao, somenteSemSessao } from '@nucleo/sessao/guardas';
+import {
+  exigeAreaLigada,
+  exigeSessao,
+  revalidaSessao,
+  somenteSemEscolha,
+  somenteSemSessao,
+} from '@nucleo/sessao/guardas';
+import { ChaveDeArea } from '@nucleo/sessao/usuario';
 
 const paginaProvisoria = () =>
   import('@estrutura/pagina-provisoria/pagina-provisoria').then((m) => m.PaginaProvisoria);
@@ -13,6 +20,9 @@ const editarFicha = () =>
 const tarefas = () => import('@areas/tarefas/telas/tarefas/tarefas').then((m) => m.Tarefas);
 
 const agenda = () => import('@areas/agenda/telas/agenda/agenda').then((m) => m.Agenda);
+
+/** Área desligada não abre, nem as subtelas dela: o endereço leva a Hoje. */
+const daArea = (chave: ChaveDeArea) => ({ canActivate: [exigeAreaLigada(chave)] });
 
 type Tela = typeof hoje | typeof financas | typeof tarefas | typeof agenda | typeof treino;
 
@@ -33,21 +43,39 @@ export const routes: Routes = [
     loadComponent: () => import('@areas/entrar/telas/entrar/entrar').then((m) => m.Entrar),
   },
   {
+    path: 'escolher-areas',
+    title: 'Escolher áreas · Prumo',
+    canActivate: [somenteSemEscolha],
+    loadComponent: () =>
+      import('@areas/preferencias/telas/escolher-areas/escolher-areas').then(
+        (m) => m.EscolherAreas,
+      ),
+  },
+  {
     path: '',
     canActivate: [exigeSessao],
     canActivateChild: [revalidaSessao],
     loadComponent: () => import('@estrutura/estrutura').then((m) => m.Estrutura),
     // Cada área ganha o próprio componente, carregado sob demanda, na história dela.
     children: [
-      ...Object.values(AREAS).map(({ caminho, titulo }) => ({
+      ...Object.entries(AREAS).map(([chave, { caminho, titulo }]) => ({
         path: caminho,
         pathMatch: 'full' as const,
         title: `${titulo} · Prumo`,
         data: { titulo },
+        // Hoje não é opcional: só as outras têm guarda.
+        ...(chave === 'hoje' ? {} : daArea(chave as ChaveDeArea)),
         loadComponent: TELAS[caminho] ?? paginaProvisoria,
       })),
       {
+        path: 'preferencias',
+        title: 'Preferências · Prumo',
+        loadComponent: () =>
+          import('@areas/preferencias/telas/preferencias/preferencias').then((m) => m.Preferencias),
+      },
+      {
         path: `${AREAS.financas.caminho}/lancamentos`,
+        ...daArea('financas'),
         title: `${AREAS.financas.titulo} · Prumo`,
         loadComponent: () =>
           import('@areas/financas/telas/lancamentos-do-mes/lancamentos-do-mes').then(
@@ -56,6 +84,7 @@ export const routes: Routes = [
       },
       {
         path: `${AREAS.tarefas.caminho}/historico`,
+        ...daArea('tarefas'),
         title: `${AREAS.tarefas.titulo} · Prumo`,
         loadComponent: () =>
           import('@areas/tarefas/telas/historico-de-tarefas/historico-de-tarefas').then(
@@ -64,11 +93,13 @@ export const routes: Routes = [
       },
       {
         path: `${AREAS.treino.caminho}/fichas`,
+        ...daArea('treino'),
         title: `${AREAS.treino.titulo} · Prumo`,
         loadComponent: () => import('@areas/treino/telas/fichas/fichas').then((m) => m.Fichas),
       },
       {
         path: `${AREAS.treino.caminho}/historico`,
+        ...daArea('treino'),
         title: `${AREAS.treino.titulo} · Prumo`,
         loadComponent: () =>
           import('@areas/treino/telas/historico-de-treino/historico-de-treino').then(
@@ -78,11 +109,13 @@ export const routes: Routes = [
       // Antes de `:id`, que aceitaria "nova".
       {
         path: `${AREAS.treino.caminho}/fichas/nova`,
+        ...daArea('treino'),
         title: `${AREAS.treino.titulo} · Prumo`,
         loadComponent: editarFicha,
       },
       {
         path: `${AREAS.treino.caminho}/fichas/:id`,
+        ...daArea('treino'),
         title: `${AREAS.treino.titulo} · Prumo`,
         loadComponent: editarFicha,
       },

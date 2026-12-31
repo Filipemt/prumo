@@ -1,0 +1,25 @@
+<app-cabecalho-de-tela rotulo="Conta" titulo="Preferências" />
+@if (falhou()) {
+  <app-alerta
+    titulo="Não foi possível salvar"
+    texto="A área voltou como estava. Verifique a conexão e tente de novo."
+  />
+}
+<section appPainel tamanho="da-tela" aria-labelledby="titulo-das-areas">
+  <div class="cabecalho">
+    <h2 id="titulo-das-areas">Áreas</h2>
+    <p class="texto-apoio">
+      Hoje fica sempre disponível. Desligar uma área só a esconde: seus dados continuam guardados.
+    </p>
+  </div>
+  @for (opcao of opcoes; track opcao.chave) {
+    <app-linha-de-area
+      [icone]="opcao.icone"
+      [titulo]="opcao.titulo"
+      [descricao]="opcao.descricao"
+      [ligada]="conta.ligadas()[opcao.chave]"
+      [bloqueada]="salvando()"
+      (alterar)="alternar(opcao.chave, $event)"
+    />
+  }
+</section>

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LancamentosApi } from '@areas/financas/dados/lancamentos-api';
 import type { Resumo } from '@areas/financas/dados/resumo';
-import { Aplicacao } from '@testes/montar';
+import { Aplicacao, USUARIO } from '@testes/montar';
 import { URL_DA_SITUACAO } from '@areas/agenda/dados/testes/eventos';
 import { RESUMO, SEM_GASTO_HOJE, URL_DO_RESUMO, gasto } from '@areas/financas/dados/testes/resumo';
 import { TAREFAS, URL_DAS_TAREFAS } from '@areas/tarefas/dados/testes/tarefas';
@@ -217,7 +217,7 @@ describe('Hoje: painel Dinheiro', () => {
     await responder(RESUMO);
 
     painel().querySelector<HTMLAnchorElement>('a[appLink]')!.click();
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(textoDe(app.elemento('h1'))).toBe('Finanças');
@@ -238,7 +238,7 @@ describe('Hoje: painel Dinheiro', () => {
     const { app, pedido } = await abrirHoje();
 
     app.abrir('/treino');
-    (await app.chamada('/api/auth/me')).flush({ nome: 'x', email: 'x@example.com' });
+    (await app.chamada('/api/auth/me')).flush(USUARIO);
     await app.assentar();
 
     expect(pedido.cancelled).toBe(true);

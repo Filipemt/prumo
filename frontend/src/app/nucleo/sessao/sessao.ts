@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { AuthApi } from './auth-api';
-import { Usuario } from './usuario';
+import { EscolhaDeAreas, Usuario } from './usuario';
 
 export type EstadoDaSessao = 'desconhecida' | 'carregando' | 'autenticada' | 'anonima' | 'erro';
 
@@ -44,6 +44,11 @@ export class Sessao {
       next: (usuario) => this.usuarioAtual.set(usuario),
       error: () => undefined,
     });
+  }
+
+  /** Guarda a escolha de áreas, a do servidor ou a que a tela mostra enquanto ele não responde. */
+  aplicarAreas({ areas, areasEscolhidas }: EscolhaDeAreas): void {
+    this.usuarioAtual.update((usuario) => usuario && { ...usuario, areas, areasEscolhidas });
   }
 
   sair(): Observable<void> {

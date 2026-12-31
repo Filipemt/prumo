@@ -83,6 +83,24 @@ app-esqueleto.progresso {
   }
 }
 
+/* Sem alguma área as colunas do design ficariam com buracos: os painéis ocupam o que há. */
+@media (width >= 1100px) {
+  .paineis.parcial {
+    grid-template: none;
+    grid-template-columns: repeat(auto-fit, minmax(284px, 1fr));
+    align-content: start;
+  }
+
+  .paineis.parcial > section {
+    grid-area: auto;
+  }
+}
+
+.sem-areas {
+  align-self: center;
+  margin-top: 24px;
+}
+
 /* Abaixo disto as três colunas do design ficam estreitas demais para os títulos. */
 @media (width >= 1100px) {
   .paineis {
