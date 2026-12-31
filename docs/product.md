@@ -1,6 +1,6 @@
 # PRD: Prumo
 
-Status: atualizado em 29/12/2026
+Status: atualizado em 31/12/2026
 
 Itens com **[decidir]** ainda não foram confirmados pelo dono. Agentes não implementam nada que dependa deles.
 
@@ -16,7 +16,7 @@ Objetivo secundário: ser o projeto real em que um workflow de desenvolvimento c
 
 ## 3. Usuário
 
-Uso pessoal: só o dono usa, em desenvolvimento e em produção. Não há cadastro aberto.
+Uso pessoal, aberto a poucas pessoas convidadas: o dono e quem ele autoriza pela lista de e-mails. Não há cadastro aberto. Cada pessoa usa só as áreas que fazem sentido para o dia a dia dela.
 
 ## 4. Princípios
 
@@ -32,6 +32,15 @@ Uso pessoal: só o dono usa, em desenvolvimento e em produção. Não há cadast
 - Mostra agenda, treino, tarefas e dinheiro do dia.
 - Permite adicionar gasto, tarefa e evento sem sair da tela. Evento só com o Google Agenda conectado.
 - "Feito hoje" conta só tarefas.
+- Mostra só os blocos das áreas ligadas. Sem nenhuma área ligada, mostra um aviso com link para as preferências.
+
+### Áreas do menu
+- As áreas opcionais são Finanças, Treino, Tarefas e Agenda. Hoje é fixa.
+- No primeiro login, uma tela mostra as quatro áreas marcadas e a pessoa desmarca as que não quer. Quem já tinha conta vê essa tela uma vez, no próximo login.
+- Depois, a pessoa liga e desliga as áreas a qualquer hora nas preferências, no menu da conta.
+- A escolha vale em todos os aparelhos.
+- Área desligada some do menu, da tela Hoje e dos atalhos de adicionar. Abrir o endereço dela leva a Hoje.
+- Desligar só esconde: os dados ficam guardados e voltam quando a área é religada. Desligar a Agenda não desconecta o Google.
 
 ### Finanças
 O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há conexão com banco.
@@ -71,7 +80,7 @@ O resumo financeiro pessoal. Tudo vem dos lançamentos feitos no Prumo; não há
 ## 6. Fora da primeira versão
 
 - Conexão automática com bancos.
-- Cadastro aberto e uso por várias pessoas.
+- Cadastro aberto: só entra quem está na lista de e-mails autorizados.
 - Publicação em lojas de aplicativos. O Prumo é instalado pelo navegador.
 - Limite mensal de gastos.
 - Parcelas, despesas fixas e controle de fatura de cartão: o gasto conta na data da compra.

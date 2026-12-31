@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Usuario } from './usuario';
+import { AreasLigadas, EscolhaDeAreas, Usuario } from './usuario';
 
 /** Início do login: é navegação de página inteira (um link), nunca uma chamada do HttpClient. */
 export const URL_DO_LOGIN = '/api/auth/login/google';
@@ -13,6 +13,11 @@ export class AuthApi {
 
   usuarioAtual(): Observable<Usuario> {
     return this.http.get<Usuario>('/api/auth/me');
+  }
+
+  /** Grava as quatro áreas de uma vez; o dono vem da sessão. */
+  escolherAreas(areas: AreasLigadas): Observable<EscolhaDeAreas> {
+    return this.http.put<EscolhaDeAreas>('/api/conta/areas', areas);
   }
 
   sair(): Observable<void> {

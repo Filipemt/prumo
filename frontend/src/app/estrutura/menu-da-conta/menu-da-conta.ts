@@ -1,15 +1,15 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Botao } from '@componentes/botao/botao';
 import { BotaoIcone } from '@componentes/botao-icone/botao-icone';
 import { Painel } from '@componentes/painel/painel';
 import { descartarRotaPedida } from '@nucleo/sessao/rota-pedida';
 import { Sessao } from '@nucleo/sessao/sessao';
 
-/** Nome, e-mail e "Sair". Não foi desenhado: segue os componentes do design. */
+/** Nome, e-mail, "Preferências" e "Sair". Não foi desenhado: segue os componentes do design. */
 @Component({
   selector: 'app-menu-da-conta',
-  imports: [Botao, BotaoIcone, Painel],
+  imports: [Botao, BotaoIcone, Painel, RouterLink],
   templateUrl: './menu-da-conta.html',
   styleUrl: './menu-da-conta.css',
   host: {
@@ -49,6 +49,10 @@ export class MenuDaConta {
   }
 
   /** Espera o foco andar antes de fechar, para o Tab não partir de um elemento removido. */
+  protected fechar(): void {
+    this.aberto.set(false);
+  }
+
   protected fecharDepoisDoTab(): void {
     setTimeout(() => this.aberto.set(false));
   }

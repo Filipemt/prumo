@@ -1,6 +1,6 @@
 <app-marca />
 <nav aria-label="Áreas">
-  @for (area of areas; track area.caminho) {
+  @for (area of areas(); track area.caminho) {
     <a
       appItemDoMenu
       [routerLink]="'/' + area.caminho"

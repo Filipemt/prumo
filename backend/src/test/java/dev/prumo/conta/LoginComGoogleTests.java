@@ -198,13 +198,15 @@ class LoginComGoogleTests {
   }
 
   @Test
-  @DisplayName("CA4: o usuário atual traz nome e e-mail, sem token do Google")
+  @DisplayName("CA4: o usuário atual traz nome, e-mail e áreas, sem token do Google")
   void usuarioAtual() {
     FakeGoogle.INSTANCE.login(browser, conta("outra@example.com", "Outra Pessoa"));
 
     String body = browser.get("/api/auth/me").body();
 
-    assertThat(body).isEqualTo("{\"nome\":\"Outra Pessoa\",\"email\":\"outra@example.com\"}");
+    assertThat(body)
+        .isEqualTo(
+            "{\"nome\":\"Outra Pessoa\",\"email\":\"outra@example.com\",\"areas\":{\"financas\":true,\"treino\":true,\"tarefas\":true,\"agenda\":true},\"areasEscolhidas\":false}");
   }
 
   @Test

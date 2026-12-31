@@ -1,5 +1,5 @@
 <nav aria-label="Áreas">
-  @for (grupo of grupos; track $index) {
+  @for (grupo of grupos(); track $index) {
     @if ($index === 1) {
       <!-- Fora das telas que registram uma ação, o botão é de outra história. -->
       <button

@@ -1,8 +1,11 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BarraDeProgresso } from '@componentes/barra-de-progresso/barra-de-progresso';
 import { Botao } from '@componentes/botao/botao';
 import { CabecalhoDeTela } from '@componentes/cabecalho-de-tela/cabecalho-de-tela';
+import { EstadoVazio } from '@componentes/estado-vazio/estado-vazio';
 import { Esqueleto } from '@componentes/esqueleto/esqueleto';
+import { Link } from '@componentes/link/link';
 import { Painel } from '@componentes/painel/painel';
 import { AgendaDoPeriodo } from '@areas/agenda/dados/agenda-do-periodo';
 import { momento } from '@areas/agenda/dados/momento';
@@ -19,6 +22,7 @@ import { PainelTreino } from '../../componentes/painel-treino/painel-treino';
 import { PAINEIS, PainelNaTela } from '../../dados/paineis';
 import { FUSO } from '@nucleo/formato/fuso';
 import { RELOGIO } from '@nucleo/formato/relogio';
+import { AreasDaConta } from '@nucleo/sessao/areas-da-conta';
 import { Sessao } from '@nucleo/sessao/sessao';
 
 /** Tela inicial: o dia em um só lugar. Cada área liga o próprio painel quando for entregue. */
@@ -30,11 +34,14 @@ import { Sessao } from '@nucleo/sessao/sessao';
     Botao,
     CabecalhoDeTela,
     Esqueleto,
+    EstadoVazio,
+    Link,
     Painel,
     PainelAgenda,
     PainelDinheiro,
     PainelTarefas,
     PainelTreino,
+    RouterLink,
   ],
   providers: [AgendaDoPeriodo, ListaDeTarefas],
   templateUrl: './hoje.html',
@@ -54,6 +61,18 @@ export class Hoje {
     estado: signal<EstadoDoPainel>('em-breve'),
   }));
 
+  protected readonly conta = inject(AreasDaConta);
+  /** Só os painéis das áreas ligadas. */
+  protected readonly visiveis = computed(() =>
+    this.paineis.filter((painel) => this.conta.ligadas()[painel.chave]),
+  );
+  private readonly agenda = inject(AgendaDoPeriodo);
+  /** Sem Finanças, Tarefas e evento da Agenda, não há o que adicionar daqui. */
+  protected readonly podeAdicionar = computed(() => {
+    const ligadas = this.conta.ligadas();
+    return ligadas.financas || ligadas.tarefas || (ligadas.agenda && this.agenda.conectada());
+  });
+
   protected readonly lista = inject(ListaDeTarefas);
   private readonly tarefas = computed(() => [...this.lista.diarias(), ...this.lista.avulsas()]);
   /** A mesma contagem em "Feito hoje" e no painel, só de tarefas. */
@@ -66,9 +85,20 @@ export class Hoje {
   private readonly adicionar = viewChild.required(AdicionarDeHoje);
 
   constructor() {
-    this.lista.carregar();
-    inject(AgendaDoPeriodo).abrir({ inicio: this.dia, fim: this.dia });
-    inject(AcaoDeAdicionar).usar((origem) => this.abrirAdicionar(origem));
+    // Área desligada não é consultada. `tarefas` e `agenda` são booleanos: só refazem ao mudar.
+    const tarefasLigadas = computed(() => this.conta.ligadas().tarefas);
+    const agendaLigada = computed(() => this.conta.ligadas().agenda);
+    effect(() => {
+      if (tarefasLigadas()) {
+        untracked(() => this.lista.carregar());
+      }
+    });
+    effect(() => {
+      if (agendaLigada()) {
+        untracked(() => this.agenda.abrir({ inicio: this.dia, fim: this.dia }));
+      }
+    });
+    inject(AcaoDeAdicionar).usar((origem) => this.abrirAdicionar(origem), this.podeAdicionar);
   }
 
   protected abrirAdicionar(origem: HTMLElement): void {

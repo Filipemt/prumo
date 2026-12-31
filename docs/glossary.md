@@ -24,3 +24,5 @@ Use estes nomes nas histórias, no código e nas telas.
 | Tarefa avulsa | Tarefa que não se repete, com ou sem prazo | |
 | Histórico de tarefas | O que foi concluído em cada dia | Só consulta |
 | Evento | Compromisso com horário ou de dia inteiro, vindo do Google Agenda ou criado nele | |
+| Área | Parte do Prumo que a pessoa pode ligar ou desligar: Finanças, Treino, Tarefas e Agenda | Hoje não é opcional. Desligar só esconde; os dados ficam |
+| Preferências | Tela onde a pessoa liga e desliga as áreas, aberta pelo menu da conta | Rota `/preferencias`; a escolha vale em todos os aparelhos |
